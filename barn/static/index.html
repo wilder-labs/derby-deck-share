@@ -1176,13 +1176,36 @@ button:not(:disabled),a[href]{cursor:pointer}
 .br-pq:focus{outline:2px solid #b8893a;outline-offset:1px}.br-pcount{font-size:14px;font-weight:600;color:#6d6658;margin-left:8px}
 .br-pick .br-none{grid-column:1/-1;color:#6d6658;padding:18px 4px}
 .br-psort{margin:0 0 12px;color:#1c2333;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.br-psort .lab{color:#4a5263;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}.br-psort .chip{height:40px;color:#10141c;border-color:#b9c0cc;background:transparent}.br-psort .chip[aria-pressed=true]{background:#10141c;color:#fff;border-color:#10141c}
-.mc-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:22px}.mc-grid .mc{flex:none;width:270px;scroll-snap-align:start}
+.mc-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:22px}.mc-grid .mc{flex:none;width:300px;scroll-snap-align:start}
 .mc{background:#fbf1f3;border-color:#dcb8c2}.mc.picked{box-shadow:0 0 0 3px #b4486a inset,0 8px 18px rgba(0,0,0,.25)}
 .mc-star{all:unset;cursor:pointer;font-size:18px;line-height:1;color:#b08a2e;margin-right:8px;vertical-align:-2px;padding:2px}.mc-star[aria-pressed=true]{color:#d99a00;text-shadow:0 0 6px rgba(217,154,0,.45)}.mc-star:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .mf-art .mf-star{position:absolute;top:6px;left:6px;font-style:normal;font-size:20px;line-height:1;color:#ffd24a;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .mc .mc-band{font-family:var(--disp);font-size:20px;line-height:1;color:#7a2440;letter-spacing:0}
 .mc .sc-av .on{background:#f2dde3;color:#5a1f33}.mc-bd{font-size:12px;color:#6b4652;min-height:1.2em}
 .mc .mc-acts{display:flex;justify-content:space-between;gap:8px;margin-top:2px}.mc-lnk{min-height:28px;padding:0 4px;border:0;background:none;color:#6b4652;font:600 12.5px var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:4px}.mc-lnk:hover{color:#7a2440}.mc-lnk:focus-visible{outline:2px solid #7a2440;outline-offset:1px}
+/* mare card: a navy silk band (the table's own colour) with gold trim; her sire and dam sire in a bracket; big numbers */
+.mc.mk{position:relative;overflow:hidden;gap:7px;padding:14px 16px 10px;background:#fffaf0;border:0;color:#1c1218;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.mc.mk.starred{box-shadow:0 0 0 3px #e0bb62,0 10px 24px rgba(0,0,0,.45)}
+.mc.mk.picked{box-shadow:0 0 0 3px #3f82ff,0 10px 24px rgba(0,0,0,.45)}
+.mc.mk .mk-band{position:absolute;inset:0 0 auto 0;width:auto;height:92px;background:radial-gradient(120% 140% at 0% 0%,#2f4d82 0%,#1b2f52 50%,#0c1528 100%);clip-path:polygon(0 0,100% 0,100% 64%,0 100%)}
+.mc.mk .mk-rib{position:absolute;right:-42px;top:20px;width:auto;transform:rotate(40deg);background:linear-gradient(90deg,#c79a2e,#f3d27a,#c79a2e);color:#2a1e05;font-size:10.5px;font-weight:900;letter-spacing:.18em;padding:5px 46px;z-index:2;pointer-events:none}
+.mc.mk .mk-top{position:relative;display:flex;align-items:center;gap:8px}
+.mc.mk .mc-star{margin:0;color:rgba(255,255,255,.78);font-size:20px;min-width:24px;min-height:24px;text-align:center}.mc.mk .mc-star[aria-pressed=true]{color:#f3d27a}
+.mc.mk .mc-band{font-family:var(--disp);font-size:22px;line-height:1.15;background:#e0bb62;color:#2a1e05;border-radius:6px;padding:0 9px}
+.mc.mk .mk-born{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#fff}
+.mc.mk .sc-name{margin-top:46px;font-size:26px;text-transform:uppercase;color:#1c1218}
+.mc.mk .mk-ped{display:flex;flex-direction:column;gap:2px;border-left:2px solid #1d4fb0;border-radius:6px 0 0 6px;padding:2px 0 2px 10px;font-size:13px;font-weight:700}
+.mk-ped b{font-size:10px;font-weight:800;letter-spacing:.14em;color:#1d4fb0;margin-right:7px}.mk-ped b.ds{color:#8a6a10}
+.mc.mk .mk-st{display:flex;gap:0;border:1px solid #e6dccf;border-radius:8px;overflow:hidden;background:#fff}
+.mc.mk .mk-st .on{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;border-radius:0;background:none;color:#1c1218}
+.mc.mk .mk-st .on+.on{border-left:1px solid #e6dccf}
+.mk-st b{font-family:var(--disp);font-size:22px;font-weight:400;line-height:1.1}
+.mk-st i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.14em;color:#5a5468;text-align:center;line-height:1.15}
+.mk-st .mk-co i{color:#1d4fb0;font-size:9.5px}
+.mc.mk .mc-bd{color:#5a5468}
+.mc.mk .sc-price{border-top:1px solid #e6dccf;padding-top:8px;margin-top:auto}
+.mc.mk .mc-go{background:linear-gradient(180deg,#f3d27a,#c79a2e);color:#2a1e05;border-color:#a87a17}
+.mc.mk .mc-lnk{color:#5a5468}
 .mc .sc-price{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.mc .sc-price b{min-width:0;margin-right:6px}.mc .mc-go{min-height:34px;padding:0 12px;font-size:13.5px}
 .br-modes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.br-lim{margin-left:auto;color:var(--on-mute);font-size:13px;font-weight:600}
 .br-table{margin-top:14px;padding:26px 22px;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#1f4a34,#123224 70%);box-shadow:inset 0 2px 14px rgba(0,0,0,.55),0 0 0 6px #4a2f17}
@@ -1209,23 +1232,35 @@ button:not(:disabled),a[href]{cursor:pointer}
 .fm-h header .fm-ml{font-family:var(--disp);font-weight:400;font-size:16px;color:#10141c;letter-spacing:.02em}
 #bd.tab-shop .bd-breed,#bd:not(.tab-shop) .bd-shop{display:none}
 #bd.tab-mine .bd-breed,#bd:not(.tab-mine) .bd-mine{display:none}
-.brc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:12px}
-.brc{--tc:#2f9a63;display:flex;flex-direction:column;gap:5px;background:var(--card);color:var(--ink);border-radius:12px;padding:0 16px 14px;overflow:hidden;box-shadow:0 0 0 2px var(--tc) inset,0 8px 18px rgba(0,0,0,.25)}
-.brc.k-wait{--tc:#c7881f}.brc.k-bad{--tc:#b23a3a}
-.brc-top{display:flex;justify-content:space-between;align-items:center;margin:0 -16px 4px;padding:7px 16px;background:var(--tc);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.brc-st{padding:1px 8px;border-radius:5px;background:rgba(0,0,0,.22)}
-.brc-foal{display:flex;align-items:center;gap:8px}
-.brc-name{all:unset;font-family:var(--disp);font-size:24px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
-button.brc-name{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-button.brc-name:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
-.brc-sex{font-style:normal;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:5px;background:var(--card2);color:var(--ink2)}
-.brc-when2{font-size:12px;color:var(--ink2)}
-.brc-ped{display:flex;gap:8px;align-items:baseline;font-size:13px}
-.brc-ped b{min-width:34px;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--ink2)}
-.brc-ped .lnk{all:unset;cursor:pointer;font-weight:700;color:var(--ink)}.brc-ped .lnk:hover,.brc-ped .lnk:focus-visible{text-decoration:underline}
-.brc-dam em{font-style:normal;color:var(--ink2)}
-.brc-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink2)}
-.brc-msg{color:var(--ink)}
+.brc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-top:12px}
+/* my breedings: brushed chrome with candy pills (blue sire, gold dam sire, rose DDS) and a light sweep */
+.brc{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:9px;padding:14px 16px;border-radius:14px;color:#10141c;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.03) 2px 4px),linear-gradient(160deg,#eef2f8,#b8c2d2 45%,#e3e8f0 60%,#9aa6b8);
+  box-shadow:0 0 0 1.5px #8a95a8,0 12px 26px rgba(0,0,0,.45)}
+.brc::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.3) 42%,rgba(255,255,255,.06) 52%,transparent 60%);pointer-events:none}
+.brc>*{position:relative;z-index:1}
+.brc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brc-st{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px;border-radius:6px;color:#fff;background:linear-gradient(180deg,#4fd391,#1f9d63);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.brc.k-wait .brc-st{background:linear-gradient(180deg,#f2c25a,#c7881f);color:#2a1a00}.brc.k-bad .brc-st{background:linear-gradient(180deg,#e7736b,#b23a3a)}
+.brc-when{font-size:12.5px;font-weight:700;color:#3a4660;text-align:right}
+.brc-foal{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brc-name{all:unset;font-family:var(--disp);font-size:30px;line-height:1.02;letter-spacing:.02em;text-transform:uppercase;color:#10141c;overflow-wrap:anywhere}
+button.brc-name{cursor:pointer}button.brc-name:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+button.brc-name:focus-visible{outline:3px solid #1d4fb0;outline-offset:2px;border-radius:4px}
+.brc-sx{font-size:11px;font-weight:900;letter-spacing:.14em;padding:4px 8px;border-radius:6px;color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.brc-sx.f{background:linear-gradient(180deg,#ff9cbc,#d14f79)}.brc-sx.m{background:linear-gradient(180deg,#8fb6ff,#2f6fe0)}
+.brc-pl{display:flex;flex-wrap:wrap;gap:7px}
+.brc-p{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:7px;font-size:14.5px;font-weight:800;padding:7px 12px;border-radius:999px;border:1.5px solid;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.15)}
+.brc-p i{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.14em;opacity:.85}
+.brc-p.s{background:linear-gradient(180deg,#5b8cf0,#1d4fb0);border-color:#163b86;color:#fff}
+.brc-p.ds{background:linear-gradient(180deg,#f3d27a,#c79a2e);border-color:#a87a17;color:#2a1e05}
+.brc-p.dds{background:linear-gradient(180deg,#e0789a,#9a2f50);border-color:#7a2440;color:#fff}
+.brc-p:hover{filter:brightness(1.08)}.brc-p:focus-visible{outline:3px solid #10141c;outline-offset:2px}
+.brc-dam{display:flex;align-items:baseline;gap:10px;font-size:17px;font-weight:800}
+.brc-dam i{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.16em;color:#9a2f50}
+.brc-dam .scr{text-transform:uppercase;color:#3a4660}
+.brc-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;font-size:13.5px;font-weight:700;color:#3a4660}.brc-foot b{color:#10141c}
+.brc-msg{color:#10141c}.brc.k-bad .brc-msg{color:#8a1d1d}
 .bd-tabs{display:flex;gap:4px;margin-top:14px;border-bottom:2px solid rgba(241,214,140,.35)}
 .bd-tabs button{padding:10px 20px;border:0;background:none;color:var(--on-mute);font-family:var(--disp);font-size:20px;letter-spacing:.06em;border-bottom:4px solid transparent;margin-bottom:-2px;cursor:pointer}
 .bd-tabs button[aria-selected=true]{color:#f1d68c;border-bottom-color:#f1d68c}.bd-tabs button:hover{color:var(--on)}
@@ -2761,14 +2796,14 @@ function recentShelfHTML() {
   const head = `<h2>MY BREEDINGS<small>${L ? `${L.length} in the last ${d.days || 7} days${n('wait') ? ' · ' + n('wait') + ' waiting' : ''}` : BD.rerr ? esc(BD.rerr) : 'reading&hellip;'}</small></h2>`;
   if (!L) return head + (BD.rbusy ? '<p class="en-empty"><span class="spin" style="width:18px;height:18px"></span></p>' : '');
   if (!L.length) return head + '<p class="en-empty">No breedings in the last week.</p>';
-  const sire = (lab, x) => x ? `<span class="brc-ped"><b>${lab}</b><button type="button" class="lnk" data-sire="${esc(x.id)}" data-line="${esc(x.line)}">${esc(x.name)}</button></span>` : '';
+  const pill = (lab, cls, x) => x ? `<button type="button" class="brc-p ${cls}" data-sire="${esc(x.id)}" data-line="${esc(x.line)}" title="Open his page"><i>${lab}</i>${esc(x.name)}</button>` : '';
+  const sex = r => r.sex === 'F' ? '<span class="brc-sx f">FILLY</span>' : r.sex === 'M' ? '<span class="brc-sx m">COLT</span>' : '';
   return head + `<div class="brc-grid">${L.map(r => `<div class="brc ${r.kind === 'done' ? 'k-done' : r.kind === 'wait' ? 'k-wait' : r.kind ? 'k-bad' : ''}">
-      <span class="brc-top"><span class="brc-when" title="${esc(r.when)}">${esc(r.ago || r.when)}</span><span class="brc-st">${esc(r.status || '?')}</span></span>
-      <span class="brc-foal">${r.hid ? `<button type="button" class="brc-name" data-recfoal="${esc(r.hid)}">${esc(r.foal)}</button>` : `<span class="brc-name">${esc(r.foal)}</span>`}${r.sex ? `<i class="brc-sex">${esc(r.sex)}</i>` : ''}</span>
-      <span class="brc-when2">${esc(r.when)}</span>
-      ${sire('S', r.s)}${sire('DS', r.ds)}${sire('DDS', r.dds)}
-      <span class="brc-ped brc-dam"><b>Dam</b>${r.scratch ? '<em>Scratch bred</em>' : esc(r.dam || '?')}</span>
-      <span class="brc-foot"><span>${r.paid ? 'Paid ' + esc(r.paid) : 'No cost'}</span>${r.msg ? `<span class="brc-msg">${esc(r.msg)}</span>` : ''}</span>
+      <span class="brc-top"><span class="brc-st">${r.kind === 'done' ? '&#10003; ' : r.kind === 'wait' ? '' : r.kind ? '&#10005; ' : ''}${esc(r.status || '?')}</span><span class="brc-when" title="${esc(r.when)}">${esc(r.ago || '')}${r.ago && r.when ? ' · ' : ''}${esc(r.when)}</span></span>
+      <span class="brc-foal">${r.hid ? `<button type="button" class="brc-name" data-recfoal="${esc(r.hid)}" title="Open the foal's card">${esc(r.foal)}</button>` : `<span class="brc-name">${esc(r.foal)}</span>`}${sex(r)}</span>
+      <span class="brc-pl">${pill('SIRE', 's', r.s)}${pill('DAM SIRE', 'ds', r.ds)}${pill('DDS', 'dds', r.dds)}</span>
+      <span class="brc-dam"><i>DAM</i>${r.scratch ? '<b class="scr">Scratch bred</b>' : `<b>${esc(r.dam || '?')}</b>`}</span>
+      <span class="brc-foot"><span>${r.paid ? 'Paid <b>' + esc(r.paid) + '</b>' : 'No cost'}</span>${r.msg && !(r.kind === 'done' && /success/i.test(r.msg)) ? `<span class="brc-msg">${esc(r.msg)}</span>` : ''}</span>
     </div>`).join('')}</div>`;
 }
 async function loadShares(fresh) {
@@ -2911,11 +2946,13 @@ function brCost() {
 const brUnit = () => BR.mode === 'mare' && BR.pc === 'C' ? 'credits' : 'points';   // from scratch is always sent as points, so it must never read credits
 function mareCardHTML(m) {
   const fm = brMare(m.id), open = m.can_breed && !!BR.form;   // the form lists only its first 50 unhidden mares; any other is asked of it by id when her button is pressed
-  return `<div class="sc mc${BR.mare === m.id ? ' picked' : ''}" data-mc="${esc(m.id)}">
-    <span class="sc-top"><span class="sc-loc"><button type="button" class="mc-star" data-mstar="${esc(m.id)}" aria-pressed="${MSTARS.has(m.id)}" title="${MSTARS.has(m.id) ? 'Starred: a mare you mean to use. Click to unstar.' : 'Star her: a mare you mean to use'}" aria-label="${MSTARS.has(m.id) ? 'Unstar' : 'Star'} ${esc(m.name)}">${MSTARS.has(m.id) ? '&#9733;' : '&#9734;'}</button>BORN ${esc(m.born || '?')}</span><span class="mc-band" title="Her potential, as far as anyone can tell (the site's HPot)">${esc(m.hpot || '?')}</span></span>
+  const st = MSTARS.has(m.id), n = v => esc(v == null || v === '' ? '?' : v);
+  return `<div class="sc mc mk${st ? ' starred' : ''}${BR.mare === m.id ? ' picked' : ''}" data-mc="${esc(m.id)}">
+    <span class="mk-band" aria-hidden="true"></span>${st ? '<span class="mk-rib" aria-hidden="true">&#9733; STARRED</span>' : ''}
+    <span class="mk-top"><button type="button" class="mc-star" data-mstar="${esc(m.id)}" aria-pressed="${st}" title="${st ? 'Starred: a mare you mean to use. Click to unstar.' : 'Star her: a mare you mean to use'}" aria-label="${st ? 'Unstar' : 'Star'} ${esc(m.name)}">${st ? '&#9733;' : '&#9734;'}</button><span class="mc-band" title="Her potential, as far as anyone can tell (the site's HPot)">${esc(m.hpot || '?')}</span><span class="mk-born">BORN ${esc(m.born || '?')}</span></span>
     <span class="sc-name">${esc(m.name)}</span>
-    <span class="sc-ped">by ${esc(m.sire || '?')}${m.dam_sire ? ' · dam by ' + esc(m.dam_sire) : ''}</span>
-    <span class="sc-av"><span class="on">age ${esc(m.age)}</span><span class="on">${esc(m.foals)} foal${m.foals === 1 ? '' : 's'}</span><span class="on" title="The site's DRt">DRt ${esc(m.drt)}</span>${m.coowned ? '<span class="on">co-owned</span>' : ''}</span>
+    <span class="mk-ped"><span><b>SIRE</b>${n(m.sire)}</span>${m.dam_sire ? `<span><b class="ds">DAM SIRE</b>${esc(m.dam_sire)}</span>` : ''}</span>
+    <span class="sc-av mk-st"><span class="on"><b>${n(m.age)}</b><i>AGE</i></span><span class="on"><b>${n(m.foals)}</b><i>FOAL${m.foals === 1 ? '' : 'S'}</i></span><span class="on" title="The site's DRt"><b>${n(m.drt)}</b><i>DRT</i></span>${m.coowned ? '<span class="on mk-co"><i>CO-<br>OWNED</i></span>' : ''}</span>
     <span class="mc-bd">${(m.badges || []).filter(b => !/offspring/i.test(b.title)).slice(0, 3).map(b => esc(b.title)).join(' · ')}</span>
     <span class="sc-price">${open ? `<span><b>Mare fee</b>${fm ? esc(fm.fee) + ' ' + (fm.first ? '· first foal' : '') : 'read when picked'}</span><button type="button" class="btn pri mc-go" data-breedmare="${esc(m.id)}">Breed her&hellip;</button>` : `<span><b>Breeding</b>${m.can_breed ? 'reading the form&hellip;' : 'not open on the site now'}</span>`}</span>
     ${m.can_hide || m.can_drop ? `<span class="mc-acts">${m.can_hide ? `<button type="button" class="mc-lnk" data-marehide="${esc(m.id)}" title="${m.hidden ? 'Show her under My Unhidden Mares on the site again' : 'Move her to My Hidden Mares on the site. She can still be bred.'}">${m.hidden ? 'Unhide' : 'Hide'}</button>` : ''}${m.can_drop ? `<button type="button" class="mc-lnk" data-maredrop="${esc(m.id)}" title="Give up your claim on her, permanently. Asks first.">Disassociate&hellip;</button>` : ''}</span>` : ''}
@@ -3113,7 +3150,7 @@ function brConfirm() {
   });
 }
 // A long mare list (300 or more) builds only the cards near the part of the strip on screen; the rest is empty room of the right width.
-const MC_BIG = 300, MC_STEP = 286;                          // a mare card is 270 wide with a 16 gap
+const MC_BIG = 300, MC_STEP = 316;                          // a mare card is 300 wide with a 16 gap
 function mareWin(x, w) { const n = brMareList().length, per = Math.ceil((w || innerWidth) / MC_STEP) + 8, from = clamp(0, Math.floor((x || 0) / MC_STEP) - 4, Math.max(0, n - per)); return [from, Math.min(n, from + per)]; }
 function mareGridHTML(x, w) {
   const L = brMareList();
