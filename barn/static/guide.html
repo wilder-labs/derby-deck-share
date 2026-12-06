@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derby Deck · User guide</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+@font-face{font-family:Anton;src:url(/static/anton-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;font-weight:400;src:url(/static/inter-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(/static/inter-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;font-weight:700;src:url(/static/inter-700.woff2) format('woff2');font-display:swap}
+:root{--navy:#142a4d;--navy2:#1d3a66;--cream:#f6f3ea;--ink:#1b2233;--mute:#5b6474;--gold:#ffd76a;--gold2:#c9a227;--line:#ddd6c4;--disp:Anton,Impact,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font:16px/1.65 Inter,system-ui,sans-serif;color:var(--ink);background:#0e1d36 radial-gradient(ellipse at 50% 0,#22467e 0,#142a4d 45%,#0b1830 100%) fixed}
+a{color:#1f4f9a}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 20px;background:linear-gradient(#5a3a22,#3e2716);border-bottom:2px solid #c9a227;color:#fff}
+.top h1{margin:0;font:400 24px/1 var(--disp);letter-spacing:.06em}
+.top .sp{flex:1}
+.top a.back{color:#2a1c05;background:var(--gold);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;max-width:1280px;margin:0 auto;padding:24px 20px 60px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;color:#e8eef8;font-size:14px}
+nav.toc h2{font:400 18px/1 var(--disp);letter-spacing:.08em;color:var(--gold);margin:0 0 10px}
+nav.toc ol{margin:0;padding:0;list-style:none;counter-reset:s}
+nav.toc li{counter-increment:s;margin:0}
+nav.toc a{display:flex;gap:8px;color:#e8eef8;text-decoration:none;padding:5px 8px;border-radius:6px}
+nav.toc a::before{content:counter(s) ".";min-width:22px;color:#9fb3d6;font-variant-numeric:tabular-nums}
+nav.toc a:hover{background:rgba(255,255,255,.08)}
+nav.toc a[aria-current]{background:var(--gold);color:#2a1c05}
+nav.toc a[aria-current]::before{color:#2a1c05}
+nav.toc li.soon a{color:#8396b8;cursor:default}
+nav.toc li.soon a::after{content:"coming";margin-left:auto;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6f83a6}
+main{min-width:0}
+section.ch{background:var(--cream);border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.4);padding:26px 34px 30px;margin-bottom:28px}
+section.ch>h2{font:400 36px/1.05 var(--disp);letter-spacing:.03em;margin:0 0 4px;color:var(--navy)}
+section.ch>.lead{color:var(--mute);margin:0 0 18px;font-size:17px}
+h3{font-size:20px;margin:28px 0 6px;color:var(--navy)}
+h3 small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+figure{margin:14px 0 16px}
+figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #c9bf9f;box-shadow:0 6px 14px rgba(0,0,0,.18);background:#0b1830}
+figure.phone img{max-width:340px}
+.shots{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-start}.shots figure.phone img{max-width:240px}
+figure.small img{max-width:620px}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:6px}
+ol.marks{list-style:none;padding:0;margin:8px 0 14px;counter-reset:m}
+ol.marks li{counter-increment:m;position:relative;padding:3px 0 3px 36px;margin:2px 0}
+ol.marks li::before{content:counter(m);position:absolute;left:0;top:4px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a1c05;font:800 13px/24px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--navy)}
+ol.steps{padding-left:22px}ol.steps li{margin:4px 0}
+.note{background:#e8eef8;border-left:4px solid #2b5aa8;border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0;font-size:15px}
+.warn{background:#fdf0c7;border-left:4px solid #c9a227;border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0;font-size:15px}
+.phone-note{background:#f0eadb;border:1px dashed #c9bf9f;border-radius:10px;padding:12px 16px;margin:18px 0}
+.phone-note b.tag{display:inline-block;font-size:11px;letter-spacing:.08em;background:var(--navy);color:#fff;border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+kbd,.btnname{font:600 14px Inter,sans-serif;background:#fff;border:1px solid #c9bf9f;border-radius:6px;padding:0 6px;white-space:nowrap}
+table.mini{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+table.mini th,table.mini td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.mini th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.soon-box{color:#e8eef8;border:1px dashed #5b7bb0;border-radius:12px;padding:16px 20px;margin-bottom:28px;font-size:15px}
+.soon-box b{font-family:var(--disp);font-weight:400;letter-spacing:.05em;font-size:20px;color:var(--gold);margin-right:8px}
+#tocsel{display:none}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:14px 10px 40px}
+  nav.toc{display:none}
+  #tocsel{display:block;width:100%;font:600 15px Inter,sans-serif;padding:10px;border-radius:8px;border:0;margin-bottom:14px}
+  section.ch{padding:18px 16px 22px}
+  section.ch>h2{font-size:30px}
+  .top h1{font-size:20px}.top .dd{display:none}
+}
+@media print{.top,nav.toc,#tocsel,.soon-box{display:none}body{background:#fff}.wrap{display:block}section.ch{box-shadow:none;break-inside:auto}}
+</style>
+</head>
+<body>
+<header class="top"><h1><span class="dd">DERBY DECK · </span>USER GUIDE</h1><span class="sp"></span><a class="back" id="back" href="/">Back to the Deck</a></header>
+<div class="wrap">
+<nav class="toc" aria-label="Contents"><h2>CONTENTS</h2><ol id="toc"></ol></nav>
+<main>
+<select id="tocsel" aria-label="Jump to a section"></select>
+
+<!-- ================================================================ 1 -->
+<section class="ch" id="getting-started" data-title="Getting started">
+<h2>Getting started</h2>
+<p class="lead">Your first sign-in, signing in to the game, and a first look around.</p>
+
+<h3>What Derby Deck is</h3>
+<p>Derby Deck lays your eHorseRacing stable out as cards on a table: your horses, entries, results, races, breeding and auctions. It reads all of that from rc.derbyfever.com a little at a time, at a steady pace, and keeps what it has read so it doesn't ask the site twice for the same thing.</p>
+<p>It never sends anything to the site on its own. Entering a race, bidding, breeding, retiring or moving a horse each opens a box that says exactly what will happen. Only the button in that box sends it.</p>
+
+<h3>Your first sign-in</h3>
+<p>Jef sends you two things: your deck's address (something like <b>yourname-deck.wilderlabs.cloud</b>) and a starter password.</p>
+<figure class="small"><img src="/static/guide/start-starter.png" alt="The Derby Deck sign-in page with a password box and an Open Derby Deck button" loading="lazy"></figure>
+<ol class="marks">
+<li>Type the starter password.</li>
+<li>Press <span class="btnname">Open Derby Deck</span>.</li>
+</ol>
+<p>The first time, the deck asks you to choose your own password.</p>
+<figure class="small"><img src="/static/guide/start-choose.png" alt="The Choose your password page with two password boxes" loading="lazy"></figure>
+<ol class="marks">
+<li>Your new password, 12 characters or more.</li>
+<li>The same password again.</li>
+<li><span class="btnname">Save my password</span>. From now on the starter password no longer works, so only you can open your deck.</li>
+</ol>
+<div class="note">Forgot your password? Ask Jef to reset your deck. A reset brings back the Choose your password page, so you'll always know when it has happened. After several wrong tries the sign-in page makes you wait 15 minutes.</div>
+
+<h3>Signing in to eHorseRacing</h3>
+<p>Next the deck asks for your game login: the user name and password you use at rc.derbyfever.com. This is a different password from the one that opened the deck.</p>
+<figure class="small"><img src="/static/guide/start-game-login.png" alt="The Log in to eHorseRacing box over the table" loading="lazy"></figure>
+<ol class="marks">
+<li>Your eHorseRacing user name.</li>
+<li>Your eHorseRacing password. It goes from the deck straight to the site, the same way the site's own login sends it, and is never shown or written down.</li>
+<li><span class="btnname">Log in</span>.</li>
+</ol>
+<p>The deck stays signed in to the game. When Jef updates the deck, you'll be asked to log in to eHorseRacing again. That's normal.</p>
+<div class="warn">The site locks a login for 15 minutes after too many failed tries. Every deck reaches the site from the same server, so one lock can stop everyone's decks for those 15 minutes. If your password is refused, check it carefully before you try again.</div>
+
+<h3>The table at a glance</h3>
+<figure><img src="/static/guide/start-table.png" alt="The Derby Deck table with the top bar, pictures for Stable, Races, Breeding and Auctions, face-down results, horses on the track today and the hand of cards" loading="lazy"></figure>
+<ol class="marks">
+<li><b>Places.</b> Table, Results, Stable, Binder, Top 10, Races, Breeding and Auctions. A number beside a place is how many are waiting there: results to flip, horses in your stable, races you're entered in.</li>
+<li><b>Your numbers.</b> Win %, in-the-money %, credits, points and g-cards. A small lock means the number is held until you flip your results, so it can't give a finish away. <a href="#fair-play">Fair play</a> explains why.</li>
+<li><b>Find a horse.</b> Any horse in the game, by the start of its name or its number.</li>
+<li><b>Menu.</b> My account, reading everything again, the phone view and signing out.</li>
+</ol>
+<p>On the table itself: the four pictures across the top open those places, <b>Results</b> holds your face-down results, <b>On the track today</b> shows your horses racing today, and along the bottom is <b>the hand</b>, your whole stable as cards with the ones that need you first.</p>
+
+<h3>The Menu</h3>
+<figure><img src="/static/guide/start-menu.png" alt="The Menu open, with My account, Read everything again from the site, Cover my last 3 results again, Phone view, Open eHorseRacing in the browser and Sign out of eHorseRacing" loading="lazy"></figure>
+<ol class="marks">
+<li><b>My account:</b> your sire cards and your card, credit and points history.</li>
+<li><b>Read everything again from the site:</b> use it when you've done something on the site itself and want the deck to catch up.</li>
+<li><b>Phone view:</b> the same deck laid out for a phone.</li>
+<li><b>Sign out of eHorseRacing:</b> signs the deck out of the game. Your deck password stays as it is.</li>
+</ol>
+<p>On your own deck the Menu also has <b>Change my Derby Deck password</b> (you need the current one, and every browser signed in to your deck is signed out) and <b>Sign out of Derby Deck</b>.</p>
+
+<div class="phone-note"><b class="tag">PHONE</b>Open your deck's address on your phone and add <b>/m</b> to the end, or choose Menu › Phone view. To keep it on your home screen: on an iPhone, Share › Add to Home Screen; on Android, the browser menu › Add to Home screen (or Install app). The phone has five tabs along the bottom: <b>Today</b>, <b>Stable</b>, <b>Results</b>, <b>Races</b> and <b>More</b>. Auctions, Claims, Breeding, the Watchlist and this guide are under More.
+<figure class="phone"><img src="/static/guide/phone-today.png" alt="Derby Deck on a phone, the Today tab, with the five tabs along the bottom" loading="lazy"></figure></div>
+</section>
+
+<!-- ================================================================ 2 -->
+<section class="ch" id="finding-your-way" data-title="Finding your way around">
+<h2>Finding your way around</h2>
+<p class="lead">The top bar, your numbers, and how fresh what you see is.</p>
+
+<h3>The top bar</h3>
+<figure><img src="/static/guide/way-topbar.png" alt="The Derby Deck top bar: places with counts, Win and ITM held, credits, points and g-cards with locks, Yaps, Find a horse and Menu" loading="lazy"></figure>
+<ol class="marks">
+<li><b>Counts on the places.</b> Results shows how many are face down, Stable how many horses you have, Races how many accepted entries.</li>
+<li><b>Win and ITM.</b> Your stable's win rate and in-the-money rate. While a result is face down they read <b>held</b>: the rate as it was before that race.</li>
+<li><b>Credits, points and g-cards.</b> A small lock beside a label means the number is held at what you had before your race ran. See <a href="#fair-play">Fair play</a>.</li>
+<li><b>Yaps.</b> News from the game team. A number appears when new ones come in.</li>
+<li>Your stable's name, so you always know which account the deck is playing.</li>
+</ol>
+
+<h3>Moving around</h3>
+<ul>
+<li>Everything is done with the mouse (or a finger). <kbd>Escape</kbd> closes whatever is on top: a box, a menu, the mat.</li>
+<li>The arrow keys and the mouse wheel move through the hand on the table and turn the Binder's pages.</li>
+<li>A horse's name almost anywhere opens his card. <b>Site card ↗</b> opens his page on eHorseRacing in a small window.</li>
+<li>On a wide screen the table grows wider; on a small laptop it fits itself. Nothing is lost either way.</li>
+</ul>
+
+<h3>How fresh is it?</h3>
+<p>The deck keeps what it has read so it doesn't keep asking the site. Each place has a <span class="btnname">Read again from the site</span> button when you want it fresh now. A few things it keeps for a while on purpose:</p>
+<table class="mini">
+<tr><th>What</th><th>Kept for</th></tr>
+<tr><td>A horse search or a page of Shop sires</td><td>5 minutes</td></tr>
+<tr><td>My account and its History tabs</td><td>2 minutes</td></tr>
+<tr><td>A Top 10 list</td><td>6 hours</td></tr>
+<tr><td>Auction lot pictures and figures</td><td>3 days</td></tr>
+<tr><td>A horse's coat (for his picture)</td><td>for good: a coat never changes</td></tr>
+</table>
+<p>Menu › <b>Read everything again from the site</b> refreshes the whole table at once. Use it after you've done something on the site itself.</p>
+</section>
+
+<!-- ================================================================ 3 -->
+<section class="ch" id="the-table" data-title="The table">
+<h2>The table</h2>
+<p class="lead">Your stable laid out like a card table: what needs you is in your hand, and any horse can go on the mat.</p>
+
+<h3>The table at a glance</h3>
+<figure><img src="/static/guide/table-overview.png" alt="The table: Stable, Races, Breeding and Auctions pictures, the Results and On the track today boxes, and the hand along the bottom" loading="lazy"></figure>
+<ol class="marks">
+<li><b>The four pictures</b> open Stable, Races, Breeding and Auctions, with a line of what's waiting in each.</li>
+<li><b>Results</b>: your face-down results. <span class="btnname">Start with results</span> opens the first one.</li>
+<li><b>On the track today</b>: your horses racing today, with post time, track and post. Click the race under a card (THE FORM ▸) to see every horse in that race with its last six races, racing-form style. Click the card to put him on the mat.</li>
+<li><b>The hand</b>: your whole stable as cards, the ones that need you first.</li>
+</ol>
+
+<h3>The hand</h3>
+<p>The hand puts the horses that need a decision first: sharp or ready with no race, able to leave the farm, needing work, or untrained. Then results waiting, entered horses, groggy ones and the rest, with farm horses last. A tag on each card says why it's there.</p>
+<ul>
+<li>When they don't all fit, scroll the mouse wheel over the hand, or use the ◀ ▶ arrows.</li>
+<li>Click a card to pick it up. Click it again, or press the gold button, to put the horse on the mat.</li>
+</ul>
+
+<h3>What a card tells you</h3>
+<ul>
+<li><b>Fig</b> (top left): the average of his last five speed figures that you've watched. The arrow shows the trend.</li>
+<li><b>The colour ring and strip</b> show how he feels: <b>sharp</b> green, <b>ready</b> blue, <b>groggy</b> amber, <b>needs rest</b> orange, <b>injured</b> red, <b>sick</b> purple, <b>needs training</b> grey. The word is always written on the strip too, with what's booked for him.</li>
+<li>A red <b>!</b> means he's entered but not well. A green <b>HOT?</b> means he's sharp with no race booked.</li>
+<li><b>Foil.</b> A stakes winner is printed on bronze, a Grade 3 winner silver, a Grade 2 winner gold, and a Grade 1 winner on a full prism.</li>
+<li><b>RESULT WAITING</b> means his card is sealed at the last race you watched. It opens when you flip that result.</li>
+</ul>
+
+<h3>Picking up a card</h3>
+<figure><img src="/static/guide/table-lift.png" alt="A card lifted from the Stable rack, with Put on the mat and Site card" loading="lazy"></figure>
+<ol class="marks">
+<li>The card, big enough to read.</li>
+<li><span class="btnname">Put on the mat</span> opens everything about him.</li>
+</ol>
+
+<h3>The mat</h3>
+<figure><img src="/static/guide/table-mat.png" alt="A horse on the mat: his card on the left, the horse window with tabs in the middle and the race spread on the right" loading="lazy"></figure>
+<ol class="marks">
+<li><b>His card</b>, with buttons under it: Send to farm, Training date, Retire, Geld (colts and horses), Enter in auction. Under those are his <b>Blood</b> (sire, dam, damsire, dam's damsire, where bred) and <b>Barn Notes</b>.</li>
+<li><b>The horse window</b>: his photo, Fig, breeding, owner and breeder, award badges, and <span class="btnname">Site card ↗</span>.</li>
+<li><b>Tabs</b>:
+<ul>
+<li><b>Lines</b>: his speed figures as a bar chart, one running line per race (calls, finish, figure and the change from the race before), The Read (best, last, last-3 average, trend), and figures by surface, distance and going.</li>
+<li><b>PPs</b>: every start in one table, shaded by surface. Click a line for the rest. A blue line marks where he came to your stable.</li>
+<li><b>Race Finder</b>: his saved race settings in plain words.</li>
+<li><b>Pedigree</b>: five generations, sire side blue, dam side pink, with marks like 4Sx5D when a horse appears twice.</li>
+<li><b>Train &amp; buy</b>: buying a race (see <a href="#races">Races</a>).</li>
+</ul></li>
+<li><b>Race spread</b>: races dealt for him from the Race Finder (next).</li>
+<li><span class="btnname">Next</span> moves to the next horse in the hand or the rack, in the same order.</li>
+</ol>
+<p><b>Barn Notes</b> save as you type and stay in your deck. They are never sent to the site. Empty the box to delete a note.</p>
+
+<h3>Dealing races and entering</h3>
+<figure><img src="/static/guide/table-spread.png" alt="The race spread: race cards dealt for the horse, best fit first, with an Enter button" loading="lazy"></figure>
+<p>Press <span class="btnname">Deal his races</span>. The deck asks the site's Race Finder once, with the settings saved for him, and deals the races best fit first. Each race card shows the track, class, distance and surface, purse, sex and age, how many have entered, EPnt and travel points, and when it closes. Three marks come from his own record:</p>
+<ul>
+<li><b>✓</b> in the money in half or more of 3 or more starts on that surface or trip;</li>
+<li><b>✗</b> in the money in under a third;</li>
+<li><b>•</b> fewer than 3 starts, or in between.</li>
+</ul>
+<p>The chips over the spread switch between his settings, any local race and any hot race, and narrow to one surface. <span class="btnname">Change criteria…</span> opens his Race Finder settings: surface, travel, trip, days, claiming price, off-track share, race types and condition. Dealing with them only searches. <span class="btnname">Save to the site</span> makes them his own settings on eHorseRacing, after a box that lists what changes.</p>
+<figure><img src="/static/guide/table-enter.png" alt="The Enter box: the race, when it runs, type, distance, purse, field, EPnt and travel points, entry options, Cancel and the Enter button" loading="lazy"></figure>
+<ol class="marks">
+<li>Pick a race, press <span class="btnname">Enter…</span>, and this box says exactly what will be sent. Only the button that names the horse and the race sends the entry. Cancel has the focus, so pressing Enter by mistake does nothing.</li>
+</ol>
+<div class="note">To take an entry back you scratch it, from his card on the mat or the race slip in <a href="#races">Races</a>. A scratched horse can't enter that same race again.</div>
+
+<h3>Training dates, the farm, retiring, gelding and the auction</h3>
+<ul>
+<li><b>Training date…</b>: pick a day from 7 days to 7 months ahead (quick picks from a week to two months). It's the site's Update Training.</li>
+<li><b>Send to farm…</b> and <b>Bring back from the farm…</b> ask first. Either can be undone the same way. An entered horse can't go to the farm until he's scratched.</li>
+<li><b>Retire…</b> shows the cost in points and fills in his name. The Retire button is the confirm.</li>
+<li><b>Geld…</b> is for a colt or horse that isn't entered to race (scratch him first). The deck types the site's confirm code for you: tick the box that says gelding can't be reversed, and press Geld. A horse that has never raced needs a second box ticked. It can't be undone.</li>
+<li><b>Enter in auction…</b> asks for the lowest bid you'll take, inside the range the site allows him, and for his name typed out. Once listed, the deck can't take him back off.</li>
+</ul>
+<p>When the site has one of these turned off for a horse (on the farm, entered, never raced), the button is off and says why.</p>
+</section>
+
+
+<!-- ================================================================ 4 -->
+<section class="ch" id="results" data-title="Results">
+<h2>Results</h2>
+<p class="lead">Your race results wait face down until you've watched them, so nothing in the deck spoils a finish.</p>
+
+<h3>Face down until you watch</h3>
+<p>Open <b>Results</b> on the top bar, or press <span class="btnname">Start with results</span> on the table. Results come one card at a time, oldest race first.</p>
+<figure><img src="/static/guide/results-facedown.png" alt="A face-down result card with Watch replay, 3D and Flip the card buttons and a Still covered list" loading="lazy"></figure>
+<ol class="marks">
+<li><b>The card.</b> The horse, the race, the distance and surface, and when it ran. Nothing about how he did.</li>
+<li><span class="btnname">Watch replay</span> opens the site's replay in a new tab. Nothing in the deck changes when you watch.</li>
+<li><span class="btnname">3D</span> opens the 3D replay instead.</li>
+<li><span class="btnname">Flip the card</span> when you've watched, or when you just want to know.</li>
+<li><b>The count</b> on the top bar: how many results are still face down.</li>
+</ol>
+<p><b>Still covered</b>, beside the card, lists what the deck is keeping from you until you flip: the finish and lengths, the speed figure, his record and earnings (shown as they were before this race), his badges, and his own card in your stable, which stays sealed. Under the card, <b>In the gate</b> shows the field with only your horse's post named.</p>
+
+<h3>Flipping the card</h3>
+<figure><img src="/static/guide/results-flipped.png" alt="A flipped result card showing 4th, speed figure 76.7, the calls and the first three, with What changed on his card beside it" loading="lazy"></figure>
+<p>The face of the card shows:</p>
+<ul>
+<li>where he finished, and the speed figure he ran, with how it compares with his last race;</li>
+<li>how far he was beaten (or won by), the field size, his post and odds;</li>
+<li>his position at each call, the first three home and the final time.</li>
+</ul>
+<p><b>What changed on his card</b> shows his record, his Fig (the average of his last five speed figures) and days since his race, before and after. <b>At the wire</b>, under the card, places every horse where it finished. <span class="btnname">File it, next card</span> moves on; <span class="btnname">Open his card</span> lifts him onto the table.</p>
+<div class="note">If the site hasn't finished the race's chart yet, the card stays face down and says so. Try again in a little while.</div>
+
+<h3>How long a result stays face down</h3>
+<ul>
+<li>Until you flip it, or until it's 48 hours old. After 48 hours it turns face up by itself.</li>
+<li>Flips are remembered per browser. A result you flip on your phone is still face down on your computer, and the other way round. The second flip doesn't read the site again.</li>
+<li>Flipping never sends anything to the site. It reads that race's chart once.</li>
+<li>A horse scratched from a race never shows up as a result, and doesn't count as entered anywhere.</li>
+</ul>
+
+<h3>The Results book</h3>
+<p>Under the card, the Results book lists the results you've already watched, newest first: the day, the horse, the race, the finish, the speed figure, the odds and the purse, with a Replay link. Click a horse's name to lift him onto the table.</p>
+<figure><img src="/static/guide/results-book.png" alt="The Results book, a list of watched results" loading="lazy"></figure>
+
+<h3>Covering results again</h3>
+<p>Menu › <b>Cover my last 3 results again</b> turns your three newest results face down again, even ones older than 48 hours, until you watch them. Handy if you want to watch with someone, or make a video.</p>
+
+<div class="phone-note"><b class="tag">PHONE</b>The <b>Results</b> tab shows every waiting result as a face-down card, oldest first, each with <span class="btnname">Replay</span> and <span class="btnname">Flip</span>. Replay offers the site's replay or its 3D one. If you press Flip without having opened a replay from the phone, it checks with you first. Tap a flipped card to see its back: the calls and the full order of finish. <b>Watched</b>, below, lists results you've already seen.
+<figure class="phone"><img src="/static/guide/phone-results.png" alt="The phone's Results tab with four face-down cards and the Watched list" loading="lazy"></figure></div>
+</section>
+
+<!-- ================================================================ 5 -->
+<section class="ch" id="stable" data-title="Stable">
+<h2>Stable</h2>
+<p class="lead">Every horse you own on one rack, sorted and filtered the way you want.</p>
+<figure><img src="/static/guide/stable-rack.png" alt="The Stable rack: Order, Age, Sex, Best on, Show and Lists chips over shelves of horse cards" loading="lazy"></figure>
+<ol class="marks">
+<li><b>The chips.</b>
+<ul>
+<li><b>Order</b>: Needs me first, Condition, Fig, Days since race, or Name.</li>
+<li><b>Age, Sex</b> and <b>Best on</b> (dirt, turf or poly) narrow the rack. The number on each chip says how many horses it keeps.</li>
+<li><b>Show</b>: Ready with no entry, In training, First-time starters, Foil or prism, and On farm.</li>
+</ul>
+Chips in the same row add together; chips in different rows narrow each other. Click a lit chip again to drop it.</li>
+<li><span class="btnname">Read the stable again</span> asks the site for your whole stable now.</li>
+<li><b>The shelves.</b> With Needs me first, each shelf has a label on its left (Result waiting, Ready no entry, Can leave farm, Entered and so on). Click a card to lift it, then put it on the mat as on <a href="#the-table">the table</a>.</li>
+</ol>
+<h3>Your own lists</h3>
+<p>Sort your stable into lists you name yourself: homebreds, keepers, to sell, whatever suits you. Menu › <b>My lists</b> (or <span class="btnname">Manage lists</span> at the end of the Lists row) makes, renames, recolours and deletes them. A deck holds up to 20 lists, and a horse can be on up to 3 of them. Tap the coloured dot beside a list's name in Manage lists to pick its colour.</p>
+<ul>
+<li>To put a horse on a list: <span class="btnname">Add to list…</span> beside a lifted card (here or in the hand), the <b>Lists</b> box on the mat (above Barn Notes), or <span class="btnname">Lists…</span> on his card's back in the Binder. Tick a list; it saves at once.</li>
+<li>A horse on a list gets a small coloured dot on his card's photo, one per list. A horse on no list looks as he always did.</li>
+<li>The <b>Lists</b> row under the other chips filters the rack. Light more than one and you see horses on any of them; <b>Not on a list</b> finds the ones you haven't sorted yet.</li>
+<li>Deleting a list never touches the horses. A horse that leaves your stable comes off his lists 30 days later.</li>
+</ul>
+<p>Lists stay in your deck. Nothing about them is sent to eHorseRacing.</p>
+<div class="note">On the mat, <span class="btnname">Next in the rack</span> follows the rack's order and filters. Filter to “Ready, no entry” and you can walk every ready horse into a race one after another.</div>
+<div class="phone-note"><b class="tag">PHONE</b>The Stable tab is the same rack as a list, with the same order and filters at the top. Tap a horse to open his card. Lists: the filter button has a <b>Your lists</b> row; a horse's lists show as dots on his row and a chip on his card's photo (tap it to change them), and the card's <b>⋮</b> menu has <b>Lists…</b>.</div>
+</section>
+
+<!-- ================================================================ 6 -->
+<section class="ch" id="binder" data-title="The Binder">
+<h2>The Binder</h2>
+<p class="lead">Your horses and mares kept like a card collection, plus the horses you keep an eye on.</p>
+<figure><img src="/static/guide/binder-horses.png" alt="The Binder open to the Horses book: two pages of cards, one turned over to its stat back" loading="lazy"></figure>
+<ol class="marks">
+<li><b>The books</b>: Horses, Mares, Hall of Fame and Watchlist. Under them are Order and Age chips.</li>
+<li><b>A card turned over.</b> Click any card to see its back: record by surface, last five and career numbers. Click again to turn it back.</li>
+</ol>
+<p>Turn the pages with the round arrows, the arrow keys, or the mouse wheel.</p>
+
+<h3>Mares</h3>
+<figure><img src="/static/guide/binder-mares.png" alt="The Mares book in the Binder" loading="lazy"></figure>
+<p>Turn a mare's card over for her buttons:</p>
+<ul>
+<li><b>★ Star</b> marks her. The <b>Starred</b> chip then shows only starred mares. Stars stay in your deck.</li>
+<li><b>Hide…</b> moves her to My Hidden Mares on the site. She can still be bred. <b>Unhide…</b> puts her back.</li>
+<li><b>Disassociate…</b> gives up your claim on her on the site, for good. The box shows the site's own warning and wants her name typed.</li>
+<li><b>Mare page ↗</b> opens her page on the site: her record, breeding state and foals.</li>
+</ul>
+
+<h3>Hall of Fame and Watchlist</h3>
+<figure class="small"><img src="/static/guide/binder-watch.png" alt="The Watchlist book" loading="lazy"></figure>
+<ul>
+<li><b>Hall of Fame</b> keeps cards you saved from <a href="#find-and-yaps">Find a horse</a>, any horse the site's search finds: racing, on the farm or retired. A saved card stays as it was the day you saved it, in the foil the horse earned.</li>
+<li><b>Watchlist</b> holds horses you're watching, each as it is now on the site. To add one, put it on the mat (from Find a horse, or On mat on an auction lot) and press <span class="btnname">Watch</span>. Horses claimed from you have a Watch button too (see <a href="#claims">Claims</a>).</li>
+</ul>
+<div class="phone-note"><b class="tag">PHONE</b>Hall of Fame and Watchlist are under More, as lists. Mares are under More › Breeding.</div>
+</section>
+
+<!-- ================================================================ 7 -->
+<section class="ch" id="races" data-title="Races">
+<h2>Races</h2>
+<p class="lead">Your entries as race slips, and the horses that are ready but not entered.</p>
+<figure><img src="/static/guide/races-slips.png" alt="Races: the Ready to race row of cards, then Accepted race slips with Open card, Who is in it, Site card and Scratch" loading="lazy"></figure>
+<ol class="marks">
+<li><b>A race slip</b>: class, the horse, when it runs, track, distance and surface, purse, how many entered, and his post once the field is drawn. <b>Accepted</b> slips are drawn into the race; <b>Pending</b> ones are still waiting.</li>
+<li><b>Its buttons.</b> <span class="btnname">Open card</span> puts the horse on the mat. <span class="btnname">Who is in it</span> lists the field. <span class="btnname">Site card ↗</span> opens the race on the site. <span class="btnname">Scratch…</span> takes him out, after a box that asks first. When the site doesn't offer a scratch for an entry, the slip says so and the button is off.</li>
+</ol>
+<p><b>Ready to race</b>, at the top, holds every sharp or ready horse with no entry. Press one to deal races for him (see <a href="#the-table">Dealing races and entering</a>).</p>
+
+<h3>Buying a race</h3>
+<figure><img src="/static/guide/table-mat-buy.png" alt="The Train and buy tab on the mat" loading="lazy"></figure>
+<p>The <b>Train &amp; buy</b> tab on the mat does the site's two buying flows:</p>
+<ul>
+<li><b>Train and buy a race.</b> Pick the race day (three weeks out unless you change it; the site takes 7 days to 7 months) and press <span class="btnname">Show races</span>. Asking may set his training date to that day, the same as on the site.</li>
+<li><b>Hot race today</b>, for a sharp horse you want to run now.</li>
+</ul>
+<p>The picker holds only what the site offers this horse: track, race type, surface, condition, claim tag, age group and distance. It pays with credits unless you change it, and the price is worked out the site's way, with your balance and the week's race buys left. <span class="btnname">Buy this race…</span> opens a box listing every choice and the cost; only that box's button buys.</p>
+<div class="note">A <b>starter race</b> card reads “Starter: no claims”. It's for horses that ran for that claiming price in the last 6 months.</div>
+<div class="phone-note"><b class="tag">PHONE</b>The Races tab has the same slips. <span class="btnname">Find a race</span> on a horse's card deals races for him, one card at a time.</div>
+</section>
+
+<!-- ================================================================ 8 -->
+<section class="ch" id="breeding" data-title="Breeding">
+<h2>Breeding</h2>
+<p class="lead">Your stallion shares and your mares, and breeding from either side.</p>
+<figure><img src="/static/guide/breeding-shed.png" alt="The Breeding Shed: Breeding and Shop sires tabs, your shares, and your mares with Breed her buttons" loading="lazy"></figure>
+<ol class="marks">
+<li><b>Breeding</b> and <b>Shop sires</b> tabs.</li>
+<li><b>Your shares.</b> Each share card shows the sire, his surface and trip, the ages he's good for, how long the share runs, and its cost. Click it to open his page.</li>
+</ol>
+
+<h3>Your mares</h3>
+<figure><img src="/static/guide/breeding-mares.png" alt="Mare cards with age, foals, dam rating and Breed her button" loading="lazy"></figure>
+<p>Each mare card shows when she was born, her sire and dam's sire, age, foals, dam rating (DRt), badges and mare fee. The Show chips pick Hidden, Unhidden, All or Starred; Sort is by Dam rating, Grade, Age or A to Z. <span class="btnname">Breed her…</span> lays her on the breeding table.</p>
+
+<h3>The breeding table</h3>
+<p>Two ways to breed a foal:</p>
+<ul>
+<li><b>With your mare</b>: one of your sire shares and one of your mares.</li>
+<li><b>From scratch</b>: three different shares, for sire, damsire and dam's damsire. You pick the foal's age; letting the sex fall is free, choosing colt or filly costs 250 points.</li>
+</ul>
+<p>Click a slot to choose a card. With the cards down the table shows the foal's pedigree from the site, where to breed, points or credits (credits on a points share cost three times the price, the site's rule), names for a colt and a filly, and the cost.</p>
+<div class="warn"><span class="btnname">Breed…</span> opens a box that names everything, with the cost on the button. Before sending, the deck checks every choice and the cost against the site's own form again. If the cost has changed, nothing is sent. A breeding can't be taken back.</div>
+<p>When the site says yes, a short film plays: a foal getting up beside its dam at sunrise, with its name. The foal itself takes the site a few minutes to show.</p>
+
+<h3>Shop sires</h3>
+<figure><img src="/static/guide/breeding-shop.png" alt="Shop sires: a page of sires for sale" loading="lazy"></figure>
+<p>The site's Find a Sire list, 50 to a page, to look through. Buying a share happens on the site, not in the deck.</p>
+<div class="phone-note"><b class="tag">PHONE</b>More › Breeding has Sire cards, Mares, Breed and Shop sires, with the same rules. The Breed button waits a moment before it can be pressed.</div>
+</section>
+
+<!-- ================================================================ 9 -->
+<section class="ch" id="auctions" data-title="Auctions">
+<h2>Auctions</h2>
+<p class="lead">The auction block as cards, with your bids and listings in one place.</p>
+<figure><img src="/static/guide/auctions-block.png" alt="The Auction Block: tabs, order and show chips, lot cards with Races, On mat, site link and Bid buttons" loading="lazy"></figure>
+<ol class="marks">
+<li><b>Tabs</b>: Open lots, My bids, My listings, Watched trainers and Just closed. Under them, Order (Closing soonest, Lowest bid, Most wins, Best Fig) and <b>Only what I can afford</b>.</li>
+<li><b>A lot card</b>: the horse, his breeding, starts and wins, the high bid in g-cards, the number of bids and who leads, the seller, and the next bid allowed.</li>
+<li><span class="btnname">Bid…</span> opens the bid box. <b>Races</b> shows his past races, <b>On mat</b> puts him on a look-only mat, and ↗ opens the lot on the site.</li>
+</ol>
+
+<h3>Bidding</h3>
+<figure class="small"><img src="/static/guide/auctions-bid.png" alt="The bid box: the lot, the next bid, your top bid and the Place bid button" loading="lazy"></figure>
+<p>The box shows the lot, the high bid, the lowest next bid, when it closes and your free g-cards. You type the most you'll pay. It's a proxy bid: the site bids for you up to that amount, and g-cards are spent only if you win. When you're already leading, the button reads <span class="btnname">Raise bid</span>.</p>
+<div class="warn">A bid can't be taken back. Cancel has the focus, and the button names the amount. A bid under the next step or over your free g-cards is refused before anything is sent, and the deck checks the lot again just before sending.</div>
+<div class="note">The g-cards you have free to bid are <b>held</b> until you flip your results, the same as the top bar. A bid you can't cover shows a line under the card saying so.</div>
+<div class="phone-note"><b class="tag">PHONE</b>Auctions is under More, with the same tabs and bid box.</div>
+</section>
+
+
+
+<!-- ================================================================ 11 -->
+<section class="ch" id="my-account" data-title="My account">
+<h2>My account</h2>
+<p class="lead">Your sire cards and the history of your cards, credits and points, read from the site's account page.</p>
+<figure><img src="/static/guide/account.png" alt="My account: the A to G sire cards, then History with Cards, Credits and Points tabs and 30 or 90 days" loading="lazy"></figure>
+<ol class="marks">
+<li><b>Sire cards</b>, A (Classic) down to G (Common, your g-cards), with how many of each you hold.</li>
+<li><b>History</b> tabs: Cards, Credits and Points. Each opens with the site's totals for the period, then one row per change: when, what, the horse or race it was for, the change, and its status (held, refunded, received).</li>
+<li><b>30 days</b> or <b>90 days</b>, and <span class="btnname">Read again</span>.</li>
+</ol>
+<p>Open it from Menu › <b>My account</b>. It only reads; nothing on this page sends anything to the site.</p>
+<div class="note">While a result is face down, the counts and totals read <b>held</b>, and any race payout from that race is covered with a line saying so. Flip your results and they fill in. See <a href="#fair-play">Fair play</a>.</div>
+<p>A <b>Your horse was claimed</b> row in Cards history is also how the deck finds horses claimed from you for the Claims page.</p>
+<div class="phone-note"><b class="tag">PHONE</b>The phone doesn't have My account yet. Use Desktop view under More, or the table on a computer.</div>
+</section>
+
+<!-- ================================================================ 12 -->
+<section class="ch" id="find-and-yaps" data-title="Find a horse, Top 10 and Yaps">
+<h2>Find a horse, Top 10 and Yaps</h2>
+<p class="lead">Look up any horse in the game, see the best of a crop, and keep up with news from the game team.</p>
+
+<h3>Find a horse</h3>
+<figure class="small"><img src="/static/guide/find-horse.png" alt="Find a horse: a search box and a list of matching horses with owner, record and foil" loading="lazy"></figure>
+<ol class="marks">
+<li>Type the start of a name, or a horse's number, and press Search. It's the site's own Horse Search.</li>
+<li>Each result shows age, sex, status, record, earnings, owner and foil. Click one to open it.</li>
+</ol>
+<ul>
+<li>One of <b>yours</b> opens on your own mat, with everything.</li>
+<li><b>Anyone else's</b> opens on a mat that only looks: the card, running lines, PPs, pedigree, blood and Site card. Nothing can be sent from it. From there you can <span class="btnname">Watch</span> the horse or <span class="btnname">Save card to the Hall of Fame</span>.</li>
+</ul>
+<p>A race of yours you haven't flipped stays hidden in another horse's lines too.</p>
+
+<h3>Top 10</h3>
+<figure><img src="/static/guide/top10.png" alt="Top 10: Season, Hemisphere, Division, Surface and Trip pickers, the #1 card face down in the middle, and ten cards along the bottom" loading="lazy"></figure>
+<p>The top ten horses for a season, ranked by stakes money with the site's EOY Rating. Pick the season, hemisphere, division (Horse of the Year, or one age and sex), surface and trip.</p>
+<ul>
+<li><b>Countdown</b> deals all ten face down. <span class="btnname">Turn</span> flips them from #10 up to #1 (Space or the right arrow does it too). <span class="btnname">Turn them all</span> shows the lot.</li>
+<li><b>Podium</b> puts #2, #1 and #3 on silver, gold and bronze steps, with 4 to 10 underneath. Click a card for its back: stakes wins, records, earnings and a Site card link.</li>
+</ul>
+<p>A list is kept for 6 hours. <span class="btnname">Read again from the site</span> gets it fresh.</p>
+
+<h3>Yaps</h3>
+<figure class="small"><img src="/static/guide/yaps.png" alt="The Yaps list, newest first" loading="lazy"></figure>
+<p>While a deck page is open and on screen, it checks the site's Yaps every 2 minutes. A new one shows a banner at the top for 15 seconds with who posted it and the whole text. The <span class="btnname">Yaps</span> button and the browser tab's title show how many are new. The list is newest first, with a line where the ones you've seen start. The deck never posts a yap.</p>
+<div class="phone-note"><b class="tag">PHONE</b>More starts with <b>Yaps</b>, and the phone buzzes for a new one. <b>Find a horse or a player</b> is under More, with a Players chip that looks up any stable and its horses. Top 10 is table only.</div>
+</section>
+
+<!-- ================================================================ 13 -->
+<section class="ch" id="phone" data-title="The phone, side by side">
+<h2>The phone, side by side</h2>
+<p class="lead">The same deck, laid out for one hand. Open your deck's address with <b>/m</b> on the end.</p>
+<div class="shots">
+<figure class="phone"><img src="/static/guide/phone-today.png" alt="Phone: the Today tab" loading="lazy"></figure>
+<figure class="phone"><img src="/static/guide/phone-card.png" alt="Phone: a horse's card with Find a race, PP, Pedigree and Notes" loading="lazy"></figure>
+<figure class="phone"><img src="/static/guide/phone-more.png" alt="Phone: the More tab" loading="lazy"></figure>
+</div>
+<p>The tabs along the bottom (marked 1 on the first picture):</p>
+<table class="mini">
+<tr><th>Tab</th><th>What's there</th><th>On the table</th></tr>
+<tr><td>Today</td><td>What needs you, with entered-but-unwell horses first, and today's races</td><td>The hand and On the track</td></tr>
+<tr><td>Stable</td><td>Every horse as a list, with the same orders and filters</td><td>Stable</td></tr>
+<tr><td>Results</td><td>Face-down results, oldest first</td><td>Results</td></tr>
+<tr><td>Races</td><td>Your entries as slips</td><td>Races</td></tr>
+<tr><td>More</td><td>Yaps, Find a horse or a player, Hall of Fame, Watchlist, Auctions, Breeding, Read everything again, User guide, Desktop view</td><td>The top bar and Menu</td></tr>
+</table>
+<p>Tap a horse for his card. Swipe for the next one; tap the card for its back. <span class="btnname">Find a race</span> deals races for him, and the <b>⋮</b> menu has the rest: training date, the farm, retire, geld, auction, buy a race.</p>
+<div class="note">On the phone, every button that sends something to the site sits on its own sheet and waits a moment before it can be pressed, so a stray tap while scrolling does nothing.</div>
+<p><b>Desktop view</b> under More shows the full table, shrunk to fit; pinch to zoom. <span class="btnname">Phone view</span> at the lower left goes back. The phone doesn't have My account or Top 10 yet; use Desktop view for those.</p>
+</section>
+
+<!-- ================================================================ 14 -->
+<section class="ch" id="fair-play" data-title="Fair play and safety">
+<h2>Fair play and safety</h2>
+<p class="lead">What the deck holds back so it doesn't spoil a race, and what it will never do on its own.</p>
+
+<h3>Nothing gives a result away</h3>
+<p>Until you flip a result, every number that could tell you how the race went stays as it was before post time:</p>
+<ul>
+<li>Win % and ITM % read <b>held</b>.</li>
+<li>Credits, points and g-cards show a lock and hold their old value. G-cards are paid when a race runs, so they're held too.</li>
+<li>The horse's card stays sealed at the race before: record, earnings, Fig and badges.</li>
+<li>The race is hidden in his lines and PPs, in another horse's lines, and in My account.</li>
+<li>Auctions show your free g-cards as held.</li>
+</ul>
+<p>Flip the result (see <a href="#results">Results</a>) and everything catches up at once.</p>
+
+<h3>Nothing is sent without you</h3>
+<p>Every entry, scratch, bid, breeding, purchase, retirement, gelding, farm move, training date, auction listing and mare change goes through a box that says what will happen and what it costs. Only the button that names the action sends. Cancel has the focus, so a stray Enter does nothing, and a double click sends once.</p>
+<div class="warn">Bids, breedings, retirements and geldings can't be undone on the site. Read the box before you press.</div>
+
+<h3>Your login</h3>
+<ul>
+<li>Your eHorseRacing password stays on the deck's server. It's never shown, logged or put in a web address.</li>
+<li>eHorseRacing locks logins for 15 minutes after too many tries. The deck knows that page: it says how long is left and sends no login while the lock is on, because another try could make the wait longer.</li>
+</ul>
+<div class="phone-note"><b class="tag">PHONE</b>The same rules, plus the short wait on every send button.</div>
+</section>
+
+<!-- ================================================================ 15 -->
+<section class="ch" id="trouble" data-title="When something looks wrong">
+<h2>When something looks wrong</h2>
+<p class="lead">The common hiccups and what to do.</p>
+<table class="mini">
+<tr><th>You see</th><th>What it means</th><th>Do this</th></tr>
+<tr><td>You're back at the Derby Deck sign-in page</td><td>Your deck was updated or restarted, which signs everyone out</td><td>Sign in again. The new page loads.</td></tr>
+<tr><td>The page reloads by itself once</td><td>It was out of date after an update</td><td>Nothing.</td></tr>
+<tr><td>“eHorseRacing has locked logins”</td><td>Too many login tries; the site waits 15 minutes</td><td>Wait the minutes shown, then sign in once.</td></tr>
+<tr><td>A card marked <b>NOT READ</b></td><td>The site didn't send that horse's page this time</td><td>Nothing. It's tried again a minute later.</td></tr>
+<tr><td>A number doesn't match the site</td><td>The deck kept an earlier read, or a result is held</td><td>Flip your results, or press Read again on that page.</td></tr>
+<tr><td>Something you did on the site isn't showing</td><td>The deck hasn't asked the site since</td><td>Menu › Read everything again from the site.</td></tr>
+<tr><td>A button is greyed out</td><td>The site doesn't allow it for that horse right now</td><td>The button or a line beside it says why.</td></tr>
+<tr><td>A box says the site refused</td><td>The site's own answer, shown word for word</td><td>Check on the site. The deck sent once and won't retry on its own.</td></tr>
+</table>
+<p>Still stuck? Tell Jef what you pressed and what the screen said.</p>
+</section>
+
+<!-- ================================================================ 16 -->
+<section class="ch" id="glossary" data-title="Glossary">
+<h2>Glossary</h2>
+<table class="mini">
+<tr><td><b>Fig</b></td><td>The average speed figure of a horse's last five races that you've watched. A horse with fewer uses what he has.</td></tr>
+<tr><td><b>ITM</b></td><td>In the money: first, second or third.</td></tr>
+<tr><td><b>EPnt</b></td><td>The number in the site's EPnt column for a race in the Race Finder.</td></tr>
+<tr><td><b>Travel pts</b></td><td>What the trip to that track costs, from the site.</td></tr>
+<tr><td><b>HPot</b></td><td>The site's letter grade for a mare.</td></tr>
+<tr><td><b>DRt</b></td><td>Dam rating, from the site.</td></tr>
+<tr><td><b>G-cards</b></td><td>Common sire cards. Bids are paid in them.</td></tr>
+<tr><td><b>Credits, points</b></td><td>The site's two currencies, for races, breeding and retiring.</td></tr>
+<tr><td><b>Foil</b></td><td>The card stock a horse earned: prism for a Grade 1 winner, gold for Grade 2, silver for Grade 3, bronze for any other stakes winner.</td></tr>
+<tr><td><b>Badges</b></td><td>The site's awards for a horse, such as Allowance Winner or $250k Earner.</td></tr>
+<tr><td><b>Sharp, ready, groggy</b></td><td>How a horse feels. Also needs rest, injured, sick, and needs training. Each has its own colour and is always written out.</td></tr>
+<tr><td><b>Held</b></td><td>A number shown as it was before a race you haven't flipped yet.</td></tr>
+<tr><td><b>Face down</b></td><td>A result you haven't flipped.</td></tr>
+<tr><td><b>The mat</b></td><td>The big view of one horse, with everything you can do for him.</td></tr>
+<tr><td><b>The hand</b></td><td>Your stable as cards along the bottom of the table, what needs you first.</td></tr>
+<tr><td><b>Proxy bid</b></td><td>The most you'll pay; the site bids for you up to it.</td></tr>
+<tr><td><b>Scratch</b></td><td>Taking an entered horse out of a race. He can't re-enter that race.</td></tr>
+</table>
+</section>
+
+</main>
+</div>
+<script>
+// The contents, in order. Sections not written yet are listed but greyed.
+const TOC = [['getting-started', 'Getting started'], ['finding-your-way', 'Finding your way around'], ['the-table', 'The table'], ['results', 'Results'],
+  ['stable', 'Stable'], ['binder', 'The Binder'], ['races', 'Races'], ['breeding', 'Breeding'], ['auctions', 'Auctions'], 
+  ['my-account', 'My account'], ['find-and-yaps', 'Find a horse, Top 10 and Yaps'], ['phone', 'The phone, side by side'], ['fair-play', 'Fair play and safety'],
+  ['trouble', 'When something looks wrong'], ['glossary', 'Glossary']];
+const have = id => !!document.getElementById(id);
+// opened at a section (the ? buttons do this): pictures above it would push it down as they load, so load them all and
+// land on the section again once they're in
+if (location.hash.length > 1) {
+  document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; });
+  addEventListener('load', () => { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); });
+}
+document.getElementById('toc').innerHTML = TOC.map(([id, t]) => `<li class="${have(id) ? '' : 'soon'}"><a href="${have(id) ? '#' + id : '#'}" data-id="${id}">${t}</a></li>`).join('');
+document.getElementById('tocsel').innerHTML = TOC.map(([id, t], i) => `<option value="${id}"${have(id) ? '' : ' disabled'}>${i + 1}. ${t}${have(id) ? '' : ' (coming)'}</option>`).join('');
+document.getElementById('tocsel').onchange = e => { const el = document.getElementById(e.target.value); if (el) el.scrollIntoView(); };
+document.querySelectorAll('nav.toc li.soon a').forEach(a => a.onclick = e => e.preventDefault());
+// Back to the page you came from: the phone page when the guide was opened from it.
+try { if (new URLSearchParams(location.search).get('from') === 'm') document.getElementById('back').href = '/m'; } catch (e) {}
+// Mark the section on screen in the contents.
+const links = [...document.querySelectorAll('nav.toc a[data-id]')];
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { links.forEach(a => a.toggleAttribute('aria-current', a.dataset.id === en.target.id)); const s = document.getElementById('tocsel'); if (s) s.value = en.target.id; } }), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('section.ch').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
