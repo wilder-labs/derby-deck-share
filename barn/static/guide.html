@@ -79,38 +79,30 @@ table.mini th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color
 <!-- ================================================================ 1 -->
 <section class="ch" id="getting-started" data-title="Getting started">
 <h2>Getting started</h2>
-<p class="lead">Your first sign-in, signing in to the game, and a first look around.</p>
+<p class="lead">Starting Derby Deck, signing in to the game, and a first look around.</p>
 
 <h3>What Derby Deck is</h3>
 <p>Derby Deck lays your eHorseRacing stable out as cards on a table: your horses, entries, results, races, breeding and auctions. It reads all of that from rc.derbyfever.com a little at a time, at a steady pace, and keeps what it has read so it doesn't ask the site twice for the same thing.</p>
 <p>It never sends anything to the site on its own. Entering a race, bidding, breeding, retiring or moving a horse each opens a box that says exactly what will happen. Only the button in that box sends it.</p>
 
-<h3>Your first sign-in</h3>
-<p>Jef sends you two things: your deck's address (something like <b>yourname-deck.wilderlabs.cloud</b>) and a starter password.</p>
-<figure class="small"><img src="/static/guide/start-starter.png" alt="The Derby Deck sign-in page with a password box and an Open Derby Deck button" loading="lazy"></figure>
-<ol class="marks">
-<li>Type the starter password.</li>
-<li>Press <span class="btnname">Open Derby Deck</span>.</li>
+<h3>Starting Derby Deck</h3>
+<p>Derby Deck runs on your own PC. It needs Python 3.10 or newer from python.org (tick <b>Add python.exe to PATH</b> when you install it) and nothing else.</p>
+<ol>
+<li>Double-click <b>Derby Deck.pyw</b> in the Derby Deck folder.</li>
+<li>Derby Deck opens in its own Chrome window (Edge if there is no Chrome). It closes itself a few minutes after you close the window.</li>
 </ol>
-<p>The first time, the deck asks you to choose your own password.</p>
-<figure class="small"><img src="/static/guide/start-choose.png" alt="The Choose your password page with two password boxes" loading="lazy"></figure>
-<ol class="marks">
-<li>Your new password, 12 characters or more.</li>
-<li>The same password again.</li>
-<li><span class="btnname">Save my password</span>. From now on the starter password no longer works, so only you can open your deck.</li>
-</ol>
-<div class="note">Forgot your password? Ask Jef to reset your deck. A reset brings back the Choose your password page, so you'll always know when it has happened. After several wrong tries the sign-in page makes you wait 15 minutes.</div>
+<div class="note">If nothing opens, double-click <b>start-barn-cards.bat</b> instead. It shows what went wrong in a console window.</div>
 
 <h3>Signing in to eHorseRacing</h3>
-<p>Next the deck asks for your game login: the user name and password you use at rc.derbyfever.com. This is a different password from the one that opened the deck.</p>
+<p>Next the deck asks for your game login: the user name and password you use at rc.derbyfever.com.</p>
 <figure class="small"><img src="/static/guide/start-game-login.png" alt="The Log in to eHorseRacing box over the table" loading="lazy"></figure>
 <ol class="marks">
 <li>Your eHorseRacing user name.</li>
 <li>Your eHorseRacing password. It goes from the deck straight to the site, the same way the site's own login sends it, and is never shown or written down.</li>
 <li><span class="btnname">Log in</span>.</li>
 </ol>
-<p>The deck stays signed in to the game. When Jef updates the deck, you'll be asked to log in to eHorseRacing again. That's normal.</p>
-<div class="warn">The site locks a login for 15 minutes after too many failed tries. Every deck reaches the site from the same server, so one lock can stop everyone's decks for those 15 minutes. If your password is refused, check it carefully before you try again.</div>
+<p>Tick <b>Remember</b> before you log in to keep the login on this PC, encrypted for your Windows user, so the deck signs in by itself next time. Without it, you log in each time you start Derby Deck.</p>
+<div class="warn">The site locks a login for 15 minutes after too many failed tries. If your password is refused, check it carefully before you try again.</div>
 
 <h3>The table at a glance</h3>
 <figure><img src="/static/guide/start-table.png" alt="The Derby Deck table with the top bar, pictures for Stable, Races, Breeding and Auctions, face-down results, horses on the track today and the hand of cards" loading="lazy"></figure>
@@ -128,11 +120,10 @@ table.mini th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color
 <li><b>My account:</b> your sire cards and your card, credit and points history.</li>
 <li><b>Read everything again from the site:</b> use it when you've done something on the site itself and want the deck to catch up.</li>
 <li><b>Phone view:</b> the same deck laid out for a phone.</li>
-<li><b>Sign out of eHorseRacing:</b> signs the deck out of the game. Your deck password stays as it is.</li>
+<li><b>Sign out of eHorseRacing:</b> signs the deck out of the game.</li>
 </ol>
-<p>On your own deck the Menu also has <b>Change my Derby Deck password</b> (you need the current one, and every browser signed in to your deck is signed out) and <b>Sign out of Derby Deck</b>.</p>
 
-<div class="phone-note"><b class="tag">PHONE</b>Open your deck's address on your phone and add <b>/m</b> to the end, or choose Menu › Phone view. To keep it on your home screen: on an iPhone, Share › Add to Home Screen; on Android, the browser menu › Add to Home screen (or Install app). The phone has five tabs along the bottom: <b>Today</b>, <b>Stable</b>, <b>Results</b>, <b>Races</b> and <b>More</b>. Auctions, Claims, Breeding, the Watchlist and this guide are under More.
+<div class="phone-note"><b class="tag">PHONE</b>Choose Menu › Phone view. To use it on the phone itself, run <b>set-phone-password.bat</b> once on your PC; then a phone on the same Wi-Fi opens <b>http://&lt;your PC's address&gt;:8040/m</b> and types that password. To keep it on your home screen: on an iPhone, Share › Add to Home Screen; on Android, the browser menu › Add to Home screen (or Install app). The phone has five tabs along the bottom: <b>Today</b>, <b>Stable</b>, <b>Results</b>, <b>Races</b> and <b>More</b>. Auctions, Claims, Breeding, the Watchlist and this guide are under More.
 <figure class="phone"><img src="/static/guide/phone-today.png" alt="Derby Deck on a phone, the Today tab, with the five tabs along the bottom" loading="lazy"></figure></div>
 </section>
 
@@ -355,7 +346,7 @@ Chips in the same row add together; chips in different rows narrow each other. C
 <figure class="small"><img src="/static/guide/binder-watch.png" alt="The Watchlist book" loading="lazy"></figure>
 <ul>
 <li><b>Hall of Fame</b> keeps cards you saved from <a href="#find-and-yaps">Find a horse</a>, any horse the site's search finds: racing, on the farm or retired. A saved card stays as it was the day you saved it, in the foil the horse earned.</li>
-<li><b>Watchlist</b> holds horses you're watching, each as it is now on the site. To add one, put it on the mat (from Find a horse, or On mat on an auction lot) and press <span class="btnname">Watch</span>. Horses claimed from you have a Watch button too (see <a href="#claims">Claims</a>).</li>
+<li><b>Watchlist</b> holds horses you're watching, each as it is now on the site. To add one, put it on the mat (from Find a horse, or On mat on an auction lot) and press <span class="btnname">Watch</span>.</li>
 </ul>
 <div class="phone-note"><b class="tag">PHONE</b>Hall of Fame and Watchlist are under More, as lists. Mares are under More › Breeding.</div>
 </section>
@@ -446,7 +437,6 @@ Chips in the same row add together; chips in different rows narrow each other. C
 </ol>
 <p>Open it from Menu › <b>My account</b>. It only reads; nothing on this page sends anything to the site.</p>
 <div class="note">While a result is face down, the counts and totals read <b>held</b>, and any race payout from that race is covered with a line saying so. Flip your results and they fill in. See <a href="#fair-play">Fair play</a>.</div>
-<p>A <b>Your horse was claimed</b> row in Cards history is also how the deck finds horses claimed from you for the Claims page.</p>
 <div class="phone-note"><b class="tag">PHONE</b>The phone doesn't have My account yet. Use Desktop view under More, or the table on a computer.</div>
 </section>
 
@@ -485,7 +475,7 @@ Chips in the same row add together; chips in different rows narrow each other. C
 <!-- ================================================================ 13 -->
 <section class="ch" id="phone" data-title="The phone, side by side">
 <h2>The phone, side by side</h2>
-<p class="lead">The same deck, laid out for one hand. Open your deck's address with <b>/m</b> on the end.</p>
+<p class="lead">The same deck, laid out for one hand. Menu › Phone view on the PC, or on your phone through the phone door (see <a href="#getting-started">Getting started</a>).</p>
 <div class="shots">
 <figure class="phone"><img src="/static/guide/phone-today.png" alt="Phone: the Today tab" loading="lazy"></figure>
 <figure class="phone"><img src="/static/guide/phone-card.png" alt="Phone: a horse's card with Find a race, PP, Pedigree and Notes" loading="lazy"></figure>
@@ -527,7 +517,7 @@ Chips in the same row add together; chips in different rows narrow each other. C
 
 <h3>Your login</h3>
 <ul>
-<li>Your eHorseRacing password stays on the deck's server. It's never shown, logged or put in a web address.</li>
+<li>Your eHorseRacing password stays on your PC. It's never shown, logged or put in a web address.</li>
 <li>eHorseRacing locks logins for 15 minutes after too many tries. The deck knows that page: it says how long is left and sends no login while the lock is on, because another try could make the wait longer.</li>
 </ul>
 <div class="phone-note"><b class="tag">PHONE</b>The same rules, plus the short wait on every send button.</div>
@@ -539,7 +529,6 @@ Chips in the same row add together; chips in different rows narrow each other. C
 <p class="lead">The common hiccups and what to do.</p>
 <table class="mini">
 <tr><th>You see</th><th>What it means</th><th>Do this</th></tr>
-<tr><td>You're back at the Derby Deck sign-in page</td><td>Your deck was updated or restarted, which signs everyone out</td><td>Sign in again. The new page loads.</td></tr>
 <tr><td>The page reloads by itself once</td><td>It was out of date after an update</td><td>Nothing.</td></tr>
 <tr><td>“eHorseRacing has locked logins”</td><td>Too many login tries; the site waits 15 minutes</td><td>Wait the minutes shown, then sign in once.</td></tr>
 <tr><td>A card marked <b>NOT READ</b></td><td>The site didn't send that horse's page this time</td><td>Nothing. It's tried again a minute later.</td></tr>
@@ -548,7 +537,7 @@ Chips in the same row add together; chips in different rows narrow each other. C
 <tr><td>A button is greyed out</td><td>The site doesn't allow it for that horse right now</td><td>The button or a line beside it says why.</td></tr>
 <tr><td>A box says the site refused</td><td>The site's own answer, shown word for word</td><td>Check on the site. The deck sent once and won't retry on its own.</td></tr>
 </table>
-<p>Still stuck? Tell Jef what you pressed and what the screen said.</p>
+<p>Still stuck? Start Derby Deck with <b>start-barn-cards.bat</b> to see what it reports, or run <b>check-connection.bat</b> to test the connection to the site.</p>
 </section>
 
 <!-- ================================================================ 16 -->
