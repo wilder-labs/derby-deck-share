@@ -1206,6 +1206,15 @@ button:not(:disabled),a[href]{cursor:pointer}
 .mc.mk .sc-price{border-top:1px solid #e6dccf;padding-top:8px;margin-top:auto}
 .mc.mk .mc-go{background:linear-gradient(180deg,#f3d27a,#c79a2e);color:#2a1e05;border-color:#a87a17}
 .mc.mk .mc-lnk{color:#5a5468}
+/* card bodies: slate for shares, rose slate for mares */
+.sc.mine{background:linear-gradient(160deg,#3a4558,#2b3442 60%,#222a37);color:#eef2f9}
+.sc.mine.t-lo{--tk:#7fe0ad}.sc.mine.t-mid{--tk:#9cc0ff}.sc.mine.t-hi{--tk:#f1cd6a}
+.sc.mine .sc-name.sc-name{color:#fff}.sc.mine .sc-ped{color:#b3bfd4}.sc.mine .sc-tie{color:#fff}
+.mc.mk{background:linear-gradient(160deg,#4f3d4d,#3b2d3c 60%,#2c2230);color:#f6eef3}
+.mc.mk .sc-name{color:#fff}.mc.mk .mk-ped{color:#fff;border-left-color:#7fa8ff}.mk-ped b{color:#9cc0ff}.mk-ped b.ds{color:#e0bb62}
+.mc.mk .mk-st{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}.mc.mk .mk-st .on{color:#fff}.mc.mk .mk-st .on+.on{border-left-color:rgba(255,255,255,.16)}
+.mk-st i{color:#d9c3cf}.mk-st .mk-co i{color:#9cc0ff}
+.mc.mk .mc-bd{color:#d9c3cf}.mc.mk .sc-price{border-top-color:rgba(255,255,255,.16);color:#d9c3cf}.mc.mk .sc-price b{color:#d9c3cf}.mc.mk .mc-lnk{color:#d9c3cf}
 .mc .sc-price{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.mc .sc-price b{min-width:0;margin-right:6px}.mc .mc-go{min-height:34px;padding:0 12px;font-size:13.5px}
 .br-modes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.br-lim{margin-left:auto;color:var(--on-mute);font-size:13px;font-weight:600}
 .br-table{margin-top:14px;padding:26px 22px;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#1f4a34,#123224 70%);box-shadow:inset 0 2px 14px rgba(0,0,0,.55),0 0 0 6px #4a2f17}
@@ -1227,6 +1236,91 @@ button:not(:disabled),a[href]{cursor:pointer}
 .br-opts select,.br-opts input{font:inherit;font-size:15px;font-weight:600;color:#10141c;background:#fff;padding:7px 10px;border:1px solid #b9c0cc;border-radius:8px}
 .br-pc{display:flex;gap:6px}.br-pc .chip{color:#10141c;border-color:#b9c0cc}.br-pc .chip[aria-pressed=true]{background:#10141c;color:#fff}
 .br-cost{font-size:15px}.br-cost b{font-size:20px}.br-hint{color:#d6deea;text-align:center;margin-top:14px}
+/* ---- Breed a Foal: the duel board. Real cards lean in from the sides (from scratch: a fanned hand of three), the foal
+   card waits face down in the middle and turns face up with his lines and the cost once every card is down. */
+.br-table.bdl{position:relative;overflow:hidden;margin-top:14px;padding:34px 28px;border-radius:22px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;
+  background:radial-gradient(70% 80% at 40% 40%,#21314f 0%,#101a2e 55%,#070b14 100%);box-shadow:inset 0 0 0 2px #e0bb62,inset 0 0 0 6px #0c1528,inset 0 0 0 7px rgba(224,187,98,.4),0 20px 40px rgba(0,0,0,.5)}
+.bdl-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(127,168,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,168,255,.06) 1px,transparent 1px);background-size:40px 40px}
+.bdl .br-slots{position:relative;flex:1000 1 640px;display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:nowrap;min-height:380px}
+.bdl .br-slot{width:236px;min-height:326px;box-sizing:border-box;border-radius:14px;flex:none;transition:transform .25s ease,box-shadow .25s ease}
+.bdl.m-mare .br-slot[data-slot=s]{transform:rotate(-7deg)}.bdl.m-mare .br-slot[data-slot=mare]{transform:rotate(7deg)}
+.bdl.m-mare .br-slot[data-slot=s]:hover{transform:rotate(-7deg) translateY(-6px)}.bdl.m-mare .br-slot[data-slot=mare]:hover{transform:rotate(7deg) translateY(-6px)}
+.bdl-hand{display:flex;align-items:flex-end;padding:0 10px;margin-right:34px}
+.bdl-hand .br-slot{transform-origin:50% 110%}
+.bdl-hand .br-slot+.br-slot{margin-left:-60px}
+.bdl-hand .br-slot:nth-child(1){transform:rotate(-8deg)}.bdl-hand .br-slot:nth-child(2){transform:translateY(-18px);z-index:2}.bdl-hand .br-slot:nth-child(3){transform:rotate(8deg);z-index:3}
+.bdl-hand .br-slot:nth-child(1):hover{transform:rotate(-8deg) translateY(-14px);z-index:4}.bdl-hand .br-slot:nth-child(2):hover{transform:translateY(-32px);z-index:4}.bdl-hand .br-slot:nth-child(3):hover{transform:rotate(8deg) translateY(-14px);z-index:4}
+/* empty slots: a card outline that breathes, blue for shares, gold for the mare */
+.bdl .br-slot.empty{--gl:#7fa8ff;border:2px dashed color-mix(in srgb,var(--gl) 70%,transparent);background:radial-gradient(80% 70% at 50% 40%,color-mix(in srgb,var(--gl) 16%,transparent),rgba(255,255,255,.02));box-shadow:0 0 26px color-mix(in srgb,var(--gl) 30%,transparent);animation:bdlPulse 2.6s ease-in-out infinite}
+.bdl .br-slot.empty.k-mare{--gl:#e0bb62}
+.bdl .br-slot.empty b{color:#fff}.bdl .br-slot.empty small{color:#b3bfd4}.bdl .br-slot .br-plus{color:var(--gl)}
+@keyframes bdlPulse{50%{box-shadow:0 0 40px color-mix(in srgb,var(--gl) 55%,transparent)}}
+@media (prefers-reduced-motion:reduce){.bdl .br-slot.empty{animation:none}.bdl-foal.flip{animation:none}}
+/* full cards: the share and mare cards, in slate (shares) and rose slate (mares) */
+.bdl .br-slot.full{overflow:hidden;padding:0;gap:6px;border:0;align-items:stretch;color:#eef2f9;cursor:pointer}
+.bdl .br-slot.full.sh{--s0:#1d4fb0;--s1:#2f6fe0;--s2:#163b86;--lt:#9cc0ff;padding:102px 16px 14px;background:linear-gradient(160deg,#3a4558,#2b3442 60%,#222a37);box-shadow:0 0 0 2px #7fa8ff,0 0 34px rgba(80,140,255,.45),0 20px 30px rgba(0,0,0,.6)}
+.bdl .br-slot.full.sh.t-lo{--s0:#157a4b;--s1:#1f9d63;--s2:#0f5c3a;--lt:#7fe0ad;box-shadow:0 0 0 2px #4fd391,0 0 34px rgba(79,211,145,.4),0 20px 30px rgba(0,0,0,.6)}
+.bdl .br-slot.full.sh.t-hi{--s0:#f3d27a;--s1:#c79a2e;--s2:#a87a17;--lt:#f1cd6a;box-shadow:0 0 0 2px #e0bb62,0 0 40px rgba(232,190,90,.55),0 20px 30px rgba(0,0,0,.6)}
+.bs-band{position:absolute;inset:0 0 auto 0;height:94px;background:radial-gradient(120% 140% at 0% 0%,var(--s0) 0%,var(--s1) 45%,var(--s2) 100%);clip-path:polygon(0 0,100% 0,100% 62%,0 100%)}
+.bs-tag{position:absolute;left:14px;top:13px;font-size:10.5px;font-weight:900;letter-spacing:.16em;padding:4px 8px;border-radius:4px;background:var(--s2);color:#fff}
+.t-hi .bs-tag{background:#2a1e05;color:#ffe9a8}
+.bs-pr{position:absolute;right:14px;top:8px;text-align:right;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}.t-hi .bs-pr{color:#2a1e05;text-shadow:0 1px 0 rgba(255,241,189,.8)}
+.bs-pr strong{display:block;font-family:var(--disp);font-weight:400;font-size:44px;line-height:1}.bs-pr i{font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.16em}
+.bdl .br-slot.full b.bs-nm{position:relative;font-family:var(--disp);font-weight:400;font-size:25px;line-height:1.04;letter-spacing:.02em;text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
+.bs-sub{position:relative;font-size:12.5px;font-weight:600;color:#b3bfd4}
+.bs-tie{position:relative;font-size:13px;font-weight:800;color:#fff}.bs-tie i{font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--lt);margin-right:6px}
+.bs-ft{position:relative;margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;font-weight:700;color:#b3bfd4}
+.bs-ft em{font-style:normal;font-weight:800;color:#f1d68c;text-decoration:underline;text-underline-offset:3px}
+.bdl .br-slot.full.mare{--s0:#2f4d82;--s1:#1b2f52;--s2:#0c1528;padding:14px 16px 14px;background:linear-gradient(160deg,#4f3d4d,#3b2d3c 60%,#2c2230);box-shadow:0 0 0 2px #e0bb62,0 0 34px rgba(233,197,100,.4),0 20px 30px rgba(0,0,0,.6)}
+.bdl .br-slot.full.mare .bs-band{height:88px;background:radial-gradient(120% 140% at 0% 0%,#2f4d82 0%,#1b2f52 50%,#0c1528 100%);clip-path:polygon(0 0,100% 0,100% 64%,0 100%)}
+.bs-top{position:relative;display:flex;align-items:center;gap:8px}.bs-gr{font-family:var(--disp);font-size:21px;line-height:1.15;background:#e0bb62;color:#2a1e05;border-radius:6px;padding:0 9px}
+.bs-k{font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#fff}
+.bdl .br-slot.full.mare b.bs-nm{margin-top:34px}
+.bs-ped{position:relative;display:flex;flex-direction:column;gap:2px;border-left:2px solid #7fa8ff;padding-left:10px;font-size:12.5px;font-weight:800;color:#fff}
+.bs-ped i{font-style:normal;font-size:9.5px;letter-spacing:.14em;color:#9cc0ff;margin-right:6px}.bs-ped i.ds{color:#e0bb62}
+.bs-st{position:relative;display:flex;border:1px solid rgba(255,255,255,.16);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.06)}
+.bs-st>span{flex:1;display:flex;flex-direction:column;align-items:center;padding:3px 0}.bs-st>span+span{border-left:1px solid rgba(255,255,255,.16)}
+.bs-st strong{font-family:var(--disp);font-weight:400;font-size:20px;color:#fff}.bs-st i{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.12em;color:#d9c3cf}
+.bs-ft strong{color:#fff}
+/* the foal card */
+.bdl-foal{flex:none;width:262px;min-height:350px;box-sizing:border-box;border-radius:16px;position:relative}
+.bdl-foal.down{background:repeating-linear-gradient(45deg,rgba(224,187,98,.08) 0 10px,transparent 10px 20px),radial-gradient(80% 70% at 50% 40%,#22345a,#0d1628);box-shadow:0 0 0 2px rgba(224,187,98,.5),inset 0 0 0 8px #0c1528,inset 0 0 0 9px rgba(224,187,98,.35),0 18px 30px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.bdl-back{display:flex;flex-direction:column;align-items:center;gap:8px;color:#e0bb62}.bdl-back svg{width:64px;height:64px;filter:drop-shadow(0 0 10px rgba(224,187,98,.5))}
+.bdl-back b{font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.08em}.bdl-back small{font-size:12px;font-weight:700;color:#b3bfd4}
+.bdl-foal.up{padding:4px;background:conic-gradient(from 200deg,#4fd391,#7fa8ff,#e9c564,#ff9cbc,#7fa8ff,#4fd391);box-shadow:0 0 50px rgba(127,168,255,.45),0 24px 40px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.bdl-foal.up>*{position:relative}
+.bdl-foal.up::before{content:'';position:absolute;inset:4px;border-radius:13px;background:radial-gradient(130% 120% at 0% 0%,#2f4d82,#16264a 55%,#0a1226)}
+.bdl-shine{position:absolute!important;inset:4px;border-radius:13px;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.18) 42%,transparent 58%);pointer-events:none;z-index:1}
+.bdl-ft{display:flex;justify-content:space-between;padding:14px 16px 0;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#9cc0ff}.bdl-ft span+span{color:#e0bb62}
+.bdl-nm{padding:6px 16px 4px;font-family:var(--disp);font-weight:400;font-size:28px;line-height:1.02;letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.bdl-ps{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:6px 16px}
+.bdl-p{display:inline-flex;align-items:baseline;gap:7px;font-size:13px;font-weight:800;padding:6px 11px;border-radius:999px;border:1.5px solid;box-shadow:inset 0 1px 0 rgba(255,255,255,.3);max-width:100%;overflow-wrap:anywhere}
+.bdl-p i{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.14em;opacity:.85;flex:none}
+.bdl-p.s{background:linear-gradient(180deg,#5b8cf0,#1d4fb0);border-color:#163b86;color:#fff}
+.bdl-p.dam{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);color:#fff}
+.bdl-p.ds{background:linear-gradient(180deg,#f3d27a,#c79a2e);border-color:#a87a17;color:#2a1e05}
+.bdl-p.dds{background:linear-gradient(180deg,#e0789a,#9a2f50);border-color:#7a2440;color:#fff}
+.bdl-cost{margin:auto 16px 14px;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,.18);padding-top:8px;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#b3bfd4}
+.bdl-cost strong{font-family:var(--disp);font-weight:400;font-size:30px;letter-spacing:.02em;color:#fff1bd}.bdl-cost small{font-family:var(--text);font-size:11px;font-weight:900;letter-spacing:.12em}
+.bdl-foal.flip{animation:bdlFlip .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes bdlFlip{0%{transform:perspective(900px) rotateY(90deg) scale(.9);filter:brightness(2)}60%{transform:perspective(900px) rotateY(-8deg) scale(1.02)}100%{transform:none;filter:none}}
+/* the settings column and the gold Breed button */
+.bdl-side{position:relative;flex:1 1 300px;max-width:100%;min-width:260px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.bdl-side.br-panel{display:flex;margin:0;grid-template-columns:none}
+.bdl .br-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:end;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);color:#eef2f9;border-radius:16px;padding:16px 18px;gap:11px}
+.bdl .br-opts .fld{color:#e0bb62;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.bdl .br-opts select,.bdl .br-opts input{font-size:14.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;padding:9px 12px;text-transform:none;letter-spacing:0}
+.bdl .br-opts select option{color:#10141c}
+.bdl .br-opts .sub{color:#b3bfd4;font-size:12px;grid-column:1/-1;margin:0}.bdl .br-opts .br-cost,.bdl-go,.bdl-ask{grid-column:1/-1}
+.bdl .br-pc .chip{color:#eef2f9;border-color:rgba(255,255,255,.35)}.bdl .br-pc .chip[aria-pressed=true]{background:linear-gradient(180deg,#f3d27a,#c79a2e);color:#2a1e05;border-color:#a87a17}
+.bdl .br-cost{color:#b3bfd4;font-size:13px;font-weight:700}.bdl .br-cost b{color:#fff1bd;font-size:18px}
+.bdl-go{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;font-family:var(--disp);font-size:24px;letter-spacing:.06em;padding:13px 18px;border-radius:14px;
+  background:linear-gradient(180deg,#fff1bd,#e9c564 35%,#c79a2e 70%,#a87a17);color:#2a1e05;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 0 2px #7a5a10,0 0 30px rgba(233,197,100,.5),0 10px 20px rgba(0,0,0,.45)}
+.bdl-go:hover{filter:brightness(1.06)}.bdl-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bdl-ask{text-align:center;font-size:12px;font-weight:600;color:#b3bfd4}
+.bdl .br-opts .bdl-go,.bdl .br-opts .bdl-ask{grid-column:1/-1}
+.bdl .br-hint{color:#d6deea;text-align:left;font-size:15px;font-weight:600;line-height:1.5;margin:0}
+.bdl-prev{margin-top:16px}.bdl-prev .br-prev{background:rgba(255,255,255,.96)}
 .br-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-height:60vh;overflow:auto;padding:4px}.br-card{min-height:130px}.br-card.picked{box-shadow:0 0 0 3px #c9a24a inset}.br-card:disabled{opacity:.45}
 .fm-h header .fm-post,.confirm td .sc{display:inline-grid;place-items:center;min-height:0;height:20px;min-width:20px;padding:0 4px;gap:0;font-size:13px;font-style:normal;line-height:1;border-radius:3px;box-shadow:none;transform:none}
 .fm-h header .fm-ml{font-family:var(--disp);font-weight:400;font-size:16px;color:#10141c;letter-spacing:.02em}
@@ -2959,13 +3053,37 @@ function mareCardHTML(m) {
   </div>`;
 }
 function brSlot(kind, title) {
-  const empty = `<button type="button" class="br-slot empty" data-slot="${kind}"><span class="br-plus">+</span><b>${title}</b><small>Click to choose</small></button>`;
+  const empty = `<button type="button" class="br-slot empty k-${kind}" data-slot="${kind}"><span class="br-plus">+</span><b>${title}</b><small>Click to choose</small></button>`;
   if (kind === 'mare') {
-    const m = brMare(BR.mare); if (!m) return empty; const info = brMareInfo(BR.mare) || {};
-    return `<button type="button" class="br-slot full mare" data-slot="mare"><span class="br-k">${title}</span><b>${esc(m.name)}</b><small>${esc([info.sire ? 'by ' + info.sire : '', info.age ? 'age ' + info.age : '', info.hpot ? 'HPot ' + info.hpot : ''].filter(Boolean).join(' · '))}</small><small>Mare fee ${esc(m.fee)}${m.first ? ' · first foal' : ''}</small><em>change</em></button>`;
+    const m = brMare(BR.mare); if (!m) return empty; const i = brMareInfo(BR.mare) || {}, n = v => esc(v == null || v === '' ? '?' : v);
+    return `<button type="button" class="br-slot full mare" data-slot="mare" title="Change the mare"><span class="bs-band" aria-hidden="true"></span>
+      <span class="bs-top"><span class="bs-gr">${esc(i.hpot || '?')}</span><span class="bs-k">YOUR MARE${i.born ? ' · BORN ' + esc(i.born) : ''}</span></span>
+      <b class="bs-nm">${esc(m.name)}</b>
+      <span class="bs-ped"><span><i>SIRE</i>${n(i.sire)}</span>${i.dam_sire ? `<span><i class="ds">DAM SIRE</i>${esc(i.dam_sire)}</span>` : ''}</span>
+      <span class="bs-st"><span><strong>${n(i.age)}</strong><i>AGE</i></span><span><strong>${n(i.foals)}</strong><i>FOALS</i></span><span><strong>${n(i.drt)}</strong><i>DRT</i></span></span>
+      <span class="bs-ft">Mare fee <strong>${esc(m.fee)}</strong>${m.first ? ' · first foal' : ''}<em>change</em></span></button>`;
   }
   const sh = brShare(kind, BR[kind]); if (!sh) return empty;
-  return `<button type="button" class="br-slot full ${kind}" data-slot="${kind}"><span class="br-k">${title}</span><b>${esc(sh.name)}</b><small>${esc(sh.cost)} ${sh.pc === 'C' ? 'credits' : 'points'} · ages ${esc(String(sh.ages || '').split('').join(', '))}</small><small>${esc((sh.locs || []).map(l => l[1]).join(', '))}</small><em>change</em></button>`;
+  const t = shareTier(sh.cost), my = (BD.shares || []).find(x => String(x.sireid) === String(sh.sireid)) || {}, slot = { s: 'SIRE', ds: 'DS', dds: 'DDS' }[kind];
+  return `<button type="button" class="br-slot full sh ${kind}${t ? ' t-' + t : ''}" data-slot="${kind}" title="Change this share"><span class="bs-band" aria-hidden="true"></span>
+    <span class="bs-tag">${slot}${(sh.locs || [])[0] ? ' · ' + esc(sh.locs[0][1]) : ''}</span>
+    <span class="bs-pr"><strong>${esc(Number(sh.cost).toLocaleString('en-US'))}</strong><i>${sh.pc === 'C' ? 'CREDITS' : 'POINTS'}</i></span>
+    <b class="bs-nm">${esc(sh.name)}</b>
+    <span class="bs-sub">${esc([{ s: 'Sire', ds: 'Damsire', dds: "Dam's damsire" }[kind], my.surf, my.dist, sh.ages ? 'ages ' + String(sh.ages).split('').join(',') : ''].filter(Boolean).join(' · '))}</span>
+    ${my.mysire ? `<span class="bs-tie"><i>HIS SIRE</i>${esc(my.mysire)}</span>` : ''}
+    <span class="bs-ft"><span>${esc((sh.locs || []).map(l => l[1]).join(', '))}</span><em>change</em></span></button>`;
+}
+// The foal card in the middle of the board: face down until every card is laid, then face up with his lines and the cost.
+function brFoalHTML(ready, cost) {
+  if (!ready) return `<div class="bdl-foal down" aria-hidden="true"><span class="bdl-back">${SHOE}<b>YOUR FOAL</b><small>Lay the cards down</small></span></div>`;
+  const nm = k => (brShare(k, BR[k]) || {}).name || '', i = BR.mode === 'mare' ? brMareInfo(BR.mare) || {} : {}, m = brMare(BR.mare) || {};
+  const pill = (cls, lab, v) => v ? `<span class="bdl-p ${cls}"><i>${lab}</i>${esc(v)}</span>` : '';
+  const key = [BR.mode, BR.s, BR.mare, BR.ds, BR.dds].join(':'), flip = BR.fkey !== key; BR.fkey = key;
+  return `<div class="bdl-foal up${flip ? ' flip' : ''}"><span class="bdl-shine" aria-hidden="true"></span>
+    <span class="bdl-ft"><span>THE FOAL${BR.mode === 'scratch' && BR.age ? ' · ' + esc(BR.age) + 'YO' : ''}</span><span>PREVIEW</span></span>
+    <b class="bdl-nm">Your new foal</b>
+    <span class="bdl-ps">${pill('s', 'SIRE', nm('s'))}${BR.mode === 'mare' ? pill('dam', 'DAM', m.name) + pill('ds', 'DAM SIRE', i.sire) + pill('dds', 'DDS', i.dam_sire) : pill('ds', 'DAM SIRE', nm('ds')) + pill('dds', 'DDS', nm('dds'))}</span>
+    <span class="bdl-cost"><span>COST</span><strong>${cost == null ? '&ndash;' : cost === 0 ? 'FREE' : cost.toLocaleString() + ' <small>' + brUnit().toUpperCase() + '</small>'}</strong></span></div>`;
 }
 function renderBreed() {
   const box = $('#brBox'); if (!box) return;
@@ -2978,10 +3096,10 @@ function renderBreed() {
   const needM = !(mode === 'scratch' && BR.sexpref === 'F'), needF = !(mode === 'scratch' && BR.sexpref === 'M');
   box.innerHTML = `<div class="br-modes" role="group" aria-label="How to breed"><button type="button" class="chip" data-brmode="mare" aria-pressed="${mode === 'mare'}">With your mare</button><button type="button" class="chip" data-brmode="scratch" aria-pressed="${mode === 'scratch'}">From scratch (three shares)</button>
       ${BR.demo ? '<span class="br-lim">Demo for a video: nothing is sent to the site <button type="button" class="chip" id="brDemoEnd">End demo</button></span>' : `${BR.s || BR.ds || BR.dds || BR.mare || BR.male || BR.female ? '<button type="button" class="chip" id="brClear" title="Take every card off the table and empty the names. Nothing is sent to the site.">Clear the table</button>' : ''}<span class="br-lim">${esc((f.limits || []).slice(0, 2).join(' · '))} · ${esc(f.points)} points, ${esc(f.credits)} credits</span>`}</div>
-    <div class="br-table"><div class="br-slots">${mode === 'mare' ? brSlot('s', 'SIRE SHARE') + '<span class="br-x">&times;</span>' + brSlot('mare', 'YOUR MARE')
-      : brSlot('s', 'SIRE SHARE') + '<span class="br-x">&times;</span>' + brSlot('ds', 'DAMSIRE SHARE') + '<span class="br-x">&times;</span>' + brSlot('dds', "DAM'S DAMSIRE SHARE")}</div>
-    ${ready ? `<div class="br-panel"><div class="br-prev"><h4>THE FOAL'S PEDIGREE</h4>${BR.pbusy ? '<p class="sub"><span class="spin"></span> Asking the site&hellip;</p>' : BR.prev ? (BR.prev.rows && BR.prev.rows.length ? `<table>${BR.prev.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : `<p class="sub">${esc(BR.prev.text || 'The site sent no preview.')}</p>`) : ''}</div>
-      <div class="br-opts">
+    <div class="br-table bdl ${mode === 'mare' ? 'm-mare' : 'm-scratch'}${ready ? ' ready' : ''}"><span class="bdl-grid" aria-hidden="true"></span>
+      <div class="br-slots">${mode === 'mare' ? brSlot('s', 'SIRE SHARE') + brFoalHTML(ready, cost) + brSlot('mare', 'YOUR MARE')
+        : '<div class="bdl-hand">' + brSlot('s', 'SIRE SHARE') + brSlot('ds', 'DAMSIRE SHARE') + brSlot('dds', "DAM'S DAMSIRE SHARE") + '</div>' + brFoalHTML(ready, cost)}</div>
+      <div class="bdl-side${ready ? ' br-panel' : ''}">${ready ? `<div class="br-opts">
         <label class="fld">Where<select id="brTag">${(sh.locs || []).map(l => `<option value="${esc(l[0])}" ${l[0] === BR.tag ? 'selected' : ''}>${esc(l[1])}</option>`).join('')}</select></label>
         ${mode === 'mare' ? `<div class="fld"><span>Pay with</span><span class="br-pc"><button type="button" class="chip" data-brpc="P" aria-pressed="${BR.pc === 'P'}">Points</button><button type="button" class="chip" data-brpc="C" aria-pressed="${BR.pc === 'C'}">Credits</button></span></div>`
           : `<label class="fld">Foal's age<select id="brAge">${String(sh.ages || '').split('').map(a => `<option value="${a}" ${a === BR.age ? 'selected' : ''}>${a} year old</option>`).join('')}</select></label>
@@ -2989,9 +3107,11 @@ function renderBreed() {
         ${needM ? `<label class="fld">Name if a colt<input id="brMale" maxlength="18" value="${esc(BR.male)}" autocomplete="off" spellcheck="false"></label>` : ''}
         ${needF ? `<label class="fld">Name if a filly<input id="brFemale" maxlength="18" value="${esc(BR.female)}" autocomplete="off" spellcheck="false"></label>` : ''}
         <p class="sub">Names: 3 to 18 letters, spaces, apostrophes or periods, none doubled.</p>
-        <div class="br-cost">Cost <b>${cost == null ? '&ndash;' : cost === 0 ? 'nothing listed' : cost.toLocaleString() + ' ' + brUnit()}</b></div>
-        <button type="button" class="btn pri big" id="brGo">Breed&hellip;</button>
-      </div></div>` : `<p class="sub br-hint">${mode === 'mare' ? 'Pick a sire share and one of your mares.' : 'Pick a sire share, a damsire share and a dam\'s damsire share: three different shares.'}${mode === 'scratch' && !(f.ds || []).length ? ' You hold no damsire shares the form offers.' : ''}${mode === 'scratch' && !(f.dds || []).length ? ' You hold no dam\'s damsire shares the form offers.' : ''}</p>`}
+        <div class="br-cost">Cost <b>${cost == null ? '&ndash;' : cost === 0 ? 'free' : cost.toLocaleString() + ' ' + brUnit()}</b></div>
+        <button type="button" class="bdl-go" id="brGo">BREED${cost ? ' &middot; ' + cost.toLocaleString() + ' ' + brUnit().toUpperCase() : ''}</button><span class="bdl-ask">Asks once more before it sends</span>
+      </div>` : `<p class="sub br-hint">${mode === 'mare' ? 'Pick a sire share and one of your mares.' : 'Pick a sire share, a damsire share and a dam\'s damsire share: three different shares.'}${mode === 'scratch' && !(f.ds || []).length ? ' You hold no damsire shares the form offers.' : ''}${mode === 'scratch' && !(f.dds || []).length ? ' You hold no dam\'s damsire shares the form offers.' : ''}</p>`}</div>
+    </div>
+    ${ready ? `<div class="bdl-prev"><div class="br-prev"><h4>THE FOAL'S PEDIGREE</h4>${BR.pbusy ? '<p class="sub"><span class="spin"></span> Asking the site&hellip;</p>' : BR.prev ? (BR.prev.rows && BR.prev.rows.length ? `<table>${BR.prev.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : `<p class="sub">${esc(BR.prev.text || 'The site sent no preview.')}</p>`) : ''}</div></div>` : ''}
     </div>`;
   $$('#brBox [data-brmode]').forEach(b => b.onclick = () => { BR.mode = b.dataset.brmode; BR.prev = null; BR.pkey = ''; renderBreed(); brPreview(); });
   $$('#brBox [data-brpc]').forEach(b => b.onclick = () => { BR.pc = b.dataset.brpc; renderBreed(); });
