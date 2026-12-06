@@ -937,7 +937,8 @@ button:not(:disabled),a[href]{cursor:pointer}
 .acc-l::before{content:"";position:absolute;inset:0;z-index:-1;transform:rotate(45deg);border-radius:5px;background:linear-gradient(135deg,#fff 0%,var(--gem) 45%,var(--tc) 100%);box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.6)}
 .acc-n{position:absolute;right:8px;bottom:6px;font-family:var(--disp);font-size:30px;line-height:1;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 .acc-tn{font-size:12.5px;font-weight:700;color:#e8eef8;text-align:center;line-height:1.2}.acc-tn small{display:block;font-weight:600;color:#c6d3ea;font-size:11px}
-.acc-empty .acc-face{filter:grayscale(.85) brightness(.6)}.acc-empty .acc-tn{opacity:.6}
+.acc-empty .acc-face{filter:grayscale(.85) brightness(.6);transition:transform .25s ease,filter .3s ease}.acc-empty .acc-tn{opacity:.6;transition:opacity .3s ease}
+.acc-empty .acc-face:hover{filter:none}.acc-empty:hover .acc-tn{opacity:1}
 .acc-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#142a4d;color:#fff;padding:10px 16px}
 .acc-h .chip[aria-pressed=true]{background:#ffd76a;color:#2a1c05}
 .acc-sum{display:flex;gap:26px;flex-wrap:wrap;padding:12px 16px;font-size:14px;border-bottom:1px solid #ddd6c4}.acc-sum b{font-size:17px;font-variant-numeric:tabular-nums}.acc-sum small{color:#6b7280;margin-left:4px}
