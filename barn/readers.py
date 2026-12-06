@@ -1243,3 +1243,47 @@ def account_history(page):
         rows.append({'when': when, 'what': what[:60], 'detail': det[:140], 'change': int(cv),
                      'card': card if card in ACC_TIERS else '', 'status': _t(st).strip()[:20], 'race': rid.group(1) if rid else ''})
     return {'summary': summary[:4], 'rows': rows[:600]}
+
+
+def recent_breedings(page):
+    """The site's Recent Breedings list (breeding/breeding_recent.py): the last 7 days, plus any still waiting.
+    Each row: when, the foal (and its horse id once foaled), sex, S / DS / DDS with sire ids, the dam (or Scratch Bred),
+    what it was paid with, the status word and the site's message. A changed page gives an empty list."""
+    d = parse(page or '')
+    t = d.find('table', cls='br_table')
+    out = []
+    if t is None:
+        return {'rows': out, 'days': None}
+    for tr in t.find_all('tr'):
+        tds = tr.kids('td')
+        if len(tds) < 5:
+            continue
+        b = tds[1].find(cls='pg_name')
+        hid = (b.get('data-open-horse') or '') if b is not None else ''
+        ped = {}
+        dam = ''
+        for r in tds[2].find_all(cls='br_ped_row'):
+            lab = _t(r.find(cls='br_ped_lab')).strip().upper()
+            if 'br_dam' in r.classes:
+                dam = ' '.join(_t(r).split())[len('Dam'):].strip() if _t(r).strip().lower().startswith('dam') else _t(r).strip()
+                continue
+            a = r.find(cls='js-sire-open')
+            if lab in ('S', 'DS', 'DDS') and a is not None:
+                sid = a.get('data-sireid') or ''
+                ped[lab] = {'name': _t(a).strip(), 'id': sid if re.fullmatch(r'\d{1,12}', sid) else '',
+                            'line': a.get('data-line') if a.get('data-line') in ('S', 'D', 'G') else 'S'}
+        chip = tds[4].find(cls='br_chip')
+        kind = ''
+        if chip is not None:
+            for c in chip.classes:
+                if c.startswith('br_chip_'):
+                    kind = c[len('br_chip_'):]
+        cost = ' '.join(_t(tds[3]).split())
+        out.append({'ago': _t(tds[0].find(cls='br_ago')).strip(), 'when': ' '.join(_t(tds[0].find(cls='br_exact')).split()),
+                    'foal': _t(b).strip() if b is not None else '', 'hid': hid if re.fullmatch(r'\d{6,14}', hid) else '',
+                    'sex': _t(tds[1].find(cls='br_sexchip')).strip()[:2], 's': ped.get('S'), 'ds': ped.get('DS'), 'dds': ped.get('DDS'),
+                    'dam': '' if dam.lower() == 'scratch bred' else dam, 'scratch': dam.lower() == 'scratch bred',
+                    'paid': '' if cost in ('—', '-', '') else cost, 'status': _t(chip).strip() if chip is not None else '',
+                    'kind': re.sub(r'[^a-z]', '', kind)[:12], 'msg': ' '.join(_t(tds[4].find(cls='br_msg')).split())})
+    m = re.search(r'last\s+(\d+)\s+days', _t(d.find(cls='br_sub')))
+    return {'rows': out, 'days': int(m.group(1)) if m else None}

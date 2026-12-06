@@ -126,6 +126,12 @@ async function loadPics() {
   } catch (e) { /* no locks: pictures still show, they just are not saved this time */ }
   PICREADY = true;
 }
+// This page's id for the pings. When the page closes it says goodbye, so on the PC Derby Deck stops a few seconds after
+// its last window closes (a reload says goodbye too, but the new page pings straight away under a new id).
+const PAGE_ID = Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+const ping = () => fetch('/api/ping?p=' + PAGE_ID).catch(() => {});
+ping();
+addEventListener('pagehide', () => { try { fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Barn-Key': KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: PAGE_ID }) }); } catch (e) {} });
 addEventListener('pagehide', () => { if (Object.keys(PICNEW).length) try { fetch('/api/pics', { method: 'POST', keepalive: true, headers: { 'X-Barn-Key': KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ locks: PICNEW }) }); } catch (e) {} });
 function pickN(id, n) { let x = 5381; for (const c of String(id || '')) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x % n; }
 const FIRSTN = 4;   // first-time starter art, first-NN.jpg: a horse that has never run has no page read, so no coat

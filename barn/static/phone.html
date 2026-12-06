@@ -1690,7 +1690,7 @@ function mareList() {
 function shareRowHTML(x) {
   return `<button type="button" class="erowb shr" data-sire="${esc(x.sireid)}" data-line="${esc(x.use || 'S')}">${sireThumb(x.sireid)}
     <span class="t"><span class="nm">${esc(x.name)}</span><span class="s"><b>${esc(BRD_USE[x.use] || x.use || '')}</b>${[x.surf, x.dist, x.loc ? 'stands ' + x.loc : ''].filter(Boolean).map(v => ' · ' + esc(v)).join('')}</span>
-      <span class="s">${esc([x.elig ? 'ages ' + x.elig : '', x.expiry ? 'to ' + x.expiry : '', x.mysire ? 'tied to ' + x.mysire : ''].filter(Boolean).join(' · '))}</span></span>
+      <span class="s">${esc([x.elig ? 'ages ' + x.elig : '', x.expiry ? 'to ' + x.expiry : '', x.mysire ? 'his sire ' + x.mysire : ''].filter(Boolean).join(' · '))}</span></span>
     <span class="amt"><b>${x.cost != null ? esc(x.cost) : '–'}</b><small>${esc(payWord(x.pc))}</small></span></button>`;
 }
 function mareRowHTML(m) {
@@ -1854,7 +1854,7 @@ function sireSheet(id, line, name, share) {
     const b = $('#sBody', v); if (!b || !b.isConnected) return;
     if (d.name) $('h2', v).textContent = d.name;
     const counters = (d.counters || []).map(c => { const k = String(c).indexOf(' ? '); return k > 0 ? c.slice(0, k) : String(c); }).filter(Boolean);
-    const mine = share ? [BRD_USE[share.use] || share.use, share.cost != null ? share.cost + ' ' + payWord(share.pc) : '', share.elig ? 'ages ' + share.elig : '', share.expiry ? 'to ' + share.expiry : '', share.mysire ? 'tied to ' + share.mysire : ''].filter(Boolean).join(' · ') : '';
+    const mine = share ? [BRD_USE[share.use] || share.use, share.cost != null ? share.cost + ' ' + payWord(share.pc) : '', share.elig ? 'ages ' + share.elig : '', share.expiry ? 'to ' + share.expiry : '', share.mysire ? 'his sire ' + share.mysire : ''].filter(Boolean).join(' · ') : '';
     b.innerHTML = `<div class="shead">${sireThumb(id)}<div><p class="stag">${esc(d.tag || '')}</p>${mine ? `<p class="smine"><b>YOUR SHARE</b> ${esc(mine)}</p>` : ''}</div></div>${share ? '<p style="margin:0 0 12px"><button type="button" class="btn do" id="sBreed" style="width:100%">Breed with this share…</button></p>' : ''}
       ${counters.length ? `<div class="schips">${counters.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}${d.limit ? `<p class="slim">${esc(d.limit)}</p>` : ''}
       <h3 class="sh3">SHARE PRICES</h3>${dtHTML(d.prices)}<p class="slim">Buying a share is done on the site.</p><p style="margin:0 0 4px"><a class="btn sitego" href="https://rc.derbyfever.com/" target="_blank" rel="noopener noreferrer">Open eHorseRacing</a></p>
@@ -3247,7 +3247,7 @@ setInterval(() => { const t = $('#ageT'); if (t) t.textContent = ageText(); if (
   await Promise.all([loadPics(), loadCoats()]);
   try { S.status = await api('/api/status'); } catch (e) {}
   if (S.status && !S.status.active && !S.status.saved) showLogin(); else loadAll();
-  setInterval(() => { fetch('/api/ping').catch(() => {}); }, 4000);
+  setInterval(ping, 4000);
 })();
 </script>
 </body>

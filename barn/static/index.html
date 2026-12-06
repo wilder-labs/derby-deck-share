@@ -971,6 +971,29 @@ button:not(:disabled),a[href]{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.sc.mine.t-hi .sc-band{animation:none}}
 .sc.mine .sc-slot{padding:1px 7px;border-radius:5px;background:rgba(0,0,0,.22);letter-spacing:.1em}
 .sc.mine.t-hi .sc-slot{background:rgba(59,42,0,.85);color:#ffe9a8}
+/* share card: a silk band with a sheen in the tier colour (emerald, sapphire, gold), the price in it, cream below */
+.sc.mine{--s1:#1f9d63;--s2:#0f5c3a;--s0:#157a4b;--sk:#fff;--tk:#0f5c3a;min-height:250px;padding:106px 16px 14px;background:#fffaf0;border:0;color:#10141c;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.sc.mine.t-lo{--s1:#1f9d63;--s2:#0f5c3a;--s0:#157a4b;--sk:#fff;--tk:#0f5c3a}
+.sc.mine.t-mid{--s1:#2f6fe0;--s2:#163b86;--s0:#1d4fb0;--sk:#fff;--tk:#1d3f8c}
+.sc.mine.t-hi{--s1:#c79a2e;--s2:#a87a17;--s0:#f3d27a;--sk:#2a1e05;--tk:#8a6a10;box-shadow:0 0 22px rgba(232,190,90,.45),0 10px 24px rgba(0,0,0,.4)}
+.sc.mine:hover{box-shadow:0 2px 0 rgba(0,0,0,.25),var(--lift)}
+.sc.mine:focus-visible{outline:3px solid #f1d68c;outline-offset:3px}
+.sc.mine .sk-band{position:absolute;inset:0 0 auto 0;height:100px;width:auto;background:radial-gradient(120% 140% at 0% 0%,var(--s0) 0%,var(--s1) 45%,var(--s2) 100%);clip-path:polygon(0 0,100% 0,100% 62%,0 100%)}
+.sc.mine .sk-tag{position:absolute;left:14px;top:13px;width:auto;font-size:10.5px;font-weight:900;letter-spacing:.16em;padding:4px 8px;border-radius:4px;background:var(--s2);color:#fff}
+.sc.mine.t-hi .sk-tag{background:#2a1e05;color:#ffe9a8}
+.sc.mine .sk-price{position:absolute;right:14px;top:8px;width:auto;text-align:right;color:var(--sk);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sc.mine.t-hi .sk-price{text-shadow:0 1px 0 rgba(255,241,189,.8)}
+.sk-price b{display:block;font-family:var(--disp);font-size:46px;font-weight:400;line-height:1;font-variant-numeric:tabular-nums}
+.sk-price i{display:block;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.16em;margin-top:-2px}
+.sc.mine .sc-name.sc-name{color:#10141c;font-size:26px;text-transform:uppercase}
+.sc.mine .sc-ped{font-size:12.5px;font-weight:600;color:#465064}
+.sc.mine .sc-tie{font-size:13px;color:#10141c;font-weight:700}.sc.mine .sc-tie b{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tk);margin-right:4px}
+.sc.mine .sk-foot{margin-top:auto;padding-top:6px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--tk)}
+.sh-f .sh-gap{margin-left:14px}
+.sh-f .sh-cost i{display:inline-block;width:9px;height:9px;border-radius:2px;transform:rotate(45deg);vertical-align:1px}
+.sh-f .sh-cost.c-lo{border-color:#1f9d63}.sh-f .sh-cost.c-lo i{background:#4fd391}
+.sh-f .sh-cost.c-mid{border-color:#2f6fe0}.sh-f .sh-cost.c-mid i{background:#7fa8ff}
+.sh-f .sh-cost.c-hi{border-color:#c79a2e}.sh-f .sh-cost.c-hi i{background:#f1cd6a}
 .sc.mine .sc-band .sc-loc{opacity:.92}.sc.mine .sc-band .sc-own{margin-left:auto;color:inherit;opacity:.9}
 .sc.mine .sc-name{color:var(--tk)}
 .sc.mine .sc-cost{margin-top:auto;display:flex;align-items:baseline;gap:6px;border-top:1px solid color-mix(in srgb,var(--tc) 35%,transparent);padding-top:8px}
@@ -1185,6 +1208,24 @@ button:not(:disabled),a[href]{cursor:pointer}
 .fm-h header .fm-post,.confirm td .sc{display:inline-grid;place-items:center;min-height:0;height:20px;min-width:20px;padding:0 4px;gap:0;font-size:13px;font-style:normal;line-height:1;border-radius:3px;box-shadow:none;transform:none}
 .fm-h header .fm-ml{font-family:var(--disp);font-weight:400;font-size:16px;color:#10141c;letter-spacing:.02em}
 #bd.tab-shop .bd-breed,#bd:not(.tab-shop) .bd-shop{display:none}
+#bd.tab-mine .bd-breed,#bd:not(.tab-mine) .bd-mine{display:none}
+.brc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:12px}
+.brc{--tc:#2f9a63;display:flex;flex-direction:column;gap:5px;background:var(--card);color:var(--ink);border-radius:12px;padding:0 16px 14px;overflow:hidden;box-shadow:0 0 0 2px var(--tc) inset,0 8px 18px rgba(0,0,0,.25)}
+.brc.k-wait{--tc:#c7881f}.brc.k-bad{--tc:#b23a3a}
+.brc-top{display:flex;justify-content:space-between;align-items:center;margin:0 -16px 4px;padding:7px 16px;background:var(--tc);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.brc-st{padding:1px 8px;border-radius:5px;background:rgba(0,0,0,.22)}
+.brc-foal{display:flex;align-items:center;gap:8px}
+.brc-name{all:unset;font-family:var(--disp);font-size:24px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
+button.brc-name{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+button.brc-name:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.brc-sex{font-style:normal;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:5px;background:var(--card2);color:var(--ink2)}
+.brc-when2{font-size:12px;color:var(--ink2)}
+.brc-ped{display:flex;gap:8px;align-items:baseline;font-size:13px}
+.brc-ped b{min-width:34px;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--ink2)}
+.brc-ped .lnk{all:unset;cursor:pointer;font-weight:700;color:var(--ink)}.brc-ped .lnk:hover,.brc-ped .lnk:focus-visible{text-decoration:underline}
+.brc-dam em{font-style:normal;color:var(--ink2)}
+.brc-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink2)}
+.brc-msg{color:var(--ink)}
 .bd-tabs{display:flex;gap:4px;margin-top:14px;border-bottom:2px solid rgba(241,214,140,.35)}
 .bd-tabs button{padding:10px 20px;border:0;background:none;color:var(--on-mute);font-family:var(--disp);font-size:20px;letter-spacing:.06em;border-bottom:4px solid transparent;margin-bottom:-2px;cursor:pointer}
 .bd-tabs button[aria-selected=true]{color:#f1d68c;border-bottom-color:#f1d68c}.bd-tabs button:hover{color:var(--on)}
@@ -2707,6 +2748,29 @@ async function loadSires(more) {
   catch (e) { if (me === BD.seq) BD.err = e.message; }
   if (me === BD.seq) { BD.busy = false; if (S.place === 'sires') renderSires(); }
 }
+// My breedings: the site's Recent Breedings list, read only. Foals open their card; each sire opens his page.
+async function loadRecent(fresh) {
+  BD.rbusy = true; BD.rerr = ''; if (S.place === 'sires' && BD.tab === 'mine') renderSires();
+  try { BD.recent = await api('/api/breed/recent' + (fresh ? '?fresh=1' : '')); }
+  catch (e) { BD.rerr = e.message; }
+  BD.rbusy = false; if (S.place === 'sires' && BD.tab === 'mine') renderSires();
+}
+function recentShelfHTML() {
+  const d = BD.recent, L = d ? d.rows || [] : null;
+  const n = k => L ? L.filter(r => r.kind === k).length : 0;
+  const head = `<h2>MY BREEDINGS<small>${L ? `${L.length} in the last ${d.days || 7} days${n('wait') ? ' · ' + n('wait') + ' waiting' : ''}` : BD.rerr ? esc(BD.rerr) : 'reading&hellip;'}</small></h2>`;
+  if (!L) return head + (BD.rbusy ? '<p class="en-empty"><span class="spin" style="width:18px;height:18px"></span></p>' : '');
+  if (!L.length) return head + '<p class="en-empty">No breedings in the last week.</p>';
+  const sire = (lab, x) => x ? `<span class="brc-ped"><b>${lab}</b><button type="button" class="lnk" data-sire="${esc(x.id)}" data-line="${esc(x.line)}">${esc(x.name)}</button></span>` : '';
+  return head + `<div class="brc-grid">${L.map(r => `<div class="brc ${r.kind === 'done' ? 'k-done' : r.kind === 'wait' ? 'k-wait' : r.kind ? 'k-bad' : ''}">
+      <span class="brc-top"><span class="brc-when" title="${esc(r.when)}">${esc(r.ago || r.when)}</span><span class="brc-st">${esc(r.status || '?')}</span></span>
+      <span class="brc-foal">${r.hid ? `<button type="button" class="brc-name" data-recfoal="${esc(r.hid)}">${esc(r.foal)}</button>` : `<span class="brc-name">${esc(r.foal)}</span>`}${r.sex ? `<i class="brc-sex">${esc(r.sex)}</i>` : ''}</span>
+      <span class="brc-when2">${esc(r.when)}</span>
+      ${sire('S', r.s)}${sire('DS', r.ds)}${sire('DDS', r.dds)}
+      <span class="brc-ped brc-dam"><b>Dam</b>${r.scratch ? '<em>Scratch bred</em>' : esc(r.dam || '?')}</span>
+      <span class="brc-foot"><span>${r.paid ? 'Paid ' + esc(r.paid) : 'No cost'}</span>${r.msg ? `<span class="brc-msg">${esc(r.msg)}</span>` : ''}</span>
+    </div>`).join('')}</div>`;
+}
 async function loadShares(fresh) {
   BD.sbusy = true; BD.serr = '';
   try { BD.shares = (await api('/api/breed/shares' + (fresh ? '?fresh=1' : ''))).shares || []; }
@@ -2745,27 +2809,32 @@ function shareFits(x, f) {
   return f === 'ds' || f === 'dds' ? r === f : f === '2' || f === '3' ? r === 'sire' && String(x.elig || '').split(/[^0-9]+/).includes(f) : true;
 }
 let SHARE_PICK = (() => { try { const v = localStorage.getItem('bc_sharef'); return SHARE_F.some(f => f[0] === v) ? v : 'all'; } catch (e) { return 'all'; } })();
+// Cost pills sit beside the role pills: Any, under 100, 100 to 499, 500 and up. The count on each follows the role picked.
+let SHARE_COST = (() => { try { const v = localStorage.getItem('bc_sharecost'); return ['lo', 'mid', 'hi'].includes(v) ? v : ''; } catch (e) { return ''; } })();
 function sharesShelfHTML(sh) {
-  const f = SHARE_PICK, list = sh.filter(x => shareFits(x, f));
-  return `<div class="ctl bd-ctl sh-f" role="group" aria-label="Show shares">${SHARE_F.map(([k, t]) => {
+  const f = SHARE_PICK, byRole = sh.filter(x => shareFits(x, f)), list = byRole.filter(x => !SHARE_COST || shareTier(x.cost) === SHARE_COST);
+  const cost = [['', 'Any'], ['lo', 'Under 100'], ['mid', '100 to 499'], ['hi', '500 and up']];
+  return `<div class="ctl bd-ctl sh-f" role="group" aria-label="Show shares"><span class="lab">Role</span>${SHARE_F.map(([k, t]) => {
       const n = sh.filter(x => shareFits(x, k)).length;
-      return `<button type="button" class="chip" data-sharef="${k}" aria-pressed="${f === k}">${t} <small>${n}</small></button>`; }).join('')}</div>
-    ${list.length ? `<div class="bd-grid">${list.map(shareCardHTML).join('')}</div>` : `<p class="en-empty">No ${esc((SHARE_F.find(x => x[0] === f) || [])[1] || '')} shares.</p>`}`;
+      return `<button type="button" class="chip" data-sharef="${k}" aria-pressed="${f === k}">${t} <small>${n}</small></button>`; }).join('')}
+    <span class="lab sh-gap">Cost</span>${cost.map(([k, t]) => `<button type="button" class="chip sh-cost${k ? ' c-' + k : ''}" data-sharecost="${k}" aria-pressed="${SHARE_COST === k}">${k ? '<i aria-hidden="true"></i>' : ''}${t}${k ? ` <small>${byRole.filter(x => shareTier(x.cost) === k).length}</small>` : ''}</button>`).join('')}</div>
+    ${list.length ? `<div class="bd-grid">${list.map(shareCardHTML).join('')}</div>` : `<p class="en-empty">No ${esc((SHARE_F.find(x => x[0] === f) || [])[1] || '')} shares${SHARE_COST ? ' costing ' + SHARE_TIER_TXT[SHARE_COST] : ''}.</p>`}`;
 }
 // Share tiles are colour-coded by cost: under 100, 100 to 499, and 500 and up (sire shares only). The tier goes by
 // the number, credits or points alike.
 const shareTier = c => c == null || isNaN(+c) ? '' : +c >= 500 ? 'hi' : +c >= 100 ? 'mid' : 'lo';
 const SHARE_TIER_TXT = { lo: 'under 100', mid: '100 to 499', hi: '500 and up' };
 function shareCardHTML(x) {
-  const t = shareTier(x.cost), r = shareRole(x), cur = /^c/i.test(x.pc || '') ? 'CRD' : /^p/i.test(x.pc || '') ? 'PTS' : esc(x.pc || '');
-  const slot = r === 'dds' ? 'DDS' : r === 'ds' ? 'DS' : 'SIRE';
-  return `<button type="button" class="sc mine${t ? ' t-' + t : ''}" data-sire="${esc(x.sireid)}" data-line="${esc(x.use || 'S')}" aria-label="${esc(x.name)}, your ${slot} share${x.cost != null ? ', ' + esc(x.cost) + ' ' + cur : ''}. Open his page.">
-    <span class="sc-band"><span class="sc-slot">${slot}</span><span class="sc-loc">${esc(x.loc || '')}</span><span class="sc-own">YOUR SHARE</span></span>
+  const t = shareTier(x.cost), r = shareRole(x), pts = /^p/i.test(x.pc || ''), cur = /^c/i.test(x.pc || '') ? 'CREDITS' : pts ? 'POINTS' : esc(x.pc || '');
+  const slot = r === 'dds' ? 'DDS' : r === 'ds' ? 'DS' : 'SIRE', gem = { lo: 'EMERALD', mid: 'SAPPHIRE', hi: 'GOLD' }[t];
+  return `<button type="button" class="sc mine${t ? ' t-' + t : ''}" data-sire="${esc(x.sireid)}" data-line="${esc(x.use || 'S')}" aria-label="${esc(x.name)}, your ${slot} share${x.cost != null ? ', ' + esc(x.cost) + ' ' + cur.toLowerCase() : ''}. Open his page.">
+    <span class="sk-band" aria-hidden="true"></span>
+    <span class="sk-tag">${slot}${x.loc ? ' · ' + esc(x.loc) : ''}</span>
+    ${x.cost != null ? `<span class="sk-price"><b>${esc(Number(x.cost).toLocaleString('en-US'))}</b><i>${cur}</i></span>` : ''}
     <span class="sc-name">${esc(x.name)}</span>
-    <span class="sc-ped">${esc([USE[x.use] || x.use, x.surf, x.dist].filter(Boolean).join(' · '))}</span>
-    <span class="sc-av">${x.elig ? `<span class="on">ages ${esc(x.elig)}</span>` : ''}${x.expiry ? `<span class="on">to ${esc(x.expiry)}</span>` : ''}</span>
-    <span class="sc-cost">${x.cost != null ? `<b>${esc(Number(x.cost).toLocaleString('en-US'))}</b> <i>${cur}</i>` : ''}${t ? `<em title="Cost tier">${SHARE_TIER_TXT[t]}</em>` : ''}</span>
-    ${x.mysire ? `<span class="sc-tie"><b>Tied to</b> ${esc(x.mysire)}</span>` : ''}
+    <span class="sc-ped">${esc([USE[x.use] || x.use, x.surf, x.dist, x.elig ? 'ages ' + x.elig : '', x.expiry ? 'to ' + x.expiry : ''].filter(Boolean).join(' · '))}</span>
+    ${x.mysire ? `<span class="sc-tie"><b>His sire</b> ${esc(x.mysire)}</span>` : ''}
+    <span class="sk-foot"><span>YOUR SHARE</span>${t ? `<span title="Cost tier: ${gem.toLowerCase()}">${SHARE_TIER_TXT[t].toUpperCase()}</span>` : ''}</span>
   </button>`;
 }
 // ---------- mares and breeding, as cards (a sire share with your mare, or from scratch a sire, damsire and dam's
@@ -3149,16 +3218,18 @@ function renderSires() {
   const head = BD.busy && !L ? 'Reading the sire list&hellip;' : BD.err && !L ? esc(BD.err) : !L ? '' : L.range
     ? `${L.total.toLocaleString()} ${L.total === 1 ? 'sire' : 'sires'} priced ${esc(bdRangeText())}${L.next != null ? ' so far' : ''}`
     : `${L.total.toLocaleString()} sires fit · showing ${L.sires.length.toLocaleString()}`;
-  const tab = BD.tab === 'shop' ? 'shop' : 'breed';
-  box.classList.toggle('tab-shop', tab === 'shop');
+  const tab = BD.tab === 'shop' || BD.tab === 'mine' ? BD.tab : 'breed';
+  box.classList.toggle('tab-shop', tab === 'shop'); box.classList.toggle('tab-mine', tab === 'mine');
+  if (tab === 'mine' && !BD.recent && !BD.rbusy && !BD.rerr) loadRecent(false);
   box.innerHTML = `<div class="en-h"><h1>THE BREEDING SHED</h1><span class="zone-sub" id="bdCount">${tab === 'shop' ? head : ''}</span>
       <button type="button" class="btn" id="bdRefresh">Read again from the site</button></div>
-    <div class="bd-tabs" role="tablist" aria-label="Breeding shed"><button type="button" role="tab" data-bdtab="breed" aria-selected="${tab === 'breed'}">Breeding</button><button type="button" role="tab" data-bdtab="shop" aria-selected="${tab === 'shop'}">Shop sires</button></div>
-    <p class="zone-sub" style="margin-top:8px">${tab === 'shop' ? 'The site\'s Find a Sire list. Click a sire for his page. Buying a share is done on the site: <a href="https://rc.derbyfever.com/" target="_blank" rel="noopener noreferrer">open eHorseRacing</a>.' : 'Your shares and mares. Breeding sends only from its confirm box, with the cost on the button.'}</p>
+    <div class="bd-tabs" role="tablist" aria-label="Breeding shed"><button type="button" role="tab" data-bdtab="breed" aria-selected="${tab === 'breed'}">Breeding</button><button type="button" role="tab" data-bdtab="shop" aria-selected="${tab === 'shop'}">Shop sires</button><button type="button" role="tab" data-bdtab="mine" aria-selected="${tab === 'mine'}">My breedings</button></div>
+    <p class="zone-sub" style="margin-top:8px">${tab === 'mine' ? 'The site\'s Recent Breedings: the last 7 days, plus any still waiting. Click a foal for its card, a sire for his page.' : tab === 'shop' ? 'The site\'s Find a Sire list. Click a sire for his page. Buying a share is done on the site: <a href="https://rc.derbyfever.com/" target="_blank" rel="noopener noreferrer">open eHorseRacing</a>.' : 'Your shares and mares. Breeding sends only from its confirm box, with the cost on the button.'}</p>
     <div class="en-shelf bd-breed"><h2>YOUR SHARES<small>${sh ? (sh.length ? sh.length + (sh.length === 1 ? ' share' : ' shares') : 'none') : BD.serr ? esc(BD.serr) : 'reading&hellip;'}</small></h2>
       ${sh ? (sh.length ? sharesShelfHTML(sh) : '<p class="en-empty">You hold no sire shares.</p>') : BD.sbusy ? '<p class="en-empty"><span class="spin" style="width:16px;height:16px"></span></p>' : ''}</div>
     <div class="en-shelf bd-breed" id="mcShelf">${mareShelfHTML(mx, mg0 ? mg0.clientWidth : 0)}</div>
     <div class="en-shelf bd-breed" id="brShelf"><h2>BREED A FOAL<small>lay the cards down, then breed</small></h2><div id="brBox"></div></div>
+    <div class="en-shelf bd-mine" id="brecShelf">${recentShelfHTML()}</div>
     <div class="en-shelf bd-shop"><h2>FIND A SIRE<small>the site's own list; scroll down for 50 more at a time</small></h2>
       <div class="ctl bd-ctl" role="group" aria-label="Sire list settings"><span class="lab">Role</span>${SROLES.map(r => `<button type="button" class="chip" data-role="${r[0]}" aria-pressed="${BD.role === r[0]}">${r[1]}</button>`).join('')}</div>
       <div class="ctl bd-ctl"><span class="lab">Pay with</span>${[['C', 'Credits'], ['P', 'Points']].map(r => `<button type="button" class="chip" data-pay="${r[0]}" aria-pressed="${BD.pay === r[0]}">${r[1]}</button>`).join('')}
@@ -3173,8 +3244,10 @@ function renderSires() {
     </div>`;
   const again = () => { BD.page = 0; loadSires(); };
   $$('#bd [data-sharef]').forEach(b => b.onclick = () => { SHARE_PICK = b.dataset.sharef; try { localStorage.setItem('bc_sharef', SHARE_PICK); } catch (e) {} renderSires(); });
+  $$('#bd [data-sharecost]').forEach(b => b.onclick = () => { SHARE_COST = b.dataset.sharecost; try { localStorage.setItem('bc_sharecost', SHARE_COST); } catch (e) {} renderSires(); });
   $$('#bd [data-bdtab]').forEach(b => b.onclick = () => { BD.tab = b.dataset.bdtab; renderSires(); const sc = $('#sires .scene'); if (sc) sc.scrollTop = 0; });
-  $('#bdRefresh').onclick = () => { BD.shares = null; BR.mares = null; BR.form = null; loadShares(true); loadSires(); loadMares(true); loadBreedForm(); };
+  $('#bdRefresh').onclick = () => { if (BD.tab === 'mine') { loadRecent(true); return; } BD.shares = null; BR.mares = null; BR.form = null; loadShares(true); loadSires(); loadMares(true); loadBreedForm(); };
+  $$('#bd [data-recfoal]').forEach(b => b.onclick = () => { const id = b.dataset.recfoal; if (horseById(id)) openMat(id); else barnCardBox(id, b.textContent.trim()); });
   const mg = $('#bd .mc-grid'); if (mg && mx) mg.scrollLeft = mx;
   $$('#bd [data-role]').forEach(b => b.onclick = () => { BD.role = b.dataset.role; again(); });
   $$('#bd [data-pay]').forEach(b => b.onclick = () => { BD.pay = b.dataset.pay; again(); });
@@ -4725,7 +4798,7 @@ setInterval(() => {                                         // results age past 
   try { S.status = await api('/api/status'); } catch (e) {}
   rail();
   if (S.status && !S.status.active && !S.status.saved) showLogin(); else loadAll();
-  setInterval(() => { fetch('/api/ping').catch(() => {}); }, 4000);
+  setInterval(ping, 4000);
 })();
 </script>
 </body>

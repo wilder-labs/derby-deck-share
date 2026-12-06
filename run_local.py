@@ -1,14 +1,14 @@
 """Start Derby Deck on this PC and open it in its own Chrome (or Edge) window.
 
-The app itself listens on 127.0.0.1 only, so nothing else on the network can reach it. It closes itself about 3 minutes
-after the window is closed. Your eHorseRacing login stays in memory, or, if you tick Remember, in barn_login.dat in
+The app itself listens on 127.0.0.1 only, so nothing else on the network can reach it. It stops a few seconds after its
+last window closes (each page says goodbye as it closes), or 3 minutes after the last ping if a window vanished without one. Your eHorseRacing login stays in memory, or, if you tick Remember, in barn_login.dat in
 Derby Deck's own data folder (next to this file), encrypted for your Windows user.
 
 Phone on your home network (off until you turn it on): run set-phone-password.bat once and choose a password. From then
 on, starting Derby Deck also opens a password door on this PC's home-network address, port 8040, the same front door the
 hosted copies use. A phone on the same Wi-Fi opens http://<this PC's address>:8040 and types that password. The door is
 the only thing that faces the network; the app behind it stays on 127.0.0.1. The game password is never taken through
-the door: log in to the game on the PC. With the door on, Derby Deck stays up for 2 hours after the last page closes.
+the door: log in to the game on the PC. With the door on, an open phone page keeps Derby Deck up too.
 If Tailscale is running on this PC, the same door also opens on its Tailscale address, so a phone signed in to
 your tailnet reaches it from anywhere: http://<this PC's Tailscale name or 100.x address>:8040.
 """
@@ -20,6 +20,8 @@ from barn import site as SITE
 
 PORT = 8793                 # fixed, so the window remembers its size and what you flipped; a free port is used if it is taken
 IDLE_EXIT = 180             # seconds after the last ping from the page
+CLOSE_WAIT = 6              # seconds after a page says goodbye before checking whether any other page is still open
+PAGE_LIVE = 75              # a page that pinged this recently is open (a minimized window pings only once a minute)
 PHONE_PORT = 8040           # the phone door on the home network
 PHONE_IDLE = 2 * 3600       # with the phone door on: seconds after the last ping from any page, PC or phone
 PHONE_FILE = 'phone_door.dat'   # the phone password, encrypted for this Windows user; empty means the door is off
@@ -155,6 +157,16 @@ def start_phone_door(app, folder, ip=None, port=PHONE_PORT, names_extra=(), wher
     return gsrv, {'url': 'http://%s:%d' % ((sorted(n for n in names_extra if n) or [ip])[0], port), 'note': ''}
 
 
+def all_closed(app, now=None):
+    """True once a page has said goodbye and no page has pinged since, so the last Derby Deck window is closed.
+    A reload says goodbye too, but its new page pings within a second or two, before CLOSE_WAIT is up."""
+    now = time.time() if now is None else now
+    bye = getattr(app, 'bye_at', 0)
+    if not bye or now - bye < CLOSE_WAIT:
+        return False
+    return not any(now - t < PAGE_LIVE for t in list(getattr(app, 'pages', {}).values()))
+
+
 def desktop_extras(app, folder):
     """Optional add-ons for one desktop, kept in local_extras.py beside this file when that desktop has them.
     Returns (server or None, note). Without the file there is nothing to start."""
@@ -198,18 +210,23 @@ def main():
         if isinstance(app.phone, dict):
             app.phone['more'] = xnote                    # the Menu shows it beside the phone lines
         print(xnote, flush=True)
-    idle = None if xdoor else PHONE_IDLE if door else IDLE_EXIT
+    idle = PHONE_IDLE if door else IDLE_EXIT
     open_window(url)
-    if idle is None:
-        print('Derby Deck keeps running until you close this window or run stop-derby-deck.bat.', flush=True)
-    else:
-        print('Close the Derby Deck window when you are done; this closes itself about %s later.' % ('2 hours' if door else '3 minutes'), flush=True)
+    print('Derby Deck stops a few seconds after its last window closes.', flush=True)
+    why = 'idle'
     try:
-        while (idle is None or time.time() - app.last_ping < idle) and not os.path.exists(stop):
-            time.sleep(5)
+        while time.time() - app.last_ping < idle:
+            if os.path.exists(stop):
+                why = 'stop'
+                break
+            if all_closed(app):
+                why = 'closed'
+                break
+            time.sleep(2)
     except KeyboardInterrupt:
         pass
-    print('Stopping (stop-derby-deck.bat).' if os.path.exists(stop) else 'No Derby Deck page has been open for a while. Stopping.', flush=True)
+    print({'stop': 'Stopping (stop-derby-deck.bat).', 'closed': 'The Derby Deck window was closed. Stopping.'}.get(
+        why, 'No Derby Deck page has been open for a while. Stopping.'), flush=True)
     try:
         os.remove(stop)
     except OSError:

@@ -567,6 +567,8 @@ Chips in the same row add together; chips in different rows narrow each other. C
 </main>
 </div>
 <script>
+const GPAGE = Math.random().toString(36).slice(2, 10).padEnd(8, '0'), gping = () => fetch('/api/ping?p=' + GPAGE).catch(() => {});
+gping(); setInterval(gping, 4000);
 // The contents, in order. Sections not written yet are listed but greyed.
 const TOC = [['getting-started', 'Getting started'], ['finding-your-way', 'Finding your way around'], ['the-table', 'The table'], ['results', 'Results'],
   ['stable', 'Stable'], ['binder', 'The Binder'], ['races', 'Races'], ['breeding', 'Breeding'], ['auctions', 'Auctions'], 

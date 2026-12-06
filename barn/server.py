@@ -39,7 +39,7 @@ def static_stamp(name):
         return '0'
 MAX_BODY = 64 * 1024
 CACHE_SECS = {'horses': 120, 'horse': 300, 'entries': 120, 'race': 120, 'results': 120, 'pps': 600, 'last': 12 * 3600,
-              'sires': 300, 'sire': 600, 'shares': 120, 'mares': 900, 'auctions': 30, 'eoy': 6 * 3600, 'hsearch': 300, 'psearch': 300, 'pstable': 300, 'yaps': 110, 'rezlog': 110, 'watchsell': 600, 'acct': 120, 'acchist': 120,
+              'sires': 300, 'sire': 600, 'shares': 120, 'brecent': 60, 'mares': 900, 'auctions': 30, 'eoy': 6 * 3600, 'hsearch': 300, 'psearch': 300, 'pstable': 300, 'yaps': 110, 'rezlog': 110, 'watchsell': 600, 'acct': 120, 'acchist': 120,
               }
 # The site's EOY Rating list takes sex|distance|surface|age in any mix (its own drop-down only offers some of them)
 EOY_DIVS = frozenset('|'.join((sx, d, sf, a)) for sx in ('all', 'MG', 'F') for d in ('all', 'sprint', 'route', 'long') for sf in ('all', 'DP', 'T') for a in ('all', '2yo', '3yo', '4up'))
@@ -168,6 +168,7 @@ class App:
         self.recent = {}                           # (kind, horse, race) -> time, so a double click sends once
         self.port = 0
         self.last_ping = time.time()          # the PC starter closes the app a while after the page stops pinging
+        self.pages, self.pages_gone, self.bye_at = {}, set(), 0.0   # open pages by their id; pages that said goodbye; when the last goodbye came
 
     # ---- small cache, so flipping between screens doesn't hit the site every time
     def cached(self, key, kind, fresh, fn):
@@ -940,6 +941,11 @@ class App:
     def shares(self, fresh=False):
         return self.cached('shares', 'shares', fresh, lambda: {'shares': R.my_shares(self.site.inc('breeding/breeding_shares.py', {}, query={'masterstable': self.site.ms()}))})
 
+    def breedings(self, fresh=False):
+        """The site's Recent Breedings: the last 7 days, plus any still waiting. Read only."""
+        return self.cached('brecent', 'brecent', fresh, lambda: R.recent_breedings(
+            self.site.inc('breeding/breeding_recent.py', {}, query={'masterstable': self.site.ms()})))
+
     def mares(self, status='O', fresh=False, page=0):
         status = status if status in ('O', 'H', 'A', 'M') else 'O'   # the site's own Status box: unhidden (its default), hidden, all, leased to me
         page = page if isinstance(page, int) and 0 <= page < R.MARE_PAGES else 0
@@ -1178,7 +1184,7 @@ class App:
                 'sexpref': sexpref, 'malename': male if sexpref != 'F' else '', 'femalename': female if sexpref != 'M' else '',
                 'tag': tag, 'cost': str(cost)}
         out = R.breed_reply(self.site.inc('breeding/breed_save.py', body, query={'masterstable': self.site.ms()}))
-        self.forget('shares', 'mares')
+        self.forget('shares', 'mares', 'brecent')
         if not out.get('ok') and not out.get('unclear'):
             out = dict(out, message=breed_refusal(out.get('message'), age))
         return dict(out, cost=cost)
@@ -1637,6 +1643,11 @@ def make_handler(app):
                 return self._send(b'Not found.', 404, 'text/plain; charset=utf-8')
             if u.path == '/api/ping':
                 app.last_ping = time.time()
+                pid = parse_qs(u.query).get('p', [''])[0]
+                if re.fullmatch(r'[a-z0-9]{6,12}', pid) and pid not in app.pages_gone:
+                    if len(app.pages) > 200:
+                        app.pages.clear()
+                    app.pages[pid] = app.last_ping
                 return self._send({'ok': True})
             if not self._key_ok():
                 return self._err('This page is out of date. Reload Derby Deck.', 403)
@@ -1670,6 +1681,8 @@ def make_handler(app):
                 return app.sire(sid, q.get('line', 'S'))
             if path == '/api/breed/shares':
                 return app.shares(fresh)
+            if path == '/api/breed/recent':
+                return app.breedings(fresh)
             if path == '/api/breed/mares':
                 pg = q.get('page', '0')
                 return app.mares(q.get('status', 'O'), fresh, int(pg) if pg.isdigit() and len(pg) < 3 else 0)   # a mare list is kept 15 minutes; Read again asks afresh
@@ -1773,6 +1786,15 @@ def make_handler(app):
             return self._run(lambda: self._post(path, a))
 
         def _post(self, path, a):
+            if path == '/api/bye':                       # a page is closing: on the PC, the starter stops once none is left
+                pid = str(a.get('p', ''))
+                if re.fullmatch(r'[a-z0-9]{6,12}', pid):
+                    if len(app.pages_gone) > 500:
+                        app.pages_gone.clear()
+                    app.pages_gone.add(pid)
+                    app.pages.pop(pid, None)
+                app.bye_at = time.time()
+                return {'ok': True}
             if path == '/api/login':
                 ok, msg = app.site.login(a.get('user'), a.get('password'), bool(a.get('remember')))
                 app.forget('')
