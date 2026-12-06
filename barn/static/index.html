@@ -281,6 +281,13 @@ button:not(:disabled),a[href]{cursor:pointer}
 .en-h .zone-sub{font-size:17px;color:var(--on-mute);font-weight:600}
 .en-h .btn{margin-left:auto}
 .en-shelf{margin-top:26px}
+.enf{margin-top:20px;display:flex;flex-direction:column;gap:6px}.enf .ctl.enf-row{flex-wrap:wrap;gap:7px;align-items:center;margin:0;min-height:36px}.enf-row .lab{min-width:72px;margin-left:0}
+.enf-gap{width:14px}.enf .chip small{opacity:.75;font-weight:800}
+.enf .chip.s-dirt{border-color:#c39a62}.enf .chip.s-turf{border-color:#4fae63}.enf .chip.s-poly{border-color:#9b85d6}
+.enf .chip.s-dirt[aria-pressed=true]{background:linear-gradient(180deg,#d1a46c,#8a6236);color:#fff;border-color:#8a6236}
+.enf .chip.s-turf[aria-pressed=true]{background:linear-gradient(180deg,#5cc276,#2f7f45);color:#fff;border-color:#2f7f45}
+.enf .chip.s-poly[aria-pressed=true]{background:linear-gradient(180deg,#9b85d6,#6d52a8);color:#fff;border-color:#6d52a8}
+.enf .enf-x{margin-left:10px;border-style:dashed}
 .en-shelf h2{font-family:var(--disp);font-weight:400;font-size:28px;letter-spacing:.09em;color:var(--brass);display:flex;align-items:baseline;gap:14px}
 .en-shelf h2 small{font-family:var(--text);font-size:14.5px;letter-spacing:0;color:var(--on-mute);font-weight:600}
 .en-ready{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;align-items:flex-end}
@@ -3870,21 +3877,73 @@ function slipHTML(x) {
       <div class="sp-acts"><button type="button" data-do="mat">Open card</button><button type="button" data-do="field">Who is in it</button><button type="button" data-do="site" title="The site's own card, in a pop-up window">${SITEBTN}</button><button type="button" class="bad" data-do="scratch" ${e.scratch_code ? '' : 'disabled title="The site gave no scratch for this entry"'}>Scratch&hellip;</button></div>
     </div></article>`;
 }
+// Filters and order for the entry shelves (Accepted and Pending). Pills in one row widen the list (2yo or 3yo); rows
+// narrow it (2yo and turf). When goes by the run for accepted entries and by the close for pending ones. Kept per browser.
+const ENF = (() => { const d = { age: [], when: [], type: [], surf: [], fts: false, sort: 'close' };
+  try { const v = JSON.parse(localStorage.getItem('bc_enf') || 'null'); return v && typeof v === 'object' ? Object.assign(d, v) : d; } catch (e) { return d; } })();
+const enfSave = () => { try { localStorage.setItem('bc_enf', JSON.stringify(ENF)); } catch (e) {} };
+const WD = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+// "Cl/3h", "14h/Tu", "Mo/We": a close or run as hours from now (closed is -1; a weekday is taken as midday that day)
+function enHours(tok) {
+  const t = String(tok || '').trim(), now = new Date();
+  if (!t) return null;
+  if (/^cl/i.test(t)) return -1;
+  let m = t.match(/^(\d+)\s*h/i); if (m) return +m[1];
+  m = t.match(/^(\d+)\s*m/i); if (m) return +m[1] / 60;
+  m = t.match(/^(\d+)\s*d/i); if (m) return +m[1] * 24;
+  m = t.match(/^(\d+)\s*w/i); if (m) return +m[1] * 168;
+  const wd = WD[t.slice(0, 2).toUpperCase()];
+  if (wd != null) { const days = (wd - now.getDay() + 7) % 7; return days * 24 + 12 - now.getHours() - now.getMinutes() / 60; }
+  return null;
+}
+function enTimes(e) {
+  const [c, r] = String(e.close_run || '').split('/');
+  let run = enHours(r);
+  if (isDate(e.run_at)) { const d = new Date(e.run_at.replace(' ', 'T')); if (!isNaN(d)) run = (d - new Date()) / 36e5; }
+  return { close: enHours(c), run };
+}
+const enDay = h => h == null ? null : h < 0 ? 0 : Math.floor((new Date().getHours() + new Date().getMinutes() / 60 + h) / 24);
+function enFacets(x) {
+  const e = x.e, t = raceType(e.type), a = int(e.age), tm = enTimes(e), day = enDay(x.st === 'acc' ? tm.run : tm.close), h = horseById(e.id);
+  const type = [];
+  if (t === 'M') type.push('mdn'); if (t === 'MC') type.push('mcl'); if (t === 'C' || t === 'O') type.push('clm'); if (t === 'A' || t === 'O') type.push('alw');
+  if (t === 'S') type.push('stl'); if (/^(ST|G[123])/.test(t)) type.push('stk'); if (/^G[123]/.test(t)) type.push('grd');
+  const when = []; if (day === 0) when.push('today'); if (day === 1) when.push('tomorrow'); if (day != null && day <= 6) when.push('week');
+  return { age: a === 2 ? ['2'] : a === 3 ? ['3'] : a >= 4 ? ['older'] : [], when, type, surf: [SURFKEY(e.surface)].filter(Boolean), fts: !!(h && !int(h.r)), tm };
+}
+const ENF_ROWS = [['age', 'Age', [['2', '2yo'], ['3', '3yo'], ['older', 'Older']]], ['when', 'When', [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week']]],
+  ['type', 'Type', [['mdn', 'MDN'], ['mcl', 'MDN CLM'], ['clm', 'CLM'], ['alw', 'ALW'], ['stl', 'STARTER'], ['stk', 'STAKES'], ['grd', 'GRADED']]],
+  ['surf', 'Surface', [['dirt', 'Dirt'], ['turf', 'Turf'], ['poly', 'Poly']]]];
+const enfOn = () => ENF.fts || ENF_ROWS.some(([k]) => ENF[k].length);
+function enFits(f) { return ENF_ROWS.every(([k]) => !ENF[k].length || ENF[k].some(v => f[k].includes(v))) && (!ENF.fts || f.fts); }
+function enOrder(list) {
+  const k = x => { const t = x.f.tm, a = ENF.sort === 'run' ? t.run : t.close, b = ENF.sort === 'run' ? t.close : t.run; return [a == null ? 1e9 : a, b == null ? 1e9 : b]; };
+  return list.slice().sort((p, q) => { const a = k(p), b = k(q); return a[0] - b[0] || a[1] - b[1]; });
+}
+function enfHTML(all) {
+  const n = (k, v) => all.filter(x => k === 'fts' ? x.f.fts : x.f[k].includes(v)).length;
+  const row = ([k, lab, opts]) => { const shown = opts.filter(([v]) => n(k, v) || ENF[k].includes(v)); return shown.length ? `<div class="ctl enf-row" role="group" aria-label="${lab}"><span class="lab">${lab}</span>${shown.map(([v, t]) => `<button type="button" class="chip enf-${k}${k === 'surf' ? ' s-' + v : ''}" data-enf="${k}" data-v="${v}" aria-pressed="${ENF[k].includes(v)}">${t} <small>${n(k, v)}</small></button>`).join('')}${k === 'surf' && n('fts') ? `<span class="enf-gap"></span><button type="button" class="chip" data-enf="fts" aria-pressed="${ENF.fts}">First-time starters <small>${n('fts')}</small></button>` : ''}</div>` : ''; };
+  return `<div class="enf">${ENF_ROWS.map(row).join('')}<div class="ctl enf-row" role="group" aria-label="Order"><span class="lab">Order</span>${[['close', 'Closing soonest'], ['run', 'Running soonest']].map(([v, t]) => `<button type="button" class="chip" data-enfsort="${v}" aria-pressed="${ENF.sort === v}">${t}</button>`).join('')}${enfOn() ? '<button type="button" class="chip enf-x" id="enfClear">Show all</button>' : ''}</div></div>`;
+}
 function renderRaces() {
   const box = $('#en'); if (!box) return;
-  const list = entryList(), acc = list.filter(x => x.st === 'acc'), pen = list.filter(x => x.st === 'pen');
+  const list = entryList(), all = list.map(x => Object.assign(x, { f: enFacets(x) })), fit = enOrder(all.filter(x => enFits(x.f)));
+  const acc = fit.filter(x => x.st === 'acc'), pen = fit.filter(x => x.st === 'pen'), nAcc = all.filter(x => x.st === 'acc').length, nPen = all.filter(x => x.st === 'pen').length;
   const loading = !S.entries && !S.eErr, bad = S.eErr && !S.entries;
   const shelf = (title, sub, items, none) => `<div class="en-shelf"><h2>${title}<small>${sub}</small></h2>${items.length ? `<div class="en-grid">${items.map(slipHTML).join('')}</div>` : `<p class="en-empty">${none}</p>`}</div>`;
-  box.innerHTML = `<div class="en-h"><h1>RACES</h1><span class="zone-sub">${loading ? 'Reading your entries&hellip;' : bad ? esc(S.eErr) : `${acc.length} accepted${S.pending ? ` · ${pen.length} pending` : ''}`}</span>
+  box.innerHTML = `<div class="en-h"><h1>RACES</h1><span class="zone-sub">${loading ? 'Reading your entries&hellip;' : bad ? esc(S.eErr) : `${nAcc} accepted${S.pending ? ` · ${nPen} pending` : ''}${enfOn() ? ` · showing ${acc.length + pen.length}` : ''}`}</span>
       <button type="button" class="btn" id="enRefresh">Read again from the site</button></div>
     <p class="zone-sub" style="margin-top:8px">Your entries as slips. To find a race, press a horse in Ready to race, or put one on the mat.</p>
     ${S.horses ? (() => { const rd = readyHorses(); return `<div class="en-shelf"><h2>READY TO RACE<small>${rd.length ? rd.length + ' with no entry. Press one to deal races for it.' : 'No horse is waiting for an entry.'}</small></h2>${rd.length ? `<div class="en-ready">${rd.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}. Find a race.">${tcHTML(x)}</button>`).join('')}</div>` : ''}</div>`; })() : ''}
     ${S.horses ? (() => { const tr = trainingHorses(); return tr.length ? `<div class="en-shelf"><h2>IN TRAINING<small>${tr.length} training to a date, soonest first. Press one for its card.</small></h2><div class="en-ready">${tr.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}, in training until ${esc(dayName(x.train_date) || x.train_date)}. Open the card.">${tcHTML(x)}</button>`).join('')}</div></div>` : ''; })() : ''}
-    ${loading ? '<div class="en-empty"><span class="spin" style="width:20px;height:20px"></span></div>' : bad ? '' :
-      shelf('ACCEPTED', 'drawn into the race', acc, 'None of your horses has an accepted entry right now.') +
-      (S.pending ? shelf('PENDING', 'entered, not accepted yet', pen, 'Nothing is waiting to be accepted.') : '<div class="en-shelf"><h2>PENDING</h2><p class="en-empty"><span class="spin" style="width:16px;height:16px"></span> Reading&hellip;</p></div>')}`;
+    ${loading ? '<div class="en-empty"><span class="spin" style="width:20px;height:20px"></span></div>' : bad ? '' : (all.length ? enfHTML(all) : '') +
+      shelf('ACCEPTED', 'drawn into the race', acc, enfOn() && nAcc ? 'No accepted entry fits these pills.' : 'None of your horses has an accepted entry right now.') +
+      (S.pending ? shelf('PENDING', 'entered, not accepted yet', pen, enfOn() && nPen ? 'No pending entry fits these pills.' : 'Nothing is waiting to be accepted.') : '<div class="en-shelf"><h2>PENDING</h2><p class="en-empty"><span class="spin" style="width:16px;height:16px"></span> Reading&hellip;</p></div>')}`;
   $('#enRefresh').onclick = async () => { const b = $('#enRefresh'); b.disabled = true; b.textContent = 'Reading…'; S.pending = null; S.eErr = ''; loadPending(); await loadEntries(true); };
   $$('#en [data-find]').forEach(b => b.onclick = () => openMat(b.dataset.find, 'races'));
+  $$('#en [data-enf]').forEach(b => b.onclick = () => { const k = b.dataset.enf; if (k === 'fts') ENF.fts = !ENF.fts; else { const v = b.dataset.v, L = ENF[k]; ENF[k] = L.includes(v) ? L.filter(x => x !== v) : L.concat(v); } enfSave(); renderRaces(); });
+  $$('#en [data-enfsort]').forEach(b => b.onclick = () => { ENF.sort = b.dataset.enfsort; enfSave(); renderRaces(); });
+  const ex = $('#enfClear'); if (ex) ex.onclick = () => { ENF_ROWS.forEach(([k]) => ENF[k] = []); ENF.fts = false; enfSave(); renderRaces(); };
   $$('#en .slip').forEach(el => {
     const [hid, rid] = el.dataset.entry.split(':'), x = list.find(y => y.e.id === hid && y.e.raceid === rid); if (!x) return;
     $$('[data-do]', el).forEach(b => b.onclick = () => {
