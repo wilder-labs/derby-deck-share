@@ -4,6 +4,21 @@ Derby Deck is a stable manager for eHorseRacing (rc.derbyfever.com). It reads a 
 
 Python 3.10 or newer, standard library only. One HTML page for the desktop, one for the phone, no frameworks, no build step, nothing loaded from outside the app.
 
+## Quick start (Windows)
+
+1. Install Python from [python.org/downloads](https://www.python.org/downloads/) (3.10 or newer). On the first installer screen, tick **Add python.exe to PATH**. Nothing else needs installing.
+2. On this repo's GitHub page, press **Code**, then **Download ZIP**, and unzip it anywhere. (Or clone it with GitHub Desktop.)
+3. Double-click **`Derby Deck.pyw`** in that folder. Derby Deck opens in its own Chrome window (Edge if there is no Chrome).
+4. Log in with your own eHorseRacing name and password. Tick **Remember** to keep the login on this PC, encrypted for your Windows user.
+
+That's all. It runs only on your PC, talks only to rc.derbyfever.com, and closes itself a few minutes after you close the window. Your cards, notes and picture locks are kept in a `data` folder next to the files. The built-in guide (the ? on any screen) explains every part.
+
+If it doesn't open, double-click `start-barn-cards.bat` instead: it shows what went wrong in a console window. `check-connection.bat` tests whether this PC can reach the game site.
+
+**Mac or Linux:** install Python 3, open a terminal in the folder and run `python3 run_local.py`. It opens in your default browser. Remember login is Windows only, so you log in each time.
+
+**Updating:** download the ZIP again and copy it over the old folder. The `data` folder is not in the ZIP, so nothing of yours is lost.
+
 ## What it does
 
 - **The table.** Results lie face down until the player watches the replay and flips the card, so nothing is spoiled. Horses with accepted entries sit on the track. The hand holds the whole stable, with the horses that need a decision first (sharp or ready with no entry, can leave the farm, needs work).
