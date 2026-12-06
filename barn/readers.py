@@ -846,11 +846,39 @@ def _preview_ped(page):
                 return []                              # not the chart we know: say nothing rather than guess
             yr = re.search(r'<span class="sd_ped_yr">\s*\(?(\d{4})\)?\s*</span>', v)
             dupe = re.search(r'<span class="sd_ped_dupe[^"]*"[^>]*>(.*?)</span>', v, re.S)
+            chef = re.search(r'<span class="dsg_ctag"[^>]*>([BICSP](?:/[BICSP])?)</span>', v)
             cells.append({'gen': gen, 'span': int(sp.group(1)) if sp else 1, 'name': _strip(re.split(r'<span', v)[0])[:60],
-                          'year': yr.group(1) if yr else '', 'note': _strip(dupe.group(1))[:20] if dupe else ''})
+                          'year': yr.group(1) if yr else '', 'note': _strip(dupe.group(1))[:20] if dupe else '',
+                          'chef': chef.group(1) if chef else ''})
         if cells:
             rows.append(cells)
     return rows if len(rows) == 32 and sum(len(r) for r in rows) == 62 else []
+
+
+def dosage(page):
+    """The foal's dosage from the site's preview (its "Dosage of this foal" box): DI, CD, the profile DP (Brilliant,
+    Intermediate, Classic, Solid, Professional), the points and the chefs-de-race behind them. None when the page has
+    no such box, and a field left empty when it is not there in the shape we know: never a guess."""
+    m = re.search(r'<details class="dsg_box"[^>]*>(.*?)</details>', page or '', re.S)
+    if not m:
+        return None
+    box = m.group(1).replace('&minus;', '-').replace('\u2212', '-')
+    def num(k):
+        v = re.search(r'<span class="dsg_k">' + k + r'</span>\s*([^<]+)</span>', box)
+        return v.group(1).strip() if v else ''
+    di, cd, dp, pts = num('DI'), num('CD'), num('DP'), num('Points')
+    di = di if re.fullmatch(r'\d+(\.\d+)?|inf|\u221e|&infin;', di, re.I) else ''
+    cd = cd if re.fullmatch(r'[+-]?\d+(\.\d+)?', cd) else ''
+    dp = dp if re.fullmatch(r'\d+(-\d+){4}', dp) else ''
+    pts = pts if re.fullmatch(r'\d+', pts) else ''
+    chefs = []
+    for title, name, cat in re.findall(r'<span class="dsg_chef"(?: title="([^"]*)")?>(.*?)<span class="dsg_cat">(.*?)</span>', box, re.S):
+        c = _strip(cat)
+        if re.fullmatch(r'[BICSP](/[BICSP])?', c):
+            chefs.append({'name': _strip(name)[:60], 'cat': c, 'why': html.unescape(title or '').strip()[:120]})
+    if not (di or cd or dp):
+        return None
+    return {'di': di, 'cd': cd, 'dp': dp, 'points': pts, 'chefs': chefs[:30]}
 
 
 def preview(page):
@@ -864,7 +892,7 @@ def preview(page):
             cells = [_t(c) for c in tr.kids('td') if _t(c)]
             if cells:
                 rows.append(cells)
-    return {'rows': rows, 'text': '' if rows else _t(d)[:300], 'ped': _preview_ped(page or '')}
+    return {'rows': rows, 'text': '' if rows else _t(d)[:300], 'ped': _preview_ped(page or ''), 'dosage': dosage(page or '')}
 
 
 # ---------------------------------------------------------------- auctions

@@ -1330,6 +1330,17 @@ button:not(:disabled),a[href]{cursor:pointer}
 .bdl .br-opts .bdl-go,.bdl .br-opts .bdl-ask{grid-column:1/-1}
 .bdl .br-hint{color:#d6deea;text-align:left;font-size:15px;font-weight:600;line-height:1.5;margin:0}
 .bdl-prev{margin-top:16px}.bdl-prev .br-prev{background:rgba(255,255,255,.96)}
+.dsg{margin-top:12px;border-top:1px solid #e3e7ee;padding-top:12px}.dsg h4{margin:0 0 8px}
+.dsg-nums{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}.dsg-n{display:flex;flex-direction:column;gap:2px}
+.dsg-n small{font-size:11px;font-weight:800;letter-spacing:.12em;color:#5b6576}.dsg-n b{font-family:var(--disp);font-size:30px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums;color:#10141c}
+.dsg-n span{font-size:11.5px;color:#5b6576}
+.dsg-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:12px 0 4px;background:#eceff4}
+.dsg-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+.dsg-bar .k-B{background:#c2410c}.dsg-bar .k-I{background:#d97706}.dsg-bar .k-C{background:#4d7c0f}.dsg-bar .k-S{background:#0e7490}.dsg-bar .k-P{background:#1e3a8a}
+.dsg-key{display:flex;justify-content:space-between;font-size:11px;color:#5b6576;font-weight:700}
+.dsg-chefs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dsg-chefs span{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5dbe5;border-radius:999px;padding:3px 4px 3px 10px;font-size:12px;font-weight:700}
+.dsg-chefs em{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:#1f2d4a;border-radius:999px;padding:2px 7px}
+.dsg p.sub{margin:8px 0 0;font-size:12px;color:#5b6576}
 .br-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-height:60vh;overflow:auto;padding:4px}.br-card{min-height:130px}.br-card.picked{box-shadow:0 0 0 3px #c9a24a inset}.br-card:disabled{opacity:.45}
 .fm-h header .fm-post,.confirm td .sc{display:inline-grid;place-items:center;min-height:0;height:20px;min-width:20px;padding:0 4px;gap:0;font-size:13px;font-style:normal;line-height:1;border-radius:3px;box-shadow:none;transform:none}
 .fm-h header .fm-ml{font-family:var(--disp);font-weight:400;font-size:16px;color:#10141c;letter-spacing:.02em}
@@ -3123,7 +3134,7 @@ function renderBreed() {
         <button type="button" class="bdl-go" id="brGo">BREED${cost ? ' &middot; ' + cost.toLocaleString() + ' ' + brUnit().toUpperCase() : ''}</button><span class="bdl-ask">Asks once more before it sends</span>
       </div>` : `<p class="sub br-hint">${mode === 'mare' ? 'Pick a sire share and one of your mares.' : 'Pick a sire share, a damsire share and a dam\'s damsire share: three different shares.'}${mode === 'scratch' && !(f.ds || []).length ? ' You hold no damsire shares the form offers.' : ''}${mode === 'scratch' && !(f.dds || []).length ? ' You hold no dam\'s damsire shares the form offers.' : ''}</p>`}</div>
     </div>
-    ${ready ? `<div class="bdl-prev"><div class="br-prev"><h4>THE FOAL'S PEDIGREE</h4>${BR.pbusy ? '<p class="sub"><span class="spin"></span> Asking the site&hellip;</p>' : BR.prev ? (BR.prev.rows && BR.prev.rows.length ? `<table>${BR.prev.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : `<p class="sub">${esc(BR.prev.text || 'The site sent no preview.')}</p>`) : ''}</div></div>` : ''}
+    ${ready ? `<div class="bdl-prev"><div class="br-prev"><h4>THE FOAL'S PEDIGREE</h4>${BR.pbusy ? '<p class="sub"><span class="spin"></span> Asking the site&hellip;</p>' : BR.prev ? (BR.prev.rows && BR.prev.rows.length ? `<table>${BR.prev.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>${dosageHTML(BR.prev.dosage)}` : `<p class="sub">${esc(BR.prev.text || 'The site sent no preview.')}</p>`) : ''}</div></div>` : ''}
     </div>`;
   $$('#brBox [data-brmode]').forEach(b => b.onclick = () => { BR.mode = b.dataset.brmode; BR.prev = null; BR.pkey = ''; renderBreed(); brPreview(); });
   $$('#brBox [data-brpc]').forEach(b => b.onclick = () => { BR.pc = b.dataset.brpc; renderBreed(); });
@@ -3137,6 +3148,21 @@ function renderBreed() {
   const go = $('#brGo'); if (go) go.onclick = brConfirm;
   const de = $('#brDemoEnd'); if (de) de.onclick = endBreedDemo;
   const cl = $('#brClear'); if (cl) cl.onclick = () => { Object.assign(BR, { s: '', ds: '', dds: '', mare: '', male: '', female: '', sexpref: '', age: '', tag: '', prev: null, pkey: '', pbusy: false }); renderSires(); };   // the way of breeding and points-or-credits stay as they were
+}
+// The foal's dosage, as the site works it out in its own preview: DI, CD and the profile DP (Brilliant, Intermediate,
+// Classic, Solid, Professional) from the chefs-de-race in the first four generations. Nothing shows when the site sent none.
+function dosageHTML(d) {
+  if (!d || !(d.di || d.cd || d.dp)) return '';
+  const dp = String(d.dp || '').split('-').map(Number), tot = dp.length === 5 ? dp.reduce((a, b) => a + b, 0) : 0;
+  const names = { B: 'Brilliant', I: 'Intermediate', C: 'Classic', S: 'Solid', P: 'Professional' };
+  const cd = String(d.cd || '').replace(/^-/, '\u2212');
+  const bar = tot ? `<div class="dsg-bar" role="img" aria-label="Dosage profile ${esc(d.dp)}">${'BICSP'.split('').map((k, i) => dp[i] ? `<i class="k-${k}" style="flex:${dp[i]}" title="${names[k]}: ${dp[i]} points">${k} ${dp[i]}</i>` : '').join('')}</div><div class="dsg-key"><span>&larr; speed</span><span>stamina &rarr;</span></div>` : '';
+  const chefs = (d.chefs || []).length ? `<div class="dsg-chefs">${d.chefs.map(c => `<span title="${esc(c.why || '')}">${esc(c.name)}<em>${esc(c.cat)}</em></span>`).join('')}</div>` : '';
+  return `<div class="dsg"><h4>DOSAGE OF THIS FOAL</h4><div class="dsg-nums">
+    ${d.di ? `<div class="dsg-n"><small>DI</small><b>${esc(d.di)}</b><span>Dosage Index</span></div>` : ''}
+    ${d.cd ? `<div class="dsg-n"><small>CD</small><b>${esc(cd)}</b><span>Center of Distribution</span></div>` : ''}
+    ${d.dp ? `<div class="dsg-n"><small>DP</small><b>${esc(d.dp)}</b><span>${d.points ? esc(d.points) + ' points' : 'Dosage Profile'}</span></div>` : ''}
+  </div>${bar}${chefs}<p class="sub">From the site's preview. A higher DI and a CD above 0 lean to speed; a lower DI and a CD below 0 lean to stamina.</p></div>`;
 }
 async function brPreview() {
   if (BR.demo) return;                                       // the demo asks the site nothing
