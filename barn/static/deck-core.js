@@ -233,7 +233,7 @@ function classOf(type, tag) {                             // frame and plate fro
   const k = tagK(tag);
   if (/^G[123]/.test(t)) return { frame: 'grd', label: t.slice(0, 2) };
   if (/^ST/.test(t)) return { frame: 'stk', label: 'STK' };
-  if (/^MC/.test(t)) return { frame: 'mdn', label: 'MDN CLM' + (k ? ' ' + k : '') };
+  if (/^MC/.test(t)) return { frame: 'mdn', label: 'MCL' + (k ? ' ' + k : '') };   // maiden claiming, short: MCL 17K
   if (/^M/.test(t)) return { frame: 'mdn', label: 'MDN' };
   if (/^O/.test(t)) return { frame: 'alw', label: 'OPT CLM' };
   if (/^A/.test(t)) return { frame: 'alw', label: 'ALW' };

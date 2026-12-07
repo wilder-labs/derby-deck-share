@@ -240,10 +240,12 @@ class Gate:
         return 'setup' if self.starter_ok(pw) else ''
 
 
-# What a phone needs to put Derby Deck on its home screen: the install file and the app's icons. Chrome's installer
-# fetches these from outside the signed-in browser, so they are handed out without the password. They hold the app's
-# name, its colours and a horseshoe; nothing about any player. Exact names only.
-OPEN_STATIC = frozenset(('/static/manifest.webmanifest', '/static/icon-192.png', '/static/icon-512.png', '/static/icon-maskable-512.png'))
+# What a phone or a Windows taskbar needs to show Derby Deck as its own app: the install files (phone and desktop),
+# the app's icons and the tab icon. Chrome fetches these from outside the signed-in browser, so they are handed out
+# without the password; without them a pinned deck shows a plain Chrome icon. They hold the app's name, its colours
+# and a horseshoe; nothing about any player. Exact names only.
+OPEN_STATIC = frozenset(('/static/manifest.webmanifest', '/static/manifest-desk.webmanifest', '/favicon.ico',
+                         '/static/icon-192.png', '/static/icon-512.png', '/static/icon-maskable-512.png'))
 LOGIN_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 
 

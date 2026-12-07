@@ -1953,7 +1953,7 @@ function foalSlot(kind, title) {
   const ask = { s: 'Choose a sire share', ds: 'Choose a damsire share', dds: 'Choose a dam’s damsire share', mare: 'Choose your mare' }[kind];
   let name = '', l1 = '', l2 = '';
   if (kind === 'mare') { const m = fMare(FOAL.mare); if (m) { const i = fMareInfo(m.id) || {}; name = m.name; l1 = [i.sire ? 'by ' + i.sire : '', i.age ? 'age ' + i.age : '', i.hpot ? 'HPot ' + i.hpot : ''].filter(Boolean).join(' · '); l2 = 'Mare fee ' + m.fee + (m.first ? ' · first foal' : ''); } }
-  else { const x = fShare(kind, FOAL[kind]); if (x) { name = x.name; l1 = x.cost + ' ' + (x.pc === 'C' ? 'credits' : 'points') + ' · ages ' + String(x.ages || '').split('').join(', '); l2 = (x.locs || []).map(l => l[1]).join(', '); } }
+  else { const x = fShare(kind, FOAL[kind]); if (x) { name = x.name; l1 = (kind === 's' ? x.cost + ' ' + (x.pc === 'C' ? 'credits' : 'points') + ' · ' : '') + 'ages ' + String(x.ages || '').split('').join(', '); l2 = (x.locs || []).map(l => l[1]).join(', '); } }
   return `<button type="button" class="fslot${name ? '' : ' empty'}" data-slot="${kind}"><span class="k">${title}</span>${name ? `<b>${esc(name)}</b>${l1 ? `<small>${esc(l1)}</small>` : ''}${l2 ? `<small>${esc(l2)}</small>` : ''}<i>change</i>` : `<b>${ask}</b><i aria-hidden="true">+</i>`}</button>`;
 }
 function foalDraw() {
@@ -2029,7 +2029,7 @@ function foalPick(kind) {
   const taken = new Set([FOAL.s, FOAL.ds, FOAL.dds].filter(Boolean));
   let find = '', tick = 0;
   const items = () => {
-    if (!mareK) return (f[kind] || []).map(x => ({ id: x.id, name: x.name, sub: 'ages ' + String(x.ages || '').split('').join(', ') + ((x.locs || []).length ? ' · ' + x.locs.map(l => l[1]).join(', ') : ''), price: x.cost + ' ' + (x.pc === 'C' ? 'credits' : 'points'), off: kind !== 's' && FOAL.mode === 'scratch' && taken.has(x.id) && FOAL[kind] !== x.id }));
+    if (!mareK) return (f[kind] || []).map(x => ({ id: x.id, name: x.name, sub: 'ages ' + String(x.ages || '').split('').join(', ') + ((x.locs || []).length ? ' · ' + x.locs.map(l => l[1]).join(', ') : ''), price: kind === 's' ? x.cost + ' ' + (x.pc === 'C' ? 'credits' : 'points') : '', off: kind !== 's' && FOAL.mode === 'scratch' && taken.has(x.id) && FOAL[kind] !== x.id }));
     const fm = new Map((f.mares || []).map(m => [m.id, m])), k = BRD.msort;
     const by = k === 'grade' ? (a, b) => brGrade(a.hpot) - brGrade(b.hpot) : k === 'age' ? (a, b) => (Number(a.age) || 99) - (Number(b.age) || 99) : k === 'name' ? (a, b) => String(a.name).localeCompare(String(b.name)) : () => 0;
     const listed = (BRD.mares || []).filter(m => m.can_breed !== false).slice().sort((a, b) => by(a, b) || a.ord - b.ord).map(m => m.id);

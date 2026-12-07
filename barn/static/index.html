@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex">
 <title>Derby Deck</title>
 <link rel="icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png">
+<link rel="manifest" href="/static/manifest-desk.webmanifest">
+<meta name="theme-color" content="#0c1528">
 <script>
 // A phone gets the phone page (/m). "Desktop view" there sets bc_view to desk, which keeps this page. The table is
 // built for a wide screen, so on a phone it is laid out 1280 wide and the browser shrinks it to fit (pinch to zoom).
@@ -449,6 +452,7 @@ button:not(:disabled),a[href]{cursor:pointer}
 .tc-art svg.bust{position:absolute;right:-2px;top:-4px;width:66px;height:56px}
 .tc-art .sv{z-index:3}
 .tc-art .sv{position:absolute;left:4px;top:4px;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.6);border-radius:3px;padding:0 4px;line-height:15px;letter-spacing:.04em}
+.tc-art .sv{white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden}.tc-art .sv-d{font-style:normal;font-weight:700;color:#ffe08a;margin-left:5px;font-variant-numeric:tabular-nums;letter-spacing:0}
 .tc-nm{font-family:var(--disp);font-weight:400;font-size:13.5px;line-height:1.08;letter-spacing:.02em;padding:4px 6px 0;height:33px;overflow:hidden;text-transform:uppercase;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:flex-start}
 .tc-nm .nm{display:block;max-width:100%}
 .tc-nm .as{font-style:normal;font-family:var(--text);font-weight:800;font-size:10.5px;letter-spacing:.02em;color:var(--ink2);line-height:1.2;margin-top:1px;text-transform:none}
@@ -885,8 +889,9 @@ button:not(:disabled),a[href]{cursor:pointer}
 .tier .pick:focus-visible{border-radius:9px 9px 0 0}
 #lift{position:absolute;z-index:32;display:flex;gap:14px;align-items:flex-start}
 #lift .hc{box-shadow:var(--lift);outline:3px solid #ffd76a;outline-offset:3px}
-.plate2{width:238px;display:flex;flex-direction:column;gap:8px}
-.plate2 .btn{justify-content:flex-start;background:#0b1220}
+.plate2{width:238px;display:flex;flex-direction:column;gap:6px}
+.plate2 .btn{justify-content:flex-start;background:#0b1220;min-height:38px}.plate2 .btn.big{min-height:46px}
+.plate2 .p2row{display:flex;gap:6px}.plate2 .p2row .btn{flex:1 1 0;min-width:0;justify-content:center;padding:0 8px}
 .plate2 .btn.pri{background:linear-gradient(180deg,#f1d68c,#c9a044)}
 .plate2 p{font-size:13px;color:var(--on-mute);font-weight:600;line-height:1.4;background:rgba(6,10,18,.86);border-radius:8px;padding:8px 10px}
 
@@ -1319,7 +1324,7 @@ button:not(:disabled),a[href]{cursor:pointer}
 .bdl .br-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:end;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);color:#eef2f9;border-radius:16px;padding:16px 18px;gap:11px}
 .bdl .br-opts .fld{color:#e0bb62;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
 .bdl .br-opts select,.bdl .br-opts input{font-size:14.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;padding:9px 12px;text-transform:none;letter-spacing:0}
-.bdl .br-opts select option{color:#10141c}
+.bdl .br-opts select{color-scheme:dark}.bdl .br-opts select option{color:#fff;background:#141a26}
 .bdl .br-opts .sub{color:#b3bfd4;font-size:12px;grid-column:1/-1;margin:0}.bdl .br-opts .br-cost,.bdl-go,.bdl-ask{grid-column:1/-1}
 .bdl .br-pc .chip{color:#eef2f9;border-color:rgba(255,255,255,.35)}.bdl .br-pc .chip[aria-pressed=true]{background:linear-gradient(180deg,#f3d27a,#c79a2e);color:#2a1e05;border-color:#a87a17}
 .bdl .br-cost{color:#b3bfd4;font-size:13px;font-weight:700}.bdl .br-cost b{color:#fff1bd;font-size:18px}
@@ -1565,6 +1570,8 @@ function tcHTML(h) {
   const farm = h.plan === 'farm' || h.plan === 'farmb';
   const frame = f.cls ? f.cls.frame : (!h.r ? 'mdn' : ''), plate = f.cls ? f.cls.label : (!h.r ? 'MDN' : '');
   const d = f.days == null ? '' : ' · ' + f.days + 'd';
+  // the day of his last race (an open one: a face-down race is not given away), month.day, as short as it goes: 11.5, 10.10
+  const md = f.cls && isDate(f.asof) ? +f.asof.slice(5, 7) + '.' + +f.asof.slice(8, 10) : '';
   // the condition word goes first on the strip (stripOf); this is the plan part after it
   const pl = { sealed: 'RAN · SEALED', ready: 'no race' + d, leave: 'CAN LEAVE FARM', auc: 'AT AUCTION', work: 'no date', untr: 'no starts', rest: 'no race' + d,
     farm: 'FARM' + (isDate(h.train_date) ? ' to ' + esc(shortDate(h.train_date)) : ''),
@@ -1573,7 +1580,7 @@ function tcHTML(h) {
   const fig = f.fig == null ? (h.r && !f.rows && !f.err ? '&hellip;' : '&ndash;') : f.fig.toFixed(1).replace(/\.(\d)/, '<small>.$1</small>');
   return `<div class="tc${frame ? ' cls-' + frame : ''}${farm ? ' farm' : ''}${f.sealed ? ' sealed' : ''}${f.foil ? ' ' + f.foil.cls : ''}${cc ? ' cnd' : ''}" data-card="${esc(h.id)}"${cc ? ` style="--cc:${cc}"` : ''}><div class="tc-in">
     <div class="tc-top"><b title="Fig${f.fig == null ? '' : ', trend ' + (f.trend === 'up' ? 'up' : f.trend === 'dn' ? 'down' : 'level')}">${fig}</b>${f.best ? `<i class="sf sf-${f.best}" title="Best on ${f.best}">${f.best[0].toUpperCase()}</i>` : '<i style="margin-left:auto"></i>'}${hl ? `<span title="${hl[1]}" style="display:contents">${ICON[hl[0]]}</span>` : ''}</div>
-    <div class="tc-art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color), false, h.id)}${listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AUCTION</span>' : ''}${plate ? `<span class="sv">${esc(plate)}</span>` : ''}</div>
+    <div class="tc-art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color), false, h.id)}${listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AUCTION</span>' : ''}${plate ? `<span class="sv"${md ? ` title="Last race ${esc(dayName(f.asof) || f.asof)}"` : ''}>${esc(plate)}${md ? `<i class="sv-d">${md}</i>` : ''}</span>` : ''}</div>
     <div class="tc-nm"><span class="nm">${f.foil ? `<span class="star ${f.foil.tier}" title="${f.foil.kind}: ${esc(f.foil.words)}">&#9733;</span>` : ''}${esc(h.name)}</span>${ageSex(h) ? `<i class="as" title="Age ${esc(String(h.age || '').replace(/\D/g, ''))}, ${esc(SEXWORD[ageSex(h).slice(-1)] || 'sex ' + ageSex(h).slice(-1))}">${esc(ageSex(h))}</i>` : ''}</div>
     <div class="tc-pl${cc ? ' cnd' : ''}" title="${esc(st.word + ' · ' + st.plan + (st.clash ? ' · ' + st.clash.why : ''))}">${cc || st.c.k === 'train' ? `<b>${esc(st.c.word === 'NEEDS TRAINING' ? 'TRAIN' : st.c.word)}</b>` : ''}<span class="pt">${pl}</span>${st.clash ? `<i class="fl${st.clash.bad ? ' bad' : ''}">${esc(st.clash.flag)}</i>` : ''}</div>${f.foil ? '<div class="foil-fx"></div>' : ''}</div></div>`;
 }
@@ -3075,6 +3082,16 @@ function mareCardHTML(m) {
     ${m.can_hide || m.can_drop ? `<span class="mc-acts">${m.can_hide ? `<button type="button" class="mc-lnk" data-marehide="${esc(m.id)}" title="${m.hidden ? 'Show her under My Unhidden Mares on the site again' : 'Move her to My Hidden Mares on the site. She can still be bred.'}">${m.hidden ? 'Unhide' : 'Hide'}</button>` : ''}${m.can_drop ? `<button type="button" class="mc-lnk" data-maredrop="${esc(m.id)}" title="Give up your claim on her, permanently. Asks first.">Disassociate&hellip;</button>` : ''}</span>` : ''}
   </div>`;
 }
+// What a share card on the table shows as its price. The site's Breed a Foal form carries a price only on the sire
+// line; its damsire and dam's damsire lists have none (seen Dec 6 2026), so those cards show what My Shares says the
+// share cost, or no price at all, never a 0 the site did not say.
+function brPrice(kind, sh) {
+  if (!sh) return null;
+  if (kind === 's' && sh.cost != null) return { cost: sh.cost, pc: sh.pc };
+  const mine = (BD.shares || []).filter(x => String(x.sireid) === String(sh.sireid)), m = mine.find(x => shareRole(x) === kind) || mine[0];
+  return m && m.cost != null ? { cost: m.cost, pc: /^c/i.test(m.pc || '') ? 'C' : 'P' } : null;
+}
+const brPriceTxt = p => p ? Number(p.cost).toLocaleString('en-US') + ' ' + (p.pc === 'C' ? 'credits' : 'points') : '';
 function brSlot(kind, title) {
   const empty = `<button type="button" class="br-slot empty k-${kind}" data-slot="${kind}"><span class="br-plus">+</span><b>${title}</b><small>Click to choose</small></button>`;
   if (kind === 'mare') {
@@ -3087,10 +3104,10 @@ function brSlot(kind, title) {
       <span class="bs-ft">Mare fee <strong>${esc(m.fee)}</strong>${m.first ? ' · first foal' : ''}<em>change</em></span></button>`;
   }
   const sh = brShare(kind, BR[kind]); if (!sh) return empty;
-  const t = shareTier(sh.cost), my = (BD.shares || []).find(x => String(x.sireid) === String(sh.sireid)) || {}, slot = { s: 'SIRE', ds: 'DS', dds: 'DDS' }[kind];
+  const pr = brPrice(kind, sh), t = pr ? shareTier(pr.cost) : '', my = (BD.shares || []).find(x => String(x.sireid) === String(sh.sireid)) || {}, slot = { s: 'SIRE', ds: 'DS', dds: 'DDS' }[kind];
   return `<button type="button" class="br-slot full sh ${kind}${t ? ' t-' + t : ''}" data-slot="${kind}" title="Change this share"><span class="bs-band" aria-hidden="true"></span>
     <span class="bs-tag">${slot}${(sh.locs || [])[0] ? ' · ' + esc(sh.locs[0][1]) : ''}</span>
-    <span class="bs-pr"><strong>${esc(Number(sh.cost).toLocaleString('en-US'))}</strong><i>${sh.pc === 'C' ? 'CREDITS' : 'POINTS'}</i></span>
+    ${pr ? `<span class="bs-pr"><strong>${esc(Number(pr.cost).toLocaleString('en-US'))}</strong><i>${pr.pc === 'C' ? 'CREDITS' : 'POINTS'}</i></span>` : ''}
     <b class="bs-nm">${esc(sh.name)}</b>
     <span class="bs-sub">${esc([{ s: 'Sire', ds: 'Damsire', dds: "Dam's damsire" }[kind], my.surf, my.dist, sh.ages ? 'ages ' + String(sh.ages).split('').join(',') : ''].filter(Boolean).join(' · '))}</span>
     ${my.mysire ? `<span class="bs-tie"><i>HIS SIRE</i>${esc(my.mysire)}</span>` : ''}
@@ -3114,7 +3131,7 @@ function renderBreed() {
   if (!f) { box.innerHTML = BR.ferr ? `<div class="msg bad">${esc(BR.ferr)}</div>` : '<p class="en-empty"><span class="spin" style="width:18px;height:18px"></span> Reading the Breed a Foal form&hellip;</p>'; return; }
   const mode = BR.mode, sh = brShare('s', BR.s), cost = brCost();
   if (sh && !(sh.locs || []).some(l => l[0] === BR.tag)) BR.tag = (sh.locs[0] || [])[0] || '';
-  if (sh && mode === 'scratch' && !String(sh.ages || '').includes(BR.age)) BR.age = String(sh.ages || '').charAt(0);
+  if (sh && mode === 'scratch' && (!BR.age || !String(sh.ages || '').includes(BR.age))) BR.age = String(sh.ages || '').charAt(0);
   const ready = mode === 'mare' ? !!(sh && brMare(BR.mare)) : !!(sh && brShare('ds', BR.ds) && brShare('dds', BR.dds));
   const needM = !(mode === 'scratch' && BR.sexpref === 'F'), needF = !(mode === 'scratch' && BR.sexpref === 'M');
   box.innerHTML = `<div class="br-modes" role="group" aria-label="How to breed"><button type="button" class="chip" data-brmode="mare" aria-pressed="${mode === 'mare'}">With your mare</button><button type="button" class="chip" data-brmode="scratch" aria-pressed="${mode === 'scratch'}">From scratch (three shares)</button>
@@ -3188,7 +3205,7 @@ function brPick(kind) {
   const fromList = (BR.mares || []).filter(m => m.can_breed !== false).map(m => m.id);
   const mareIds = kind !== 'mare' ? [] : BR.mstatus === 'H' ? fromList : [...new Set((f.mares || []).map(m => m.id).concat(fromList))];
   const items = kind === 'mare' ? mareIds.map(id => { const m = fm.get(id), i = brMareInfo(id) || {}; return { id, name: (m && m.name) || i.name || id, sire: i.sire || '', sub: [i.sire ? 'by ' + i.sire : '', i.age ? 'age ' + i.age : '', i.hpot ? 'HPot ' + i.hpot : '', i.foals != null ? i.foals + ' foals' : ''].filter(Boolean).join(' · '), price: m ? 'Mare fee ' + m.fee + (m.first ? ' · first foal' : '') : 'Fee read when picked' }; })
-    : (f[kind] || []).map(x => ({ id: x.id, name: x.name, sub: 'ages ' + String(x.ages || '').split('').join(', ') + ' · ' + (x.locs || []).map(l => l[1]).join(', '), price: x.cost + ' ' + (x.pc === 'C' ? 'credits' : 'points'), off: kind !== 's' && BR.mode === 'scratch' && taken.has(x.id) && BR[kind] !== x.id }));
+    : (f[kind] || []).map(x => ({ id: x.id, name: x.name, sub: 'ages ' + String(x.ages || '').split('').join(', ') + ' · ' + (x.locs || []).map(l => l[1]).join(', '), price: brPriceTxt(brPrice(kind, x)), off: kind !== 's' && BR.mode === 'scratch' && taken.has(x.id) && BR[kind] !== x.id }));
   // mares follow the same sort as the mares shelf (Dam rating, Grade, Age, A to Z); one the list has not read yet goes last
   const order = () => { if (kind !== 'mare') return items; const at = new Map(brMareList().map((m, i) => [m.id, i])), info = id => brMareInfo(id) || {};
     return items.slice().sort((a, b) => BR.msort === 'name' ? String(a.name).localeCompare(String(b.name)) : (at.has(a.id) ? at.get(a.id) : 1e6) - (at.has(b.id) ? at.get(b.id) : 1e6)); };
@@ -3280,11 +3297,11 @@ function brConfirm() {
   const loc = ((sh.locs || []).find(l => l[0] === BR.tag) || [])[1] || BR.tag;
   modal(`<h2>Breed ${esc(what)}?</h2>
     <p>This sends one breeding to eHorseRacing. It cannot be undone.</p>
-    <dl><dt>Sire share</dt><dd>${esc(sh.name)}</dd>${mode === 'mare' ? `<dt>Mare</dt><dd>${esc(m.name)}</dd>` : `<dt>Damsire share</dt><dd>${esc(brShare('ds', BR.ds).name)}</dd><dt>Dam's damsire</dt><dd>${esc(brShare('dds', BR.dds).name)}</dd><dt>Foal's age</dt><dd>${esc(BR.age)}</dd><dt>Sex</dt><dd>${BR.sexpref === 'M' ? 'Colt' : BR.sexpref === 'F' ? 'Filly' : 'Let it fall'}</dd>`}
+    <dl><dt>Sire share</dt><dd>${esc(sh.name)}</dd>${mode === 'mare' ? `<dt>Mare</dt><dd>${esc(m.name)}</dd>` : `<dt>Damsire share</dt><dd>${esc(brShare('ds', BR.ds).name)}</dd><dt>Dam's damsire</dt><dd>${esc(brShare('dds', BR.dds).name)}</dd><dt>Foal's age</dt><dd>${BR.age ? esc(BR.age) + ' year old' : ''}</dd><dt>Sex</dt><dd>${BR.sexpref === 'M' ? 'Colt' : BR.sexpref === 'F' ? 'Filly' : 'Let it fall'}</dd>`}
       <dt>Where</dt><dd>${esc(loc)}</dd><dt>Name${needM && needF && male !== female ? 's' : ''}</dt><dd>${esc(needM && needF && male === female ? male : [needM ? 'colt ' + male : '', needF ? 'filly ' + female : ''].filter(Boolean).join(', '))}</dd>
-      <dt>Cost</dt><dd><b>${cost ? cost.toLocaleString() + ' ' + brUnit() : 'nothing listed'}</b></dd></dl>
+      <dt>Cost</dt><dd><b>${cost ? cost.toLocaleString() + ' ' + brUnit() : cost === 0 ? 'free' : 'nothing listed'}</b></dd></dl>
     <div class="out" id="bMsg" role="status"></div>
-    <div class="row"><button type="button" data-focus id="bNo">Cancel</button><button type="button" class="do" id="bYes">Breed for ${cost ? cost.toLocaleString() + ' ' + brUnit() : 'no cost listed'}</button></div>`, (v, close, me) => {
+    <div class="row"><button type="button" data-focus id="bNo">Cancel</button><button type="button" class="do" id="bYes">${cost ? 'Breed for ' + cost.toLocaleString() + ' ' + brUnit() : cost === 0 ? 'Breed, free' : 'Breed for no cost listed'}</button></div>`, (v, close, me) => {
     const yes = $('#bYes', v), no = $('#bNo', v), out = $('#bMsg', v);
     no.onclick = close;
     yes.onclick = async () => {
@@ -3943,7 +3960,7 @@ function enFacets(x) {
   return { age: a === 2 ? ['2'] : a === 3 ? ['3'] : a >= 4 ? ['older'] : [], when, type, surf: [SURFKEY(e.surface)].filter(Boolean), fts: !!(h && !int(h.r)), tm };
 }
 const ENF_ROWS = [['age', 'Age', [['2', '2yo'], ['3', '3yo'], ['older', 'Older']]], ['when', 'When', [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week']]],
-  ['type', 'Type', [['mdn', 'MDN'], ['mcl', 'MDN CLM'], ['clm', 'CLM'], ['alw', 'ALW'], ['stl', 'STARTER'], ['stk', 'STAKES'], ['grd', 'GRADED']]],
+  ['type', 'Type', [['mdn', 'MDN'], ['mcl', 'MCL'], ['clm', 'CLM'], ['alw', 'ALW'], ['stl', 'STARTER'], ['stk', 'STAKES'], ['grd', 'GRADED']]],
   ['surf', 'Surface', [['dirt', 'Dirt'], ['turf', 'Turf'], ['poly', 'Poly']]]];
 const enfOn = () => ENF.fts || ENF_ROWS.some(([k]) => ENF[k].length);
 function enFits(f) { return ENF_ROWS.every(([k]) => !ENF[k].length || ENF[k].some(v => f[k].includes(v))) && (!ENF.fts || f.fts); }
@@ -3965,7 +3982,7 @@ function renderRaces() {
   box.innerHTML = `<div class="en-h"><h1>RACES</h1><span class="zone-sub">${loading ? 'Reading your entries&hellip;' : bad ? esc(S.eErr) : `${nAcc} accepted${S.pending ? ` · ${nPen} pending` : ''}${enfOn() ? ` · showing ${acc.length + pen.length}` : ''}`}</span>
       <button type="button" class="btn" id="enRefresh">Read again from the site</button></div>
     <p class="zone-sub" style="margin-top:8px">Your entries as slips. To find a race, press a horse in Ready to race, or put one on the mat.</p>
-    ${S.horses ? (() => { const rd = readyHorses(); return `<div class="en-shelf"><h2>READY TO RACE<small>${rd.length ? rd.length + ' with no entry. Press one to deal races for it.' : 'No horse is waiting for an entry.'}</small></h2>${rd.length ? `<div class="en-ready">${rd.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}. Find a race.">${tcHTML(x)}</button>`).join('')}</div>` : ''}</div>`; })() : ''}
+    ${S.horses ? (() => { const rd = readyHorses(); return `<div class="en-shelf"><h2>READY TO RACE<small>${rd.length ? rd.length + ' with no entry. Press one for the mat, then Find race.' : 'No horse is waiting for an entry.'}</small></h2>${rd.length ? `<div class="en-ready">${rd.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}. Find a race.">${tcHTML(x)}</button>`).join('')}</div>` : ''}</div>`; })() : ''}
     ${S.horses ? (() => { const tr = trainingHorses(); return tr.length ? `<div class="en-shelf"><h2>IN TRAINING<small>${tr.length} training to a date, soonest first. Press one for its card.</small></h2><div class="en-ready">${tr.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}, in training until ${esc(dayName(x.train_date) || x.train_date)}. Open the card.">${tcHTML(x)}</button>`).join('')}</div></div>` : ''; })() : ''}
     ${loading ? '<div class="en-empty"><span class="spin" style="width:20px;height:20px"></span></div>' : bad ? '' : (all.length ? enfHTML(all) : '') +
       shelf('ACCEPTED', 'drawn into the race', acc, enfOn() && nAcc ? 'No accepted entry fits these pills.' : 'None of your horses has an accepted entry right now.') +
@@ -4381,15 +4398,16 @@ async function openMat(id, from, order) {
   if (!S.mat || S.mat.id !== id) return;
   BC.t.mat = Math.round(performance.now() - t);
   renderMat(); rail();
-  if (S.mat.page && need(h).g === 'ready') { await deal('search'); if (S.mat && S.mat.id === id) BC.t.spread = Math.round(performance.now() - t); }
+  // No races are dealt on their own: the Race Finder is read only when Find race is pressed (Jef, Dec 6: fewer calls to the game)
 }
 function closeMat() { if (!S.mat) return; S.mat = null; render(); }
 async function deal(mode) {
   const m = S.mat; if (!m || !m.page || (m.spread && m.spread.busy)) return;
   m.mode = mode; m.spread = { busy: true }; m.pick = null; renderMat();
-  let out;
+  let out; const t = performance.now();
   try { out = await api('/api/search', { id: m.id, mode, settings: rfClean(S.rfs[m.id] || m.page.rafi) }); } catch (e) { out = { error: e.message, races: [] }; }
   if (S.mat !== m) return;
+  BC.t.spread = Math.round(performance.now() - t);
   m.spread = out; renderMat();
 }
 // ---------- Race Finder criteria: change them, deal with them, or save them to the site as this horse's own settings
@@ -4495,13 +4513,13 @@ function rcCost(r) {                                       // EPnt always (it is
 }
 function rcHTML(x, w) {
   const r = x.r, d = r.detail || {}, sk = SURFKEY(r.surface), t = raceType(r.type);
-  // A claiming race's price goes in its title with any condition after it: MDN CLM $75K, CLM $15K NW2L; any other race
+  // A claiming race's price goes in its title with any condition after it: MCL $75K, CLM $15K NW2L; any other race
   // takes its condition: ALLOWANCE NW1x. The site's conditions column carries the price as "15k", alone or
   // after the condition ("NW2L 15k"); the claim price input is used when the column has none.
   const cnd = String(r.cond || '').trim(), pm = cnd.match(/(?:^|\s)(\d+(?:\.\d+)?)k(?=\s|$)/i), rest = (pm ? cnd.replace(pm[0], ' ') : cnd).replace(/\s+/g, ' ').trim();
   const cp = pm ? pm[1] : Number(r.enter && r.enter.claimprice) > 0 ? String(Math.round(Number(r.enter.claimprice) / 1000)) : '';
   const clm = (t === 'C' || t === 'MC') && cp ? `$${cp}K` : '';
-  const title = clm ? [(t === 'MC' ? 'MDN CLM' : 'CLM'), clm, rest].filter(Boolean).join(' ') : [(TYPENAME[t] || t), pm ? condTxt(pm[1] + 'k') : '', rest].filter(Boolean).join(' ');
+  const title = clm ? [(t === 'MC' ? 'MCL' : 'CLM'), clm, rest].filter(Boolean).join(' ') : [(TYPENAME[t] || t), pm ? condTxt(pm[1] + 'k') : '', rest].filter(Boolean).join(' ');
   const cond = '';
   const cr = String(r.close_run || '').split('/');
   return `<div class="rc ${sk ? 's-' + sk : ''}" style="--w:${w}px">
@@ -4603,7 +4621,7 @@ function renderMat() {
   if (!m.pick && shownList.length) m.pick = (shownList.find(x => x.r.can_enter) || shownList[0]).r.raceid;
   const picked = shownList.find(x => x.r.raceid === m.pick);
   const edited = rfEdited(m.id), crit = `<button type="button" class="chip" data-crit="1" title="Change the Race Finder criteria for ${esc(h.name)}">Change criteria&hellip;</button>`;
-  const modes = [['search', (p === 'her' ? 'Her' : 'His') + (edited ? ' settings, edited' : ' settings')], ['local', 'Any local'], ['hot', 'Any hot']];
+  const modes = [['search', edited ? 'Find race, edited criteria' : 'Find race'], ['local', 'Any local'], ['hot', 'Any hot']];
   let right;
   if (m.foreign) { const r = m.row || {}, lt = m.lot, lhigh = lt && (lt.high || '').toLowerCase() === me();
     // opened from an auction lot: the lot's price and a Bid button above the horse's details
@@ -4613,8 +4631,8 @@ function renderMat() {
       <p class="note" style="color:var(--on-leather);line-height:1.5;margin-top:14px">Not one of yours, so there are no races to deal and nothing to send. The site card has everything the site shows.</p>
       <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn big${inHall(h.id) ? '' : ' pri'}" id="matHall"${HALL.list ? '' : ' disabled'}>${inHall(h.id) ? 'In your Hall of Fame &middot; take it out&hellip;' : 'Save card to the Hall of Fame'}</button><button type="button" class="btn big${watchOf(h.id) ? ' on' : ''}" id="matWatch"${WATCH.list ? '' : ' disabled'}>${watchOf(h.id) ? '&#9733; Watching (' + esc((WHY_WORD[watchOf(h.id).why] || '').toLowerCase()) + ')&hellip;' : '&#9734; Watch&hellip;'}</button><button type="button" class="btn big" data-act="site">Site card &#8599;</button><button type="button" class="btn big" id="matFind">Find another horse</button></div>`; }
   else if (!page) right = '';
-  else if (!sp) right = `<p class="note" style="color:var(--on-leather);line-height:1.5">${nd.g === 'ent' ? (p === 'her' ? 'She' : 'He') + ' is entered already.' : nd.g === 'farm' || nd.g === 'leave' ? (p === 'her' ? 'She' : 'He') + ' is on the farm. The site may refuse an entry until ' + (p === 'her' ? 'she' : 'he') + ' is back.' : 'No races dealt yet.'} Dealing reads the Race Finder once, with the settings saved for ${p} on the site.</p>
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn pri big" data-deal="search">Deal ${p === 'her' ? 'her' : 'his'} races</button>${crit.replace('class="chip"', 'class="btn big"')}</div>`;
+  else if (!sp) right = `<p class="note" style="color:var(--on-leather);line-height:1.5">${nd.g === 'ent' ? (p === 'her' ? 'She' : 'He') + ' is entered already.' : nd.g === 'farm' || nd.g === 'leave' ? (p === 'her' ? 'She' : 'He') + ' is on the farm. The site may refuse an entry until ' + (p === 'her' ? 'she' : 'he') + ' is back.' : 'No races looked up yet.'} Find race reads the Race Finder once, with the settings saved for ${p} on the site. Nothing is asked of the site until you press it.</p>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn pri big" data-deal="search">Find race</button>${crit.replace('class="chip"', 'class="btn big"')}</div>`;
   else if (sp.busy) right = `<div class="note" style="color:var(--on-leather)"><span class="spin"></span> Dealing races from the Race Finder&hellip;</div>`;
   else right = `<div class="chips">${modes.map(x => `<button type="button" class="chip" data-deal="${x[0]}" aria-pressed="${m.mode === x[0]}">${esc(x[1])}</button>`).join('')}${crit}
         ${surfs.length > 1 ? `<button type="button" class="chip" data-sf="all" aria-pressed="${m.sf === 'all'}">All ${list.length}</button>` + surfs.map(k => `<button type="button" class="chip" data-sf="${k}" aria-pressed="${m.sf === k}">${SURFREC[k]} ${list.filter(x => SURFKEY(x.r.surface) === k).length}</button>`).join('') : ''}</div>
@@ -4749,23 +4767,23 @@ function renderLift() {
   const h = S.lift && horseById(S.lift), src = h && $(`#rack .pick[data-hid="${S.lift}"]`);
   if (!h || !src) { lift.hidden = true; lift.innerHTML = ''; S.lift = null; return; }
   const wrap = $('#rackwrap'), wr = wrap.getBoundingClientRect(), sr = src.getBoundingClientRect(), W = 260, mg = (h.actions || {}).mgmt, nd = need(h), p = pronoun(h);
-  const entered = nd.g === 'ent' || (mg && mg.dowhat === 'R'), total = W + 14 + 238;
+  const entered = nd.g === 'ent' || (mg && mg.dowhat === 'R'), farm = !!(mg && mg.status === 'I' && mg.dowhat === 'N'), total = W + 14 + 238;
   lift.hidden = false;
   lift.innerHTML = `${hcHTML(h, { w: W })}<div class="plate2">
       <button type="button" class="btn pri big" data-l="mat">Put ${p} on the mat</button>
+      ${farm || entered ? '' : `<button type="button" class="btn" data-l="train">Train&hellip;</button>`}
       ${listsOf(h.id).length ? `<div class="lift-lists">${listsOf(h.id).map(x => listPillHTML(x)).join('')}</div>` : ''}
       <button type="button" class="btn" data-l="lists">Add to list&hellip;</button>
       ${!mg ? '' : mg.status === 'I' && mg.dowhat === 'N' ? `<button type="button" class="btn" data-l="unfarm">Bring ${p} back from the farm&hellip;</button>` : `<button type="button" class="btn" data-l="farm" ${entered ? 'disabled title="Entered to race"' : ''}>Send ${p} to the farm&hellip;</button>`}
       ${mg && mg.starts > 0 ? `<button type="button" class="btn" data-l="retire" ${entered ? 'disabled title="Entered to race"' : ''}>Retire&hellip;</button>` : ''}
       ${canGeld(h) ? `<button type="button" class="btn" data-l="geld" ${entered ? 'disabled title="Entered to race. Scratch first."' : ''}>Geld&hellip;</button>` : ''}
       ${aucBtn(h, 'data-l', false)}
-      <button type="button" class="btn" data-l="site">${SITEBTN}</button>
-      <button type="button" class="btn" data-l="drop">Put the card back</button>
+      <div class="p2row"><button type="button" class="btn" data-l="site">${SITEBTN}</button><button type="button" class="btn" data-l="drop" title="Put the card back on the shelf (Escape does it too)">Put it back</button></div>
       ${nd.g === 'sealed' ? `<p>A result is waiting. The numbers hold at the last race you watched until you flip it in Results.</p>` : ''}</div>`;
   const left = clamp(8, sr.left - wr.left - 74, Math.max(8, wr.width - total - 8)), top = clamp(70, sr.top - wr.top - 150, Math.max(70, wrap.scrollHeight - W * 1.4 - 16));
   lift.style.left = left + 'px'; lift.style.top = top + 'px';
   lift.onclick = e => e.stopPropagation();
-  $$('[data-l]', lift).forEach(b => b.onclick = () => { const a = b.dataset.l; if (a === 'mat') openMat(h.id, 'stable'); else if (a === 'lists') pickLists(h); else if (a === 'site') openSiteCard(h.id, h.name); else if (a === 'drop') { S.lift = null; renderLift(); } else confirmAction(h, a); });
+  $$('[data-l]', lift).forEach(b => b.onclick = () => { const a = b.dataset.l; if (a === 'mat') openMat(h.id, 'stable'); else if (a === 'lists') pickLists(h); else if (a === 'site') openSiteCard(h.id, h.name); else if (a === 'train') trainBox(h); else if (a === 'drop') { S.lift = null; renderLift(); } else confirmAction(h, a); });
   if (lift.scrollIntoView) lift.scrollIntoView({ block: 'nearest' });
 }
 
@@ -4847,7 +4865,7 @@ function trainBox(h) {
       try {
         const got = await api('/api/horse-action', { id: h.id, action: 'train', date: inp.value, confirm: true });
         out.innerHTML = `<div class="${got.ok ? 'ok' : 'bad'}">${esc(got.message || (got.ok ? 'Training date updated.' : 'The site did not confirm it.'))}</div>`;
-        if (got.ok) { yes.hidden = true; h.train_date = got.traindate || inp.value; WROTE[h.id] = { train_date: h.train_date, at: Date.now() }; afterWrite(); } else yes.disabled = false;
+        if (got.ok) { yes.hidden = true; h.train_date = got.traindate || inp.value; WROTE[h.id] = { train_date: h.train_date, at: Date.now() }; if (S.lift === h.id) { S.lift = null; renderLift(); } afterWrite(); } else yes.disabled = false;
       } catch (e) { out.innerHTML = `<div class="bad">${esc(e.message)}</div>`; yes.disabled = false; }
       me.lock = false; no.disabled = false; no.textContent = 'Close'; no.focus();
     };
@@ -4908,7 +4926,7 @@ function confirmAction(h, act) {
       try {
         const got = await api('/api/horse-action', body);
         out.innerHTML = `<div class="${got.ok ? 'ok' : 'bad'}">${esc(got.message || (got.ok ? 'Done.' : 'The site did not confirm it.'))}</div>`;
-        if (got.ok) { yes.hidden = true; if (nm) nm.disabled = true; if (bid) bid.disabled = true; [und, unr].forEach(c => { if (c) c.disabled = true; }); afterWrite(); } else sync();
+        if (got.ok) { yes.hidden = true; if (nm) nm.disabled = true; if (bid) bid.disabled = true; [und, unr].forEach(c => { if (c) c.disabled = true; }); if (S.lift === h.id) { S.lift = null; renderLift(); } afterWrite(); } else sync();   // done: the lifted card goes back on the shelf
       } catch (e) { out.innerHTML = `<div class="bad">${esc(e.message)}</div>`; sync(); }
       me.lock = false; no.disabled = false; no.textContent = 'Close'; no.focus();
     };
