@@ -3898,8 +3898,12 @@ function scRedeem() {
 
 
 // ---------- races and entries
-const trainingHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'trainup').sort((a, b) => String(a.train_date).localeCompare(String(b.train_date)) || a.name.localeCompare(b.name));
-const readyHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'ready').sort((a, b) => (face(b).fig || 0) - (face(a).fig || 0));
+// Days since his last race (an open one: a face-down result is not counted), -1 if he has none to count. Longest first
+// on the shelves of horses waiting to run, so the one that has sat longest leads (Jef, Dec 8).
+const offDays = h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; };
+const byLongestOff = (a, b) => offDays(b) - offDays(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || a.name.localeCompare(b.name);
+const trainingHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'trainup').sort(byLongestOff);
+const readyHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'ready').sort(byLongestOff);
 function entryList() {                                      // accepted entries first, then pending; one line per horse and race
   const seen = new Set(), out = [];
   for (const [list, st] of [[S.entries, 'acc'], [S.pending, 'pen']]) for (const e of (list || [])) {
@@ -3982,16 +3986,18 @@ function renderRaces() {
   box.innerHTML = `<div class="en-h"><h1>RACES</h1><span class="zone-sub">${loading ? 'Reading your entries&hellip;' : bad ? esc(S.eErr) : `${nAcc} accepted${S.pending ? ` · ${nPen} pending` : ''}${enfOn() ? ` · showing ${acc.length + pen.length}` : ''}`}</span>
       <button type="button" class="btn" id="enRefresh">Read again from the site</button></div>
     <p class="zone-sub" style="margin-top:8px">Your entries as slips. To find a race, press a horse in Ready to race, or put one on the mat.</p>
-    ${S.horses ? (() => { const rd = readyHorses(); return `<div class="en-shelf"><h2>READY TO RACE<small>${rd.length ? rd.length + ' with no entry. Press one for the mat, then Find race.' : 'No horse is waiting for an entry.'}</small></h2>${rd.length ? `<div class="en-ready">${rd.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}. Find a race.">${tcHTML(x)}</button>`).join('')}</div>` : ''}</div>`; })() : ''}
-    ${S.horses ? (() => { const tr = trainingHorses(); return tr.length ? `<div class="en-shelf"><h2>IN TRAINING<small>${tr.length} training to a date, soonest first. Press one for its card.</small></h2><div class="en-ready">${tr.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}, in training until ${esc(dayName(x.train_date) || x.train_date)}. Open the card.">${tcHTML(x)}</button>`).join('')}</div></div>` : ''; })() : ''}
+    ${S.horses ? (() => { const rd = readyHorses(); return `<div class="en-shelf"><h2>READY TO RACE<small>${rd.length ? rd.length + ' with no entry, longest since a race first. Press one for the mat, then Find race.' : 'No horse is waiting for an entry.'}</small></h2>${rd.length ? `<div class="en-ready">${rd.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}. Find a race.">${tcHTML(x)}</button>`).join('')}</div>` : ''}</div>`; })() : ''}
+    ${S.horses ? (() => { const tr = trainingHorses(); return tr.length ? `<div class="en-shelf"><h2>IN TRAINING<small>${tr.length} training to a date, longest since a race first. Press one for its card.</small></h2><div class="en-ready">${tr.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}, in training until ${esc(dayName(x.train_date) || x.train_date)}. Open the card.">${tcHTML(x)}</button>`).join('')}</div></div>` : ''; })() : ''}
     ${loading ? '<div class="en-empty"><span class="spin" style="width:20px;height:20px"></span></div>' : bad ? '' : (all.length ? enfHTML(all) : '') +
-      shelf('ACCEPTED', 'drawn into the race', acc, enfOn() && nAcc ? 'No accepted entry fits these pills.' : 'None of your horses has an accepted entry right now.') +
-      (S.pending ? shelf('PENDING', 'entered, not accepted yet', pen, enfOn() && nPen ? 'No pending entry fits these pills.' : 'Nothing is waiting to be accepted.') : '<div class="en-shelf"><h2>PENDING</h2><p class="en-empty"><span class="spin" style="width:16px;height:16px"></span> Reading&hellip;</p></div>')}`;
+      shelf('ACCEPTED', 'drawn into the race', acc, enfOn() && nAcc ? `Your ${nAcc} accepted ${nAcc === 1 ? 'entry is' : 'entries are'} hidden by the pills above. <button type="button" class="btn" data-enfall>Show all</button>` : 'None of your horses has an accepted entry right now.') +
+      (S.pending ? shelf('PENDING', 'entered, not accepted yet', pen, enfOn() && nPen ? `Your ${nPen} pending ${nPen === 1 ? 'entry is' : 'entries are'} hidden by the pills above. <button type="button" class="btn" data-enfall>Show all</button>` : 'Nothing is waiting to be accepted.') : '<div class="en-shelf"><h2>PENDING</h2><p class="en-empty"><span class="spin" style="width:16px;height:16px"></span> Reading&hellip;</p></div>')}`;
   $('#enRefresh').onclick = async () => { const b = $('#enRefresh'); b.disabled = true; b.textContent = 'Reading…'; S.pending = null; S.eErr = ''; loadPending(); await loadEntries(true); };
   $$('#en [data-find]').forEach(b => b.onclick = () => openMat(b.dataset.find, 'races'));
   $$('#en [data-enf]').forEach(b => b.onclick = () => { const k = b.dataset.enf; if (k === 'fts') ENF.fts = !ENF.fts; else { const v = b.dataset.v, L = ENF[k]; ENF[k] = L.includes(v) ? L.filter(x => x !== v) : L.concat(v); } enfSave(); renderRaces(); });
   $$('#en [data-enfsort]').forEach(b => b.onclick = () => { ENF.sort = b.dataset.enfsort; enfSave(); renderRaces(); });
-  const ex = $('#enfClear'); if (ex) ex.onclick = () => { ENF_ROWS.forEach(([k]) => ENF[k] = []); ENF.fts = false; enfSave(); renderRaces(); };
+  const enfAll = () => { ENF_ROWS.forEach(([k]) => ENF[k] = []); ENF.fts = false; enfSave(); renderRaces(); };
+  const ex = $('#enfClear'); if (ex) ex.onclick = enfAll;
+  $$('#en [data-enfall]').forEach(b => b.onclick = enfAll);
   $$('#en .slip').forEach(el => {
     const [hid, rid] = el.dataset.entry.split(':'), x = list.find(y => y.e.id === hid && y.e.raceid === rid); if (!x) return;
     $$('[data-do]', el).forEach(b => b.onclick = () => {
@@ -4697,7 +4703,8 @@ function rackList() {
     for (const g of GROUPS) {
       const l = hs.filter(h => need(h).g === g[0]); if (!l.length) continue;
       if (['ready', 'work', 'rest'].includes(g[0])) l.sort((a, b) => days(b) - days(a) || byName(a, b));
-      else if (g[0] === 'farm' || g[0] === 'trainup') l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
+      else if (g[0] === 'trainup') l.sort((a, b) => days(b) - days(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));   // longest since a race first, as Ready
+      else if (g[0] === 'farm') l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
       else l.sort(byName);
       items.push({ plq: g[1] + ' ' + l.length }); l.forEach(h => items.push({ h }));
     }
