@@ -13,7 +13,7 @@ Python 3.10 or newer, standard library only. One HTML page for the desktop, one 
 
 That's all. It runs only on your PC, talks only to rc.derbyfever.com, and closes itself a few minutes after you close the window. Your cards, notes and picture locks are kept in a `data` folder next to the files. The built-in guide (the ? on any screen) explains every part.
 
-If it doesn't open, double-click `start-barn-cards.bat` instead: it shows what went wrong in a console window. `check-connection.bat` tests whether this PC can reach the game site.
+If it doesn't open, double-click `start-barn-cards (show errors).bat` instead: it shows what went wrong in a console window. `check-connection.bat` tests whether this PC can reach the game site.
 
 **Mac or Linux:** install Python 3, open a terminal in the folder and run `python3 run_local.py`. It opens in your default browser. Remember login is Windows only, so you log in each time.
 

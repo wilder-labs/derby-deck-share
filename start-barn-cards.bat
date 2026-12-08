@@ -1,16 +1,17 @@
 @echo off
-rem Starts Derby Deck on this PC and opens it in its own window.
+rem Starts Derby Deck on this PC and opens it in its own window, with no command box left open.
 rem It stops a few seconds after you close its window.
-rem Derby Deck keeps its own files in the data folder next to this file.
+rem To see errors as they happen, use "start-barn-cards (show errors).bat" instead.
 cd /d "%~dp0"
-where py >nul 2>nul
+where pyw >nul 2>nul
 if not errorlevel 1 (
-  py -3 run_local.py
-) else (
-  python run_local.py
+  start "" pyw -3 "Derby Deck.pyw"
+  exit /b 0
 )
-if errorlevel 1 (
-  echo.
-  echo Derby Deck could not start. Is Python 3 installed? Send what it says above to the developer.
-  pause
+where pythonw >nul 2>nul
+if not errorlevel 1 (
+  start "" pythonw "Derby Deck.pyw"
+  exit /b 0
 )
+rem No windowless Python found: start it the old way, with this box open.
+call "start-barn-cards (show errors).bat"

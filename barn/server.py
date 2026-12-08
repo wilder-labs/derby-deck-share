@@ -367,6 +367,45 @@ class App:
             os.replace(tmp, self._notefile())
             return {'ok': True, 'note': self.mynotes.get(hid)}
 
+    # ---- which results have been flipped (watched) and which were put face down again by hand. Kept in this copy's
+    # data folder (seen.json) as race number -> [state, when], state 's' (flipped) or 'c' (covered again), so every
+    # window of this copy agrees: the PC window, a phone through the door, a window that opened on another port.
+    # Race numbers and times only; nothing is read from or sent to the site. The newest word on a race wins.
+    SEEN_MAX = 1500
+
+    def _seenfile(self):
+        return os.path.join(self.folder, 'seen.json')
+
+    def seen_merge(self, marks):
+        with self.clock:
+            if not hasattr(self, 'seenbook'):
+                d = {}
+                try:
+                    with open(self._seenfile(), encoding='utf-8') as f:
+                        d = json.load(f)
+                except (OSError, ValueError):
+                    d = {}
+                self.seenbook = {k: v for k, v in (d.items() if isinstance(d, dict) else [])
+                                 if RACE.match(str(k)) and isinstance(v, list) and len(v) == 2 and v[0] in ('s', 'c') and isinstance(v[1], (int, float))}
+            book, changed = self.seenbook, False
+            for rid, v in list((marks or {}).items())[:self.SEEN_MAX]:
+                rid = str(rid)
+                if not RACE.match(rid) or not isinstance(v, list) or len(v) != 2 or v[0] not in ('s', 'c') or not isinstance(v[1], (int, float)) or isinstance(v[1], bool):
+                    continue
+                st, ts = v[0], float(v[1])
+                old = book.get(rid)
+                if old is None or ts > old[1] or (ts == old[1] and st == 's' and old[0] != 's'):
+                    book[rid] = [st, ts]; changed = True
+            if len(book) > self.SEEN_MAX:
+                keep = sorted(book.items(), key=lambda kv: kv[1][1])[-self.SEEN_MAX:]
+                self.seenbook = book = dict(keep); changed = True
+            if changed:
+                tmp = self._seenfile() + '.tmp'
+                with open(tmp, 'w', encoding='utf-8') as f:
+                    json.dump(book, f)
+                os.replace(tmp, self._seenfile())
+            return {'ok': True, 'marks': dict(book)}
+
     # ---- custom stable lists: lists the player names and fills, to sort a stable into homebreds, keepers,
     # to sell and so on. Kept in this copy's data folder (lists.json): list names, colours and horse numbers only.
     # Nothing is read from or sent to the site. Capped so a copy's file stays small whatever a player does: 20 lists,
@@ -1881,6 +1920,10 @@ def make_handler(app):
                 if not ID.match(hid):
                     raise ValueError('That is not a horse number.')
                 return app.hall_save(hid) if path.endswith('save') else app.hall_remove(hid, a.get('confirm'))
+            if path == '/api/seen':                       # seen.json only, nothing to the site
+                if not isinstance(a.get('marks', {}), dict):
+                    raise ValueError('Bad marks.')
+                return app.seen_merge(a.get('marks', {}))
             if path == '/api/note':
                 hid = str(a.get('id', ''))
                 if not ID.match(hid):

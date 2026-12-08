@@ -1,9 +1,10 @@
 """Derby Deck with no command box. Double-click this file.
 
-It does what start-barn-cards.bat does (see run_local.py), but Windows opens a .pyw file without the black window.
+It does what start-barn-cards (show errors).bat does (see run_local.py), but Windows opens a .pyw file without the black window.
+start-barn-cards.bat starts this file.
 What the app would have printed goes to data\\derby-deck.log, written afresh at every start: a few plain lines, never
 a password, a cookie or a key. If Derby Deck cannot start, a small box says so and points at that file.
-To see errors as they happen, use start-barn-cards.bat instead.
+To see errors as they happen, use start-barn-cards (show errors).bat instead.
 """
 import os, sys, traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,7 +45,7 @@ def main():
             print('Derby Deck could not start.\n' + short_trace(), flush=True)
         except Exception:
             pass
-        box('Derby Deck could not start.\n\nThe reason is in data\\derby-deck.log in the Derby Deck folder.\nOr run start-barn-cards.bat to see it.')
+        box('Derby Deck could not start.\n\nThe reason is in data\\derby-deck.log in the Derby Deck folder.\nOr run start-barn-cards (show errors).bat to see it.')
 
 
 if __name__ == '__main__':

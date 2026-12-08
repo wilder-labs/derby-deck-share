@@ -197,8 +197,37 @@ function coveredSince(hid) { return S.results ? (COV[hid] || '') : '0'; }
 function markSeen(rid) {
   SEEN.add(String(rid)); if (RECOV.delete(String(rid))) store.set('bc_recover', [...RECOV]);
   store.set(SEEN_KEY, [...SEEN].slice(-800));
+  seenMark([rid], 's');
   recover(); snapshot();
   UI.seen();
+}
+// The flips are kept in this copy's data folder too (seen.json), so every window of it agrees: the PC window, a phone
+// through the door, a window on another port. Each race carries its newest word, flipped ('s') or covered again ('c'),
+// with when; the newest wins. This browser's own list still works when the copy cannot be reached.
+const SEENLOG_KEY = 'bc_seenlog';
+let SEENLOG = store.get(SEENLOG_KEY, {});
+function seenMark(ids, st) {
+  const now = Date.now(), marks = {};
+  ids.forEach(id => { marks[String(id)] = SEENLOG[String(id)] = [st, now]; });
+  seenKeep();
+  api('/api/seen', { marks }, true).catch(() => {});
+}
+function seenKeep() {
+  const keys = Object.keys(SEENLOG);
+  if (keys.length > 1500) keys.sort((a, b) => SEENLOG[a][1] - SEENLOG[b][1]).slice(0, keys.length - 1500).forEach(k => delete SEENLOG[k]);
+  store.set(SEENLOG_KEY, SEENLOG);
+}
+async function syncSeen() {
+  const marks = {};                                       // what this browser knows: its own log, and flips from before the log (time 0)
+  SEEN.forEach(id => { marks[id] = ['s', 0]; }); RECOV.forEach(id => { marks[id] = ['c', 0]; });
+  Object.keys(SEENLOG).forEach(id => { marks[id] = SEENLOG[id]; });
+  let got;
+  try { got = await api('/api/seen', { marks: Object.fromEntries(Object.entries(marks).sort((a, b) => b[1][1] - a[1][1]).slice(0, 1500)) }, true); } catch (e) { return false; }
+  if (!got || !got.marks) return false;
+  SEENLOG = {}; SEEN = new Set(); RECOV = new Set();
+  Object.entries(got.marks).forEach(([id, v]) => { SEENLOG[id] = v; (v[0] === 'c' ? RECOV : SEEN).add(id); });
+  seenKeep(); store.set(SEEN_KEY, [...SEEN].slice(-800)); store.set('bc_recover', [...RECOV]);
+  return true;
 }
 
 // What a horse's list row said the last time nothing of his was covered. This is how a sealed card can hold its

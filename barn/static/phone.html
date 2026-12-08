@@ -3030,7 +3030,7 @@ async function loadAll(fresh) {
   render();
   const q = fresh ? '?fresh=1' : '';
   await Promise.all([api('/api/horses' + q).then(j => { S.horses = j; }, e => { S.hErr = e.message; }),
-                     api('/api/results' + q).then(j => { S.results = j.results || []; }, e => { S.rErr = e.message; })]);
+                     api('/api/results' + q).then(j => { S.results = j.results || []; }, e => { S.rErr = e.message; }), syncSeen()]);
   recover(); snapshot();
   P.busy = false; if (S.horses && S.results) P.readAt = Date.now();
   if (P.card && !P.card.ids.some(id => horseById(id))) P.card = null;

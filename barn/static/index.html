@@ -2171,7 +2171,7 @@ async function loadAll(fresh) {
   const q = fresh ? '?fresh=1' : '';
   const hp = api('/api/horses' + q).then(j => { S.horses = j; }, e => { S.hErr = e.message; });
   const rp = api('/api/results' + q).then(j => { S.results = j.results || []; }, e => { S.rErr = e.message; });
-  await Promise.all([hp, rp]);
+  await Promise.all([hp, rp, syncSeen()]);
   recover(); snapshot();
   render();
   // the site says how many horses the stable holds; say so if fewer arrived, rather than show part of a stable as if it were all
@@ -5010,7 +5010,7 @@ $('#mRecover').onclick = () => {
   closeMenu(); if (!S.results || !S.results.length) { toast('No results read yet.'); return; }
   const ids = [...new Set(S.results.slice().sort((a, b) => (b.run_at || '') < (a.run_at || '') ? -1 : 1).map(r => String(r.raceid)))].slice(0, 3);
   ids.forEach(id => { SEEN.delete(id); RECOV.add(id); });
-  store.set(SEEN_KEY, [...SEEN]); store.set('bc_recover', [...RECOV]);
+  store.set(SEEN_KEY, [...SEEN]); store.set('bc_recover', [...RECOV]); seenMark(ids, 'c');
   recover(); snapshot(); render(); toast('Your last 3 results are face down again.');
 };
 wireHand();
