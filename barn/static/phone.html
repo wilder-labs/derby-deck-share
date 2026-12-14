@@ -704,6 +704,7 @@ button.pc:active{background:#223861}
   <div id="toast" role="status" aria-live="polite"></div>
   <nav id="tabs" aria-label="Screens"></nav>
 </div>
+<script>window.DECK_LOCALTZ = true;   // the phone shows times in its own time zone</script>
 <script src="/static/deck-core.js?v=__BARN_VER__"></script>
 <script>
 'use strict';
@@ -966,8 +967,8 @@ function wireToday(v) {
 // ---------- screens
 function ageText() { if (!P.readAt) return ''; const m = Math.floor((Date.now() - P.readAt) / 60000); return m < 1 ? 'read just now' : 'read ' + m + ' min ago'; }
 function topToday() {
-  const u = S.status && S.status.user, sm = S.horses && S.horses.summary || {}, n = S.horses ? S.horses.horses.length : null, wl = wallet(sm), now = etNow();
-  const when = [DOW[now.getDay()].slice(0, 3) + ' ' + MON[now.getMonth()] + ' ' + now.getDate(), clock(ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')) + ' ET'].filter(Boolean).join(' · ');
+  const u = S.status && S.status.user, sm = S.horses && S.horses.summary || {}, n = S.horses ? S.horses.horses.length : null, wl = wallet(sm), now = new Date();   // the phone's own clock, for showing
+  const when = [DOW[now.getDay()].slice(0, 3) + ' ' + MON[now.getMonth()] + ' ' + now.getDate(), hm12(now.getHours(), String(now.getMinutes()).padStart(2, '0'))].filter(Boolean).join(' · ');
   const sub = [when, n != null ? n + (n === 1 ? ' horse' : ' horses') : ''].filter(Boolean).join(' · ');
   $('#top').className = 'tday';
   $('#top').innerHTML = `<div class="who"><h1>${u ? 'TODAY' : 'DERBY DECK'}</h1><div class="sub">${esc(u ? sub : 'Not logged in to the game')}</div></div>
@@ -976,7 +977,7 @@ function topToday() {
   $('#again').onclick = () => { if (!P.busy) loadAll(true); };
   const wb = $('#walT');
   if (wb) wb.onclick = () => toast(wl.held
-    ? (wl.at ? `Your credits and points as of ${clock(wl.at)} ET, before your race went off, so a payout can't give the finish away. They catch up when every result is in and flipped.`
+    ? (wl.at ? `Your credits and points as of ${clock(wl.at)}, before your race went off, so a payout can't give the finish away. They catch up when every result is in and flipped.`
              : 'Your credits and points are held while a result is face down, so a payout can\'t give the finish away. They show again when every result is in and flipped.')
     : 'Your credits and points, read from the site with the stable.', 9000, 'WALLET');
 }
@@ -1173,18 +1174,15 @@ const PYG = [['ready', 'READY, NO ENTRY', 1], ['leave', 'CAN LEAVE FARM', 1], ['
   ['trainup', 'IN TRAINING', 0], ['rest', 'GROGGY', 0], ['farm', 'ON FARM', 0], ['auc', 'AT AUCTION', 0], ['other', 'OTHER', 0]];
 const PYG_SUB = { ready: 'longest wait first', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'sharp first, then soonest out', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
 const PYG_KIND = { ready: 'ready', leave: 'farm', work: 'work', untr: 'work', sealed: 'sealed', ent: 'ent', trainup: 'trainup', rest: 'rest', farm: 'farm', auc: 'auc', other: '' };
-function pEntDay(h) {
-  const e = entryOf(h.id); if (!e) return '';
-  if (isDate(e.run_at)) return e.run_at.slice(0, 10);
-  const p = String(e.close_run || '').split('/'), r = (p.length === 2 ? p[1] : p[0]).trim(), now = etNow();
-  const m = /^(\d+)\s*([mhdw])$/i.exec(r);
-  if (m) { const d = new Date(now); d.setTime(d.getTime() + +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2].toLowerCase()]); return ymd(d); }
-  const i = DOW.findIndex(x => x.slice(0, 2).toLowerCase() === r.slice(0, 2).toLowerCase());
-  if (i >= 0 && r) { const d = new Date(now); d.setDate(d.getDate() + ((i - d.getDay() + 7) % 7)); return ymd(d); }
-  return '';
+const pEntDay = h => entDayOf(entryOf(h.id));
+// Read the races behind a rounded tile, one at a time (the server paces each read), and file their real days.
+async function readRunDays(key) {
+  if (P.rdBusy) return; const ids = [...new Set((S.horses ? S.horses.horses : []).filter(h => pEntDay(h) === key).map(h => (entryOf(h.id) || {}).raceid).filter(Boolean))];
+  if (!ids.length) return; P.rdBusy = key; P.rdLeft = ids.length; keepScroll(renderYard);
+  await readRaceDays(ids, () => { P.rdLeft--; if (P.tab === 'stable' && !P.card && !P.find) keepScroll(renderYard); });
+  P.rdBusy = ''; if (P.tab === 'stable' && !P.card && !P.find) { P.st.day = ''; keepScroll(renderYard); }
 }
-// No day known: a pending entry whose race day is on the site's pending list, read on a press (SHOW DAYS), or LATER once read.
-const pDayWord = (d, today) => !d ? (S.pending == null ? (P.pbusy ? 'READING…' : 'SHOW DAYS') : 'LATER') : d === today ? 'TONIGHT' : (DOW[new Date(d + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10))).toUpperCase();
+const pDayWord = (d, today) => !d ? (S.pending == null ? (P.pbusy ? 'READING…' : 'SHOW DAYS') : 'LATER') : d[0] === '~' ? (P.rdBusy === d ? 'READING ' + P.rdLeft + '…' : roughWord(d)) : d === today ? 'TONIGHT' : (DOW[new Date(d + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10))).toUpperCase();
 function yardGroupsP() {
   const T = P.st, ageOk = h => { if (!T.age) return true; const a = int(h.age); return a != null && (T.age === '4' ? a >= 4 : a === int(T.age)); };
   const sexOk = h => { if (!T.sex) return true; const k = sexOf(h); return T.sex === 'F' ? k === 'F' : k === 'M' || k === 'G'; };
@@ -1228,7 +1226,7 @@ function renderYard() {
     body += `<section class="ysec" id="ys-${g}"><div class="ysh">${nd ? '<i class="ytag">NEEDS YOU</i>' : ''}<b>${l.length}</b><span>${esc(w)}</span><small>${esc(PYG_SUB[g] || '')}</small></div>`;
     if (g === 'ent') {
       const by = new Map(); l.forEach(h => { const d = pEntDay(h); by.set(d, (by.get(d) || 0) + 1); });
-      const ds = [...by.keys()].sort((a, b) => (a || '9').localeCompare(b || '9'));
+      const ds = [...by.keys()].sort((a, b) => dayKey(a).localeCompare(dayKey(b)));
       if (T.day && !by.has(T.day === '-' ? '' : T.day)) T.day = '';
       body += `<div class="ydays">${ds.map(d => `<button type="button" class="yday${d === today ? ' now' : ''}${(T.day === '-' ? '' : T.day) === d && T.day ? ' on' : ''}" data-yday="${d || '-'}"><small>${pDayWord(d, today)}</small><b>${by.get(d)}</b></button>`).join('')}</div>`;
       if (T.day) { const dd = T.day === '-' ? '' : T.day, dl = l.filter(h => pEntDay(h) === dd); body += `<div class="yrow" data-yrow="ent" data-yday="${esc(T.day)}">${dl.slice(0, YMAX).map(h => ycardHTML(h, false)).join('')}</div>`; }
@@ -1243,6 +1241,7 @@ function renderYard() {
   $$('[data-yj]', v).forEach(b => b.onclick = () => { const sec = $('#ys-' + b.dataset.yj); if (sec) v.scrollTo({ top: sec.offsetTop - $('.sthead').offsetHeight - 4, behavior: 'smooth' }); });
   $$('.yday', v).forEach(b => b.onclick = () => {
     // the pending entries carry the race day of every entry not drawn yet: one read, only when this is pressed
+    if (b.dataset.yday[0] === '~') { readRunDays(b.dataset.yday); return; }
     if (b.dataset.yday === '-' && S.pending == null) { if (!P.pbusy) { const p = loadPending(false); keepScroll(renderYard); p.then(() => { if (P.tab === 'stable' && !P.card && !P.find) { T.day = ''; keepScroll(renderYard); } }); } return; }
     T.day = T.day === b.dataset.yday ? '' : b.dataset.yday; keepScroll(renderYard); });
   $$('[data-yall]', v).forEach(b => b.onclick = () => { T.view = 'board'; T.kind = PYG_KIND[b.dataset.yall] || ''; stSave(); v.scrollTop = 0; renderStable(); });
@@ -1350,7 +1349,7 @@ function bookRowHTML(r) {
   if (!fin) { const cd = S.cards[r.id], d = (r.run_at || '').slice(0, 10), pr = cd && Array.isArray(cd.pps) ? cd.pps.find(p => p.date === d && (!p.track || !r.track || p.track === r.track)) || cd.pps.find(p => p.date === d) : null;
     if (pr) { fin = int(pr.fin); if (sp == null) sp = num(pr.speed); field = field || int(pr.field); } }
   return `<button type="button" class="rrow${fin === 1 ? ' won' : ''}" data-res="${esc(k)}" data-hid="${esc(r.id)}" data-known="${fin > 0 ? 1 : 0}" ${P.res.busy ? 'disabled' : ''}><span class="f">${fin > 0 ? ord(fin) : '–'}${fin > 0 && field ? `<small>of ${field}</small>` : ''}</span>
-    <span class="t"><span class="nm">${esc(r.horse || '')}</span><span class="s">${esc([resultLine(r), isDate(r.run_at) ? dayName(r.run_at.slice(0, 10)) : ''].filter(Boolean).join(' · '))}</span></span>
+    <span class="t"><span class="nm">${esc(r.horse || '')}</span><span class="s">${esc([resultLine(r), isDate(r.run_at) ? dayName(tzDay(r.run_at)) : ''].filter(Boolean).join(' · '))}</span></span>
     ${P.res.busy === k ? '<span class="spin"></span>' : sp != null ? `<span class="fig"><small>FIG</small><span><b>${sp.toFixed(1)}</b></span></span>` : IC.go}</button>`;
 }
 function renderResults() {
@@ -1678,7 +1677,7 @@ function raceEntries() {                                    // accepted first, t
   const t = x => isDate(x.e.run_at) ? x.e.run_at : '9';
   return out.sort((a, b) => (a.st === b.st ? 0 : a.st === 'acc' ? -1 : 1) || (t(a) < t(b) ? -1 : t(a) > t(b) ? 1 : 0));
 }
-const entryWhen = e => isDate(e.run_at) ? [dayName(e.run_at.slice(0, 10)), clock(e.run_at)].filter(Boolean).join(' ') : closeRun(e.close_run).filter(Boolean).join(' · ');
+const entryWhen = e => isDate(e.run_at) ? [dayName(tzDay(e.run_at)), clock(e.run_at)].filter(Boolean).join(' ') : closeRun(e.close_run).filter(Boolean).join(' · ');
 const entryRace = e => { const cl = classOf(e.type, e.tag); return [e.track, cl ? cl.label : e.type].filter(Boolean).join(' · '); };
 function entryRowHTML(x, i) {
   const e = x.e, h = horseById(e.id), trip = [String(e.dist || '').toLowerCase(), SURFKEY(e.surface)].filter(Boolean).join(' ');

@@ -457,6 +457,55 @@ class App:
         with self.clock:
             return [list(r) for r in self._wallet_load()]
 
+    # ---- race days. My Entries gives a pending entry only as the site's rounded close/run ("Th/1w"), so its day is
+    # not known until the race's own page is read. Every race page read files its run day here (rundays.json in the
+    # data folder, race number -> YYYY-MM-DD on the site's clock), and the entries go out with run_day filled from it,
+    # so a day found from any window shows in every window. Race numbers and dates only.
+    RUNDAY_MAX = 1500
+    _MONTHS = {m: i + 1 for i, m in enumerate(('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+                                                'september', 'october', 'november', 'december'))}
+
+    def _rundayfile(self):
+        return os.path.join(self.folder, 'rundays.json')
+
+    def _runday_load(self):
+        if not hasattr(self, 'runbook'):
+            d = {}
+            try:
+                with open(self._rundayfile(), encoding='utf-8') as f:
+                    d = json.load(f)
+            except (OSError, ValueError):
+                d = {}
+            self.runbook = {str(k): v for k, v in (d.items() if isinstance(d, dict) else [])
+                            if RACE.match(str(k)) and isinstance(v, str) and re.fullmatch(r'\d{4}-\d\d-\d\d', v)}
+        return self.runbook
+
+    def runday_note(self, rid, run_text):
+        """'Thursday November 26th, 2026 12:50 ET' -> files 2026-11-26 for the race. Unreadable text files nothing."""
+        m = re.search(r'([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})', str(run_text or ''))
+        if not m or m.group(1).lower() not in self._MONTHS or not RACE.match(str(rid)):
+            return
+        day = '%s-%02d-%02d' % (m.group(3), self._MONTHS[m.group(1).lower()], int(m.group(2)))
+        with self.clock:
+            book = self._runday_load()
+            if book.get(str(rid)) == day:
+                return
+            book[str(rid)] = day
+            if len(book) > self.RUNDAY_MAX:
+                self.runbook = book = dict(sorted(book.items(), key=lambda kv: kv[1])[-self.RUNDAY_MAX:])
+            tmp = self._rundayfile() + '.tmp'
+            try:
+                with open(tmp, 'w', encoding='utf-8') as f:
+                    json.dump(book, f)
+                os.replace(tmp, self._rundayfile())
+            except OSError:
+                pass
+
+    def with_rundays(self, entries):
+        with self.clock:
+            book = dict(self._runday_load())
+        return [dict(e, run_day=book[str(e.get('raceid'))]) if str(e.get('raceid')) in book else e for e in (entries or [])]
+
     # ---- Skip for today: horses the player passed over on the mat. Kept in this copy's data folder (skip.json) as one
     # day and the horse numbers skipped on it, so every window of the copy agrees. A newer day starts the list again.
     # Horse numbers only; nothing is read from or sent to the site.
@@ -1428,7 +1477,9 @@ class App:
             page = self.site.inc('races/incFunctions_races_list.py', {'a': '', 'finished': finished, 'raceid': rid},
                                  query={'masterstable': self.site.ms()})
             return R.race(page)
-        return self.cached('race:%s:%s' % (rid, finished), 'race', fresh, get)
+        d = self.cached('race:%s:%s' % (rid, finished), 'race', fresh, get)
+        self.runday_note(rid, ((d or {}).get('card') or {}).get('Run', ''))
+        return d
 
     def search(self, hid, mode, s):
         """Race Finder for one horse. s holds the settings the page shows (same names as the site's form)."""
@@ -1790,7 +1841,7 @@ def make_handler(app):
                     raise ValueError('That is not a horse number.')
                 return app.horse(hid, fresh)
             if path == '/api/entries':
-                return {'entries': app.entries(fresh, q.get('which', 'N'))}
+                return {'entries': app.with_rundays(app.entries(fresh, q.get('which', 'N')))}
             if path == '/api/pps':
                 hid, rid = q.get('id', ''), q.get('race', '')
                 if not ID.match(hid) or not RACE.match(rid):

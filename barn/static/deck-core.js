@@ -33,7 +33,25 @@ const isDate = s => /^\d{4}-\d\d-\d\d/.test(s || '');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const shortDate = s => isDate(s) ? MON[+s.slice(5, 7) - 1] + ' ' + s.slice(8, 10) : '';
 const dayName = s => { if (!isDate(s)) return ''; const d = new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); return DOW[d.getDay()] + ' ' + shortDate(s); };
-const clock = s => { const m = /(\d\d?):(\d\d)/.exec((s || '').slice(10)); if (!m) return ''; const h = +m[1]; return ((h + 11) % 12 + 1) + ':' + m[2] + (h < 12 ? ' am' : ' pm'); };
+// Times from the site are the site's clock (US Eastern). A page that sets window.DECK_LOCALTZ = true (the phone) shows
+// them in the device's own time zone instead; every rule (what is held, when a race has gone off) stays on the site's clock.
+const LOCALTZ = () => typeof window !== 'undefined' && window.DECK_LOCALTZ === true;
+function etLocal(s) {                                       // "2026-12-13 19:05" on the site's clock -> that moment as a Date
+  const m = /^(\d{4})-(\d\d)-(\d\d)[ T]+(\d\d?):(\d\d)/.exec(String(s || '')); if (!m) return null;
+  try {
+    const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    const off = t => { const d = new Date(t); return new Date(d.toLocaleString('en-US', { timeZone: 'UTC' })) - new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' })); };
+    let t = guess + off(guess); t = guess + off(t); return new Date(t);
+  } catch (e) { return null; }
+}
+const tzWord = () => LOCALTZ() ? '' : ' ET';
+const hm12 = (h, mm) => ((h + 11) % 12 + 1) + ':' + mm + (h < 12 ? ' am' : ' pm');
+const clock = s => {
+  if (LOCALTZ()) { const d = etLocal(s); if (d) return hm12(d.getHours(), String(d.getMinutes()).padStart(2, '0')); }
+  const m = /(\d\d?):(\d\d)/.exec((s || '').slice(10)); if (!m) return ''; return hm12(+m[1], m[2]);
+};
+// The day a site time falls on where it is shown: the device's day on the phone, the site's day elsewhere.
+const tzDay = s => { const d = LOCALTZ() && etLocal(s); return d ? ymd(d) : String(s || '').slice(0, 10); };
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function etNow() { try { return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); } catch (e) { return new Date(); } }
 function toast(msg, ms) { const d = document.createElement('div'); d.className = 'msg'; d.textContent = msg; $('#toast').append(d); setTimeout(() => d.remove(), ms || 6000); }
@@ -465,7 +483,7 @@ function resultLine(r) {
   const c = classOf(r.type, r.tag), surf = SURFKEY(r.surface);
   return [r.track, c ? c.label : r.type, String(r.dist || '').toLowerCase() + (surf ? ' ' + surf : '')].filter(Boolean).join(' · ');
 }
-const ranText = r => isDate(r.run_at) ? `${dayName(r.run_at)}${clock(r.run_at) ? ', ' + clock(r.run_at) + ' ET' : ''}` : '';
+const ranText = r => isDate(r.run_at) ? `${dayName(tzDay(r.run_at))}${clock(r.run_at) ? ', ' + clock(r.run_at) + tzWord() : ''}` : '';
 // lengths as the site writes them ('2¼', 'nk', 'hd') to a number; null when it is not one
 function lengths(s) {
   s = String(s || '').trim().toLowerCase(); if (!s) return 0;
@@ -772,6 +790,46 @@ function shownHave(kind, n) {
 function isDebut(h) { const f = face(h), r = f && f.rec ? f.rec.r : int(h.r); return (r || 0) === 0; }
 
 const shortDay = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1] + ' ' + +m[3] : ''; };
+/* The day an entry runs, on the site's clock. Exact from a drawn entry's run time, from the day the copy filed for the
+   race (run_day, from any read of the race's page, in any window), from this browser's own list, from a day name
+   (Tu, Th) or from hours and minutes. The site writes days and weeks rounded ("6d", "1w"), so those come back as
+   "~6d" / "~1w" until the race is read (readRaceDays): a rounded figure is never turned into a guessed day. */
+const RUNDAY_KEY = 'bc_runday';
+let RUNDAY = store.get(RUNDAY_KEY, {}) || {};
+const RD_MONS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+function runDayOf(txt) {                                    // "Thursday November 26th, 2026 12:50 ET" -> 2026-11-26
+  const m = /([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/.exec(String(txt || '')); if (!m) return '';
+  const mo = RD_MONS.indexOf(m[1].toLowerCase()); if (mo < 0) return '';
+  return m[3] + '-' + String(mo + 1).padStart(2, '0') + '-' + String(+m[2]).padStart(2, '0');
+}
+function entDayOf(e) {
+  if (!e) return '';
+  if (isDate(e.run_at)) return e.run_at.slice(0, 10);
+  if (isDate(e.run_day)) return e.run_day.slice(0, 10);
+  if (RUNDAY[e.raceid]) return RUNDAY[e.raceid];
+  const p = String(e.close_run || '').split('/'), r = (p.length === 2 ? p[1] : p[0]).trim(), now = etNow();
+  const m = /^(\d+)\s*([mhdw])$/i.exec(r);
+  if (m && /[dw]/i.test(m[2])) return '~' + m[1] + m[2].toLowerCase();
+  if (m) { const d = new Date(now); d.setTime(d.getTime() + +m[1] * { m: 6e4, h: 36e5 }[m[2].toLowerCase()]); return ymd(d); }
+  const i = DOW.findIndex(x => x.slice(0, 2).toLowerCase() === r.slice(0, 2).toLowerCase());
+  if (i >= 0 && r) { const d = new Date(now); d.setDate(d.getDate() + ((i - d.getDay() + 7) % 7)); return ymd(d); }
+  return '';
+}
+// "~1w" -> "~1 WEEK", "~6d" -> "~6 DAYS"
+const roughWord = d => { const n = d.slice(1, -1), w = d.slice(-1) === 'w'; return '~' + n + ' ' + (w ? (n === '1' ? 'WEEK' : 'WEEKS') : (n === '1' ? 'DAY' : 'DAYS')); };
+// Sort key for entry days: real days first in order, rounded ones after by their size, unknown last.
+const dayKey = d => !d ? 'z~' : d[0] === '~' ? 'y' + String(+d.slice(1, -1) * (d.slice(-1) === 'w' ? 7 : 1)).padStart(4, '0') : d;
+// Read each race's page once (the server paces the reads and files the day for every window), oldest unknown first.
+async function readRaceDays(rids, step) {
+  for (const rid of rids) {
+    try { const d = await api('/api/race?id=' + encodeURIComponent(rid)); const day = runDayOf(d && d.card && d.card.Run); if (day) { RUNDAY[rid] = day; [S.entries, S.pending].forEach(l => (l || []).forEach(e => { if (String(e.raceid) === String(rid)) e.run_day = day; })); } } catch (e) {}
+    if (step) step(rid);
+  }
+  RUNDAY = Object.fromEntries(Object.entries(RUNDAY).sort((a, b) => a[1] < b[1] ? 1 : -1).slice(0, 600)); store.set(RUNDAY_KEY, RUNDAY);
+}
+// The races whose day is only rounded, among these horses' entries.
+const roughRaces = hs => [...new Set(hs.map(h => entryOf(h.id)).filter(e => e && entDayOf(e)[0] === '~').map(e => e.raceid))];
+
 /* ---------- My account: sire cards by tier and History (Cards, Credits, Points; 30 or 90 days) ---------- */
 const ACC_TIERS = { a: '#c9a227', b: '#6b3fa0', c: '#2b5aa8', d: '#1f7a7a', e: '#8a2433', f: '#2e7d32', g: '#55606e' };
 const ACC_TABS = [['cards', 'Cards'], ['credits', 'Credits'], ['points', 'Points']];

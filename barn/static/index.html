@@ -1971,6 +1971,7 @@ button.pd{cursor:pointer}button.pd:hover{filter:brightness(1.25)}button.pd:focus
 .wk-n:hover{border-color:#ffd76a}
 .wk-d header{flex-wrap:wrap;row-gap:0}
 @media (max-width:1560px){.wk{grid-template-columns:230px minmax(0,1fr)}.wk-sel .hc{--w:200px!important}.wk-p{grid-template-columns:1fr auto}.wk-p .pv{display:none}.wk-p .f{font-size:21px}.wk-d header b{font-size:22px}.wk-d header i{font-size:22px}.wk-days,.wk-next{gap:7px}.wk-d{padding:7px 6px 9px}}
+.wk-rough{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:10px;background:#16264a;color:#e8edf7;border:1px solid #e0bb62;font-size:14px}.wk-rough b{color:#ffc83d;font-size:18px}
 .wk-foot{margin:0;font-size:13.5px;font-weight:600;color:#c9d3e6}
 </style>
 </head>
@@ -4616,7 +4617,8 @@ function renderWeek(box) {
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(t0); d.setDate(d.getDate() + i); return ymd(d); });
   const next = Array.from({ length: 7 }, (_, i) => { const d = new Date(t0); d.setDate(d.getDate() + 7 + i); return ymd(d); });
   const on = {}, add = (d, h, k) => { (on[d] = on[d] || []).push([h, k]); };
-  G.ent.forEach(h => { const d = entDay(h); if (d) add(d, h, 'run'); });
+  G.ent.forEach(h => { const d = entDay(h); if (d && d[0] !== '~') add(d, h, 'run'); });
+  const rough = G.ent.filter(h => entDay(h)[0] === '~'), rr = roughRaces(rough);
   G.trainup.forEach(h => { if (isDate(h.train_date)) add(h.train_date.slice(0, 10), h, 'out'); });
   G.farm.forEach(h => { if (isDate(h.train_date)) add(h.train_date.slice(0, 10), h, 'farm'); });
   const tray = { ready: G.ready, leave: G.leave };
@@ -4641,7 +4643,7 @@ function renderWeek(box) {
         <p class="wk-hint"><b>Press + on a day</b> to aim ${pronoun(sel)} there. Aiming books nothing; it is a note in this browser. Find race on the mat is still your press.</p>` : `<p class="wk-hint">No horse ${RV.tab === 'ready' ? 'is ready with no entry' : 'can leave the farm'}${rf ? ' with these filters' : ''}.</p>`}
       ${tl.length > 1 ? `<div class="wk-tl">${tl.filter(h => h.id !== RV.sel).slice(0, 12).map(h => { const f = face(h); return `<button type="button" class="wk-tr" data-wksel="${esc(h.id)}"><b>${f.fig == null ? '&ndash;' : f.fig.toFixed(1)}</b><span>${esc(h.name)}<small>${esc([condOf(h).word, ageSex(h), daysOff(h) != null ? daysOff(h) + 'd' : ''].filter(Boolean).join(' · '))}${aimOf(h.id) ? ' · aimed ' + esc(dayWord(aimOf(h.id), today)) : ''}</small></span></button>`; }).join('')}${tl.length > 13 ? `<p class="wk-hint">${tl.length - 13} more. The rack's filters narrow this list.</p>` : ''}</div>` : ''}
       ${aimed.length ? `<div class="wk-aimed"><small>AIMED</small>${aimed.map(h => `<button type="button" class="wk-tr" data-wksel="${esc(h.id)}"><b>${esc(dayWord(aimOf(h.id), today))}</b><span>${esc(h.name)}</span></button>`).join('')}</div>` : ''}</aside>
-    <div class="wk-main"><div class="wk-days">${days.map(col).join('')}</div><div class="wk-next">${next.map(nTile).join('')}</div>
+    <div class="wk-main">${rough.length ? `<div class="wk-rough"><span><b>${rough.length}</b> ${rough.length === 1 ? 'entry is' : 'entries are'} not on the calendar yet: the site gives ${rough.length === 1 ? 'its day' : 'their days'} only rounded (${esc([...new Set(rough.map(entDay))].sort((a, b) => dayKey(a).localeCompare(dayKey(b))).map(d => roughWord(d).toLowerCase()).join(', '))}).</span><button type="button" class="btn pri" data-rdread="wk"${S.rdBusy ? ' disabled' : ''}>${S.rdBusy ? 'Reading ' + S.rdLeft + '…' : `Read their days (${rr.length} ${rr.length === 1 ? 'race' : 'races'})`}</button></div>` : ''}<div class="wk-days">${days.map(col).join('')}</div><div class="wk-next">${next.map(nTile).join('')}</div>
       <p class="wk-foot">A run comes from your entries (pending entries by the run half of the site's close/run), OUT from training end dates, FARM from farm dates. ${S.pending ? '' : 'Pending entries are still being read.'}</p></div></div>`;
   $('#wkRange').textContent = (days[0].slice(5).replace('-', '.') + ' to ' + days[6].slice(5).replace('-', '.')).replace(/(^|\s)0/g, '$1');
   $('#wkRange').textContent = `${shortDate(days[0]).toUpperCase()} TO ${shortDate(days[6]).toUpperCase()}`;
@@ -4657,6 +4659,7 @@ function wireWeek() {
   $$('#en [data-wkun]').forEach(b => b.onclick = () => { aimSet(b.dataset.wkun, ''); W(); });
   $$('#en [data-wkopen]').forEach(b => b.onclick = () => { RV.open = RV.open === b.dataset.wkopen ? '' : b.dataset.wkopen; W(); });
   $$('#en [data-wkmat], #en [data-wkh]').forEach(b => b.onclick = () => openMat(b.dataset.wkmat || b.dataset.wkh, 'races'));
+  $$('#en [data-rdread]').forEach(b => b.onclick = () => readDaysFor(yardGroups().ent));
   const rk = $('#wkRack'); if (rk) rk.onclick = () => go('stable');
   const rc = $('#wkRfClear'); if (rc) rc.onclick = () => { S.rackF = { age: '', sex: '', cond: '', coat: '', surf: '', kind: '', lists: [] }; W(); };
   const rf = $('#enRefresh'); if (rf) rf.onclick = async () => { rf.disabled = true; rf.textContent = 'Reading…'; S.pending = null; S.eErr = ''; loadPending(); await loadEntries(true); };
@@ -5743,17 +5746,16 @@ const YFRONT = ['ready', 'leave', 'work', 'untr', 'sealed', 'rest', 'other'];
 const YSUB = { ready: 'longest since a race first', leave: 'their farm time is up', work: 'longest since a race first', untr: 'no starts yet', sealed: 'a result is face down: flip it in Results',
   rest: 'longest since a race first', other: '' };
 // the day an entered horse runs, as yyyy-mm-dd: the run time when the race is drawn, else the run half of the site's Close/Run column
-function entDay(h) {
-  const e = entryOf(h.id); if (!e) return '';
-  if (isDate(e.run_at)) return e.run_at.slice(0, 10);
-  const p = String(e.close_run || '').split('/'), r = (p.length === 2 ? p[1] : p[0]).trim(), now = etNow();
-  let m = /^(\d+)\s*([mhdw])$/i.exec(r);
-  if (m) { const d = new Date(now); const k = m[2].toLowerCase(); d.setTime(d.getTime() + +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[k]); return ymd(d); }
-  const i = DOW.findIndex(x => x.slice(0, 2).toLowerCase() === r.slice(0, 2).toLowerCase());
-  if (i >= 0 && r) { const d = new Date(now); d.setDate(d.getDate() + ((i - d.getDay() + 7) % 7)); return ymd(d); }
-  return '';
-}
-const dayWord = (d, today) => !d ? 'NO DATE' : d === today ? 'TODAY' : (DOW[new Date(d + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10))).toUpperCase();
+const entDay = h => entDayOf(entryOf(h.id));
+// Read the days of every rounded entry among these horses: one read per race, paced by the server; the screen follows along.
+async function readDaysFor(hs) {
+  const ids = roughRaces(hs); if (S.rdBusy || !ids.length) return;
+  S.rdBusy = 'all'; S.rdLeft = ids.length; const redraw = () => { if (S.place === 'races') renderRaces(); else if (S.place === 'stable') renderRack(); };
+  redraw();
+  await readRaceDays(ids, () => { S.rdLeft--; redraw(); });
+  S.rdBusy = ''; if (YARD.day && YARD.day[0] === '~') YARD.day = null; redraw();
+}   // shared with the phone (deck-core.js): a rounded "1w" stays "~1w" until its race is read
+const dayWord = (d, today) => !d ? 'LATER' : d[0] === '~' ? (S.rdBusy === d ? 'READING ' + S.rdLeft + '…' : roughWord(d)) : d === today ? 'TODAY' : (DOW[new Date(d + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10))).toUpperCase();
 function yardSort(l, g) {
   const DY = new Map(), byName = (a, b) => a.name.localeCompare(b.name), days = h => { if (DY.has(h.id)) return DY.get(h.id); const d0 = coveredSince(h.id) === '' ? daysOff(h) : null, d = d0 == null ? -1 : d0; DY.set(h.id, d); return d; };
   const o = S.rackOrder;
@@ -5975,7 +5977,7 @@ function renderRack() {
     let entered = '';
     if (ent.length) {
       const byDay = new Map(); ent.forEach(h => { const d = entDay(h); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(h); });
-      const days = [...byDay.keys()].sort((a, b) => !a ? 1 : !b ? -1 : a < b ? -1 : 1), maxT = D.big ? Math.max(3, Math.floor((eW - 28 + 10) / 160)) : 8;
+      const days = [...byDay.keys()].sort((a, b) => dayKey(a).localeCompare(dayKey(b))), maxT = D.big ? Math.max(3, Math.floor((eW - 28 + 10) / 160)) : 8;
       const shownDays = days.length > maxT ? days.slice(0, maxT - 1) : days, later = days.length > maxT ? days.slice(maxT - 1) : [];
       if (YARD.day != null && !byDay.has(YARD.day) && YARD.day !== 'later') YARD.day = null;
       if (YARD.day == null && D.big) YARD.day = days[0];
@@ -5990,7 +5992,7 @@ function renderRack() {
       const sp = open ? yardPage('d:' + YARD.day, open.length, sper) : 0, spage = open ? open.slice(sp * sper, sp * sper + sper) : [];
       onScreen += spage.length;
       const dayLab = YARD.day === today ? 'TONIGHT' : YARD.day === 'later' ? 'LATER' : dayWord(YARD.day, today);
-      const slips = open ? `<div class="y-dh">${!D.big ? '<button type="button" class="y-mb" data-yday="">&#9664; All days</button>' : ''}<b>${dayLab} &middot; ${open.length} ${YARD.day === today ? 'RUN' : 'ENTERED'}</b><span>${YARD.day === today ? 'in post order. ' : ''}A slip lifts to the card like any other.</span><span class="sp"></span>${yPager('d:' + YARD.day, sp, sper, open.length)}</div>
+      const slips = open ? `<div class="y-dh">${!D.big ? '<button type="button" class="y-mb" data-yday="">&#9664; All days</button>' : ''}<b>${dayLab} &middot; ${open.length} ${YARD.day === today ? 'RUN' : 'ENTERED'}</b><span>${YARD.day === today ? 'in post order. ' : ''}${String(YARD.day || '')[0] === '~' ? 'The site gives these only as rounded days or weeks.' : 'A slip lifts to the card like any other.'}</span>${String(YARD.day || '')[0] === '~' && roughRaces(open).length ? `<button type="button" class="btn pri" data-rdread="${esc(YARD.day)}"${S.rdBusy ? ' disabled' : ''}>${S.rdBusy ? 'Reading ' + S.rdLeft + '…' : 'Read their days (' + roughRaces(open).length + (roughRaces(open).length === 1 ? ' race)' : ' races)')}</button>` : ''}<span class="sp"></span>${yPager('d:' + YARD.day, sp, sper, open.length)}</div>
         <div class="y-slips" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${(YARD.day === today ? spage.slice().sort((a, b) => String((entryOf(a.id) || {}).run_at || '').localeCompare(String((entryOf(b.id) || {}).run_at || ''))) : spage).map(ySlip).join('')}</div>` : '';
       entered = `<section class="yz${D.big ? '' : ' sm'}" style="width:${eW}px;height:${D.TH}px" aria-label="Entered" data-yz="ent"><div class="y-zh"><b class="y-c">${ent.length}</b><h3>ENTERED</h3><span>need nothing from you &middot; folded by race day</span><span class="sp"></span><span>${S.pending ? 'press a day to open it' : 'pending entries: reading&hellip;'}</span></div>
         ${D.big || YARD.day == null ? `<div class="y-days${D.big ? '' : ' grid'}">${tiles}</div>` : ''}${slips}${!D.big && YARD.day == null ? '<p class="y-hint">Press a day and its horses open here as slips.</p>' : ''}</section>`;
@@ -6040,6 +6042,7 @@ function wireYard() {
     if (!YHOME.has(g)) { YARD.front = g; R(); return; }
     const z = $(`#rack [data-yz="${g}"]`) || (g === 'farm' || g === 'auc' ? $('#rack .y-strips') : null); if (z) { z.classList.remove('flash'); void z.offsetWidth; z.classList.add('flash'); } });
   $$('#rack [data-ypg]').forEach(b => b.onclick = () => { const k = b.dataset.ypg; YARD.pg[k] = (YARD.pg[k] || 0) + +b.dataset.d; R(); });
+  $$('#rack [data-rdread]').forEach(b => b.onclick = () => readDaysFor(yardGroups().ent));
   $$('#rack [data-yday]').forEach(b => b.onclick = () => { const d = b.dataset.yday; YARD.day = d === '' ? null : YARD.day === d && !yardDims().big ? null : d; R(); });
   $$('#rack [data-ygo]').forEach(b => b.onclick = () => go(b.dataset.ygo));
 }
