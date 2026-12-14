@@ -1852,6 +1852,64 @@ button.pd{cursor:pointer}button.pd:hover{filter:brightness(1.25)}button.pd:focus
 .y-foot em{font-style:normal;align-self:stretch;display:flex;align-items:center;padding:0 12px;background:#e0bb62;color:#2a1e05;font-family:var(--disp);font-size:15px;letter-spacing:.08em}
 .y-foot b{color:#ffc83d}
 .rack.yard .hc{cursor:pointer}
+/* ---- the board (a second way to see the rack) */
+.y-seg button{font-size:17px;padding:4px 14px}
+.b-body{display:flex;gap:var(--yg);min-height:0}
+.b-rail{display:flex;flex-direction:column;gap:7px;flex:none}
+.b-rail small{font-size:13px;font-weight:800;letter-spacing:.12em;color:#b3bfd4;margin:2px 0 2px 4px}
+.b-ri{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 10px;border-radius:10px;border:1px solid #33416a;background:#141e35;color:#fff}
+.b-ri b{font-family:var(--disp);font-weight:400;font-size:34px;line-height:1;min-width:44px;text-align:right}
+.b-ri span{font-family:var(--disp);font-size:17px;letter-spacing:.05em;line-height:1.1}
+.b-ri.need{border-color:#e0bb62;background:rgba(60,44,6,.6);box-shadow:0 0 16px rgba(255,200,61,.3)}.b-ri.need b{color:#ffc83d}
+.b-ri.here{box-shadow:inset 4px 0 0 #ffd76a}
+.b-ri.zero{min-height:34px;border-color:#232d49;background:none;color:#8f9bb5;cursor:default}.b-ri.zero b{font-size:20px}.b-ri.zero span{font-family:var(--text);font-size:13px;font-weight:800}
+.b-ri:hover:not(.zero){border-color:#ffd76a}.b-ri:focus-visible{outline:2px solid #ffd76a}
+.b-tbl{display:flex;flex-direction:column;min-width:0;flex:none}
+.b-head,.b-row{display:grid;grid-template-columns:92px 96px 110px minmax(0,1fr) 170px 88px minmax(0,1.15fr);align-items:center;column-gap:12px}
+.board .b-head{height:36px;background:#05070b;border-radius:8px 8px 0 0;padding:0 8px}
+.b-h{all:unset;cursor:pointer;font-size:13px;font-weight:800;letter-spacing:.1em;color:#e0bb62;white-space:nowrap;text-transform:uppercase}
+.b-h.on{color:#fff}.b-h:focus-visible{outline:2px solid #ffd76a}
+.b-head>.b-h:first-child{grid-column:1/3;cursor:default}
+.b-rows{display:flex;flex-direction:column;gap:4px;padding-top:4px;overflow:hidden}
+.b-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:92px 96px 110px minmax(0,1fr) 170px 88px minmax(0,1.15fr);align-items:center;column-gap:12px;height:62px;flex:none;border-radius:10px;background:#f5f7fa;color:#10141c;overflow:hidden;padding-right:12px}
+.b-row:hover{box-shadow:inset 0 0 0 3px #ffc83d}.b-row:focus-visible{outline:3px solid #ffd76a}
+.b-row.dim{background:#fff;box-shadow:inset 0 4px 0 #ffc83d,inset 0 -4px 0 #ffc83d,inset -4px 0 0 #ffc83d}
+.b-c{align-self:stretch;display:grid;place-items:center;background:var(--cc);color:#fff;font-family:var(--disp);font-size:18px;letter-spacing:.05em;text-align:center;padding:0 4px;line-height:1.05}
+.b-row .pv{position:relative;width:96px;height:50px;border-radius:6px;overflow:hidden;background:#1a2233}
+.b-row .pv>*{position:absolute;inset:0;width:100%;height:100%}.b-row .pv img{object-fit:cover;object-position:50% 55%}.b-row .pv span,.b-row .pv svg{display:none}
+.b-f{font-family:var(--disp);font-size:34px;white-space:nowrap}.b-f i{font-style:normal;font-size:20px}.b-f u{text-decoration:none;font-family:var(--text);font-size:13px;font-weight:800;color:#465064;margin-left:5px}
+.b-n{display:flex;flex-direction:column;line-height:1.12;min-width:0}
+.b-n b{font-family:var(--disp);font-weight:400;font-size:25px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.b-n span{font-size:13px;font-weight:700;color:#465064;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-star{font-style:normal;color:#b8743f}.b-star.g2{color:#d9a72b}.b-star.g3{color:#7d889b}.b-star.p{color:#a64dff}
+.b-seal{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.06em;background:#16264a;color:#ffe9a8;padding:1px 6px;border-radius:4px}
+.b-l{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;white-space:nowrap}
+.b-l b{font-family:var(--disp);font-weight:400;font-size:19px;letter-spacing:.04em;background:#10141c;color:#fff;padding:1px 9px;border-radius:5px}
+.b-l b.fs{background:linear-gradient(180deg,#f6dc8a,#c99a2e);color:#2a1d00}
+.b-d{font-family:var(--disp);font-size:30px}.b-d small{font-family:var(--text);font-size:13px;font-weight:700;color:#465064;margin-left:3px}
+.b-p{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-p i{font-style:normal;flex:none;font-size:13px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;color:#fff;background:#5b6678}
+.b-p .pp-n{background:linear-gradient(180deg,#f6e09a,#c99a2e);color:#2a1e05}.b-p .pp-e{background:#1d4fb0}.b-p .pp-t{background:#17853f}.b-p .pp-f{background:#5b6678}.b-p .pp-a{background:#9a2f50}.b-p .pp-r{background:#16264a;color:#ffe9a8}
+.b-g{display:flex;align-items:center;gap:12px;height:46px;flex:none;padding:0 14px 0 6px;border-radius:9px;background:#141e35;border:1px solid #33416a;white-space:nowrap}
+.b-g b{min-width:48px;height:34px;padding:0 6px;box-sizing:border-box;border-radius:6px;background:#05070b;font-family:var(--disp);font-weight:400;font-size:24px;display:grid;place-items:center}
+.b-g h4{margin:0;font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.06em}
+.b-g>span{font-size:14px;font-weight:600;color:#c9d3e6}
+.b-g.need{border-color:#e0bb62;box-shadow:0 0 14px rgba(255,200,61,.3)}.b-g.need b{background:linear-gradient(180deg,#f6e09a,#c99a2e);color:#2a1e05}
+.b-fold{all:unset;cursor:pointer;margin-left:auto;font-size:13px;font-weight:800;color:#c9d3e6;padding:4px 8px;border-radius:6px}.b-fold:hover{color:#fff;background:rgba(255,255,255,.08)}
+.b-pgr{display:flex;align-items:center;gap:14px;height:52px;margin-top:auto;padding-top:6px}
+.b-pgr b{font-family:var(--disp);font-weight:400;font-size:26px;letter-spacing:.04em}.b-pgr .sp{flex:1}.b-pgr small{font-size:13.5px;font-weight:600;color:#c9d3e6}
+.b-az{display:flex;flex-direction:column;gap:2px;flex:none}
+.b-az button{all:unset;cursor:pointer;text-align:center;flex:1 1 0;max-height:34px;border-radius:6px;background:#141e35;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.b-az button.on{background:#ffc83d;color:#2a1e05}.b-az button:disabled{opacity:.3;cursor:default}.b-az button:focus-visible{outline:2px solid #ffd76a}
+.b-side{flex:none;min-width:0}
+#lift.inb{flex-direction:column;gap:10px}
+#lift.inb .plate2{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#lift.inb .plate2>.btn.big,#lift.inb .plate2>.lift-lists,#lift.inb .plate2>p{grid-column:1/-1}
+#lift.inb .plate2 .p2row{grid-column:1/-1}
+#lift.inb .hc{align-self:center}
+#lift.inb .plate2 .btn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lift.inb.one .plate2{grid-template-columns:minmax(0,1fr)}
+.b-next{display:flex;flex-direction:column;gap:6px;width:100%}.b-next small{font-size:13px;font-weight:800;letter-spacing:.1em;color:#e0bb62}
 /* ---- Races: the Week */
 .rv-seg{display:inline-flex;border-radius:999px;background:#05070b;box-shadow:inset 0 0 0 1px #3a4868;padding:3px;gap:2px}
 .rv-seg button{all:unset;cursor:pointer;font-family:var(--disp);font-size:18px;letter-spacing:.05em;padding:4px 16px;border-radius:999px;color:#c9d3e6}
@@ -5711,7 +5769,7 @@ function rackList() {
 }
 // ---------- the stable rack: the yard (round 4 board). One group in front on big cards, Entered folded into race days,
 // In training as one row, On farm and At auction as strips. Built only from what is already read; nothing here asks the site.
-const YARD = { front: '', pg: {}, per: {}, day: null, q: '', az: false, menu: '' };
+const YARD = { front: '', pg: {}, per: {}, day: null, q: '', az: false, menu: '', view: ['board', 'classic'].includes(store.get('bc_rackview', 'yard')) ? store.get('bc_rackview', 'yard') : 'yard', bsort: '', bdir: 1, bpage: 0, fold: new Set(), bpages: [], bgpage: {}, bletter: '' };
 const YG = { sealed: 'RESULT WAITING', ready: 'READY, NO ENTRY', leave: 'CAN LEAVE FARM', work: 'NEEDS WORK', untr: 'UNTRAINED', ent: 'ENTERED', rest: 'GROGGY', trainup: 'IN TRAINING', farm: 'ON FARM', auc: 'AT AUCTION', other: 'OTHER' };
 const YNEED = new Set(['ready', 'leave', 'work', 'untr']);
 const YHOME = new Set(['ent', 'trainup', 'farm', 'auc']);              // groups with their own place in the yard
@@ -5779,7 +5837,124 @@ function yStrip(h, g) {
     <span class="m"><b>${esc(h.name)}</b><span><u style="color:${c.color || '#5b6678'}">${esc(c.word === 'NEEDS TRAINING' ? 'TRAIN' : c.word || '')}</u> · ${esc([ageSex(h), g === 'auc' ? 'at auction' : need(h).g === 'leave' ? 'can leave' : ''].filter(Boolean).join(' · '))}</span></span>
     ${d ? `<span class="r"><b>${esc(shortDate(d))}</b><span>${left != null && left >= 0 ? left + (left === 1 ? ' day' : ' days') : 'back'}</span></span>` : ''}</button>`;
 }
+// ---------- the board: the whole stable as a list of big rows, a page at a time. The rail jumps to a group, a letter to a name,
+// a heading sorts. A row lifts to the card at the right. Built from what is already read.
+const BCOLS = [['cond', 'Condition', null], ['fig', 'Fig', 'fig'], ['name', 'Horse', 'name'], ['last', 'Last race', 'last'], ['days', 'Days', 'days'], ['plan', 'Plan and next race', 'plan']];
+function boardItems(G) {
+  const order = ['sealed', 'ready', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc', 'other'], out = [];
+  const key = YARD.bsort, dir = YARD.bdir || 1;
+  const val = { fig: h => { const v = face(h).fig; return v == null ? -1 : v; }, name: h => h.name.toLowerCase(), last: h => { const f = face(h); return f.cls && isDate(f.asof) ? f.asof : ''; },
+    days: h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; }, plan: h => { const e = entryOf(h.id); return e && isDate(e.run_at) ? e.run_at : isDate(h.train_date) ? h.train_date : 'z'; } };
+  for (const g of order) {
+    let l = G[g]; if (!l || !l.length) continue;
+    if (key && val[key]) { const f = val[key]; l = l.slice().sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * (key === 'name' ? dir : -dir) || a.name.localeCompare(b.name); }); }
+    out.push({ g, n: l.length });
+    if (!YARD.fold.has(g)) l.forEach(h => out.push({ h, g }));
+  }
+  return out;
+}
+function bPlan(h) {
+  const n = need(h), e = n.g === 'ent' ? entryOf(h.id) : null, today = ymd(etNow());
+  if (n.g === 'sealed') return ['RESULT WAITING', 'r', 'flip it in Results'];
+  if (e) { const cl = classOf(e.type, e.tag), d = isDate(e.run_at) ? e.run_at.slice(0, 10) : entDay(h), pend = !(S.entries || []).some(x => x.id === h.id && x.raceid === e.raceid);
+    return ['ENTERED', 'e', [e.track, cl ? cl.label : e.type, d === today && isDate(e.run_at) ? 'tonight ' + clock(e.run_at).replace(/ (am|pm)$/, '') : d ? dayWord(d, today).replace(/^(\w)(\w+)/, (z, a, b) => a + b.toLowerCase()) : runsWord(e.close_run), pend ? 'pending' : ''].filter(Boolean).join(' · ')]; }
+  if (n.g === 'ready') return ['NO ENTRY', 'n', 'no race booked'];
+  if (n.g === 'trainup') return ['TRAINING', 't', isDate(h.train_date) ? 'out ' + shortDate(h.train_date) : 'in training'];
+  if (n.g === 'farm') return ['FARM', 'f', isDate(h.train_date) ? 'back ' + shortDate(h.train_date) : 'on the farm'];
+  if (n.g === 'leave') return ['FARM', 'f', 'can leave now'];
+  if (n.g === 'auc') return ['AUCTION', 'a', 'waiting on bids'];
+  if (n.g === 'work' || n.g === 'untr') return ['TRAIN', 't', n.g === 'untr' ? 'no starts yet' : 'needs work'];
+  return [condOf(h).word || 'REST', 'f', 'no entry'];
+}
+function bRow(h) {
+  const f = face(h), c = condOf(h), fig = f.fig == null ? null : f.fig.toFixed(1).split('.'), tr = f.trend === 'up' ? '&#9650;' : f.trend === 'dn' ? '&#9660;' : '&#9654;';
+  const md = f.cls && isDate(f.asof) ? +f.asof.slice(5, 7) + '.' + +f.asof.slice(8, 10) : '', d = coveredSince(h.id) === '' ? daysOff(h) : null, r = f.rec, pl = bPlan(h);
+  return `<button type="button" class="pick b-row${S.lift === h.id ? ' dim' : ''}" data-hid="${esc(h.id)}" style="--cc:${c.color || '#5b6678'}" aria-label="${esc(h.name)}. Lift this card.">
+    <span class="b-c">${esc(c.word === 'NEEDS TRAINING' ? 'TRAIN' : c.word || '')}</span><span class="pv">${horsePic(coatKey(f.color), false, h.id)}</span>
+    <span class="b-f">${fig ? `${fig[0]}<i>.${fig[1]}</i><u>${tr}</u>` : '&ndash;'}</span>
+    <span class="b-n"><b>${esc(h.name)}</b><span>${esc([ageSex(h), r ? `${r.r}-${r.w}-${r.p}-${r.s}` : ''].filter(Boolean).join(' · '))}${f.foil ? ` <em class="b-star ${f.foil.tier}" title="${f.foil.kind}">&#9733;</em>` : ''}${f.sealed ? ' <em class="b-seal">RESULT WAITING</em>' : ''}</span></span>
+    <span class="b-l">${f.cls ? `<b>${esc(f.cls.label)}</b>${md}` : f.raced || f.sealed ? '' : '<b class="fs">FIRST START</b>'}</span>
+    <span class="b-d">${d != null && !f.sealed ? d + '<small>d</small>' : '&ndash;'}</span>
+    <span class="b-p"><i class="pp-${pl[1]}">${esc(pl[0])}</i>${esc(pl[2])}</span></button>`;
+}
+function boardHTML(D, G) {
+  const inner = D.W - 2 * D.pad, railW = D.big ? 200 : 160, azW = 34, rightW = D.big ? 340 : 270, tblW = inner - railW - azW - rightW - 3 * D.gap;
+  const bodyH = D.H - (14 + D.bar + 12) - (10 + D.FT + 10) - 12, rowsH = bodyH - 36 - 58;
+  const items = boardItems(G), RH = 66, GH = 50, pages = [], cur = []; let used = 0;
+  items.forEach(it => { const hh = it.h ? RH : GH; if (used + hh > rowsH && cur.length) { pages.push(cur.splice(0)); used = 0; } cur.push(it); used += hh; });
+  if (cur.length) pages.push(cur.splice(0));
+  const np = Math.max(1, pages.length); YARD.bpage = clamp(0, YARD.bpage || 0, np - 1);
+  const page = pages[YARD.bpage] || [], horses = items.filter(x => x.h), first = horses.indexOf(page.find(x => x.h)), shown = page.filter(x => x.h).length;
+  YARD.bpages = pages.map(p => p.filter(x => x.h).map(x => x.h.id)); YARD.bgpage = {}; pages.forEach((p, i) => p.forEach(x => { if (!x.h && !(x.g in YARD.bgpage)) YARD.bgpage[x.g] = i; }));
+  const head = BCOLS.map(([k, lab, s]) => s ? `<button type="button" class="b-h${YARD.bsort === s ? ' on' : ''}" data-bsort="${s}" title="Sort each group by ${lab.toLowerCase()}">${lab}${YARD.bsort === s ? (YARD.bdir > 0 ? ' &#9660;' : ' &#9650;') : ' &#9662;'}</button>` : `<span class="b-h">${D.big ? '' : ''}</span>`).join('');
+  const rail = ['sealed', 'ready', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc'].concat(G.other.length ? ['other'] : []).map(g => { const c = G[g].length;
+    return `<button type="button" class="b-ri${c && YNEED.has(g) ? ' need' : ''}${c ? '' : ' zero'}${page.some(x => x.g === g) && c ? ' here' : ''}" data-brail="${g}" ${c ? '' : 'disabled'}><b>${c}</b><span>${YG[g]}</span></button>`; }).join('');
+  const az = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L => { const has = horses.some(x => x.h.name.toUpperCase().startsWith(L)); return `<button type="button" data-baz="${L}" ${has ? '' : 'disabled'}${YARD.bletter === L ? ' class="on"' : ''}>${L}</button>`; }).join('');
+  const rows = page.map(it => it.h ? bRow(it.h) : `<div class="b-g${YNEED.has(it.g) ? ' need' : ''}"><b>${it.n}</b><h4>${YG[it.g]}</h4>${YNEED.has(it.g) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${{ ready: 'longest since a race first', ent: 'by race day', trainup: 'by the day they come out', farm: 'by the day they are back' }[it.g] || ''}</span><button type="button" class="b-fold" data-bfold="${it.g}">${YARD.fold.has(it.g) ? 'open &#9660;' : 'fold &#9650;'}</button></div>`).join('');
+  const lift = S.lift && horseById(S.lift);
+  return { html: `<div class="b-body" style="height:${bodyH}px">
+    <nav class="b-rail" style="width:${railW}px" aria-label="Jump to a group"><small>JUMP TO A GROUP</small>${rail}</nav>
+    <section class="b-tbl" style="width:${tblW}px" aria-label="The board"><div class="b-head">${head}</div><div class="b-rows" style="height:${rowsH}px">${rows || `<p class="y-none">${rackActive() ? 'No horses match these filters.' : 'No horses in the stable list.'}</p>`}</div>
+      <div class="b-pgr"><button type="button" class="y-mb" data-bpg="-1" ${YARD.bpage ? '' : 'disabled'}>&#9664; Back</button><b>${shown ? `${first + 1} TO ${first + shown} OF ${horses.length}` : '0 OF 0'}</b><button type="button" class="y-mb on" data-bpg="1" ${YARD.bpage < np - 1 ? '' : 'disabled'}>Next ${(pages[YARD.bpage + 1] || []).filter(x => x.h).length || ''} &#9654;</button><span class="sp"></span><small>A page is what fits. Press a heading to sort each group by it. Press a row to lift it.</small></div></section>
+    <nav class="b-az" style="width:${azW}px" aria-label="Jump to a letter">${az}</nav>
+    <aside class="b-side" id="blift" style="width:${rightW}px">${lift ? '' : '<p class="y-hint">Press a row and his card comes up here, with what you can do with him.</p>'}</aside></div>`, onScreen: shown };
+}
+function wireBoard() {
+  const R = () => { renderRack(); fillCards(); };
+  $$('#rack [data-bsort]').forEach(b => b.onclick = () => { const k = b.dataset.bsort; if (YARD.bsort === k) YARD.bdir = -(YARD.bdir || 1); else { YARD.bsort = k; YARD.bdir = 1; } YARD.bpage = 0; R(); });
+  $$('#rack [data-bpg]').forEach(b => b.onclick = () => { YARD.bpage += +b.dataset.bpg; S.lift = null; R(); });
+  $$('#rack [data-brail]').forEach(b => b.onclick = () => { const g = b.dataset.brail; YARD.fold.delete(g); renderRack(); if (g in YARD.bgpage) YARD.bpage = YARD.bgpage[g]; S.lift = null; R(); });
+  $$('#rack [data-bfold]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.bfold; if (YARD.fold.has(g)) YARD.fold.delete(g); else YARD.fold.add(g); R(); });
+  $$('#rack [data-baz]').forEach(b => b.onclick = () => { const L = b.dataset.baz; YARD.bletter = L; renderRack();
+    const i = YARD.bpages.findIndex(p => p.some(id => horseById(id).name.toUpperCase().startsWith(L))); if (i < 0) return;
+    YARD.bpage = i; S.lift = YARD.bpages[i].find(id => horseById(id).name.toUpperCase().startsWith(L)); R(); });
+}
+// ---- the classic rack: the old shelves of small cards, kept as a third way to see the stable
+function renderClassic() {
+  const wrap = $('#rackwrap');
+  if (!S.horses || !S.results) {
+    wrap.innerHTML = `<div class="ctl"><h1 class="zone-lbl">Stable rack</h1></div><div style="margin:20px clamp(12px,2.3vw,44px)">${S.hErr || S.rErr ? `<div class="msg bad">${esc(S.hErr || S.rErr)}</div><div style="margin-top:10px"><button type="button" class="btn pri" id="tryAgain3">Try again</button></div>` : '<div class="note"><span class="spin"></span> Reading your stable&hellip;</div>'}</div>`;
+    const t = $('#tryAgain3'); if (t) t.onclick = () => loadAll(true); return;
+  }
+  const items = rackList(), n = S.horses.horses.length, shown = items.filter(it => it.h).length, vw = $('#stable .scene').clientWidth;
+  const margin = clamp(12, vw * 0.023, 44), vh = $('#stable .scene').clientHeight || innerHeight;
+  // the rack's own padding (14 a side) and a tier's (4 a side) grow with the zoom too, so they come off after dividing
+  // (The last card on a shelf hung past the end when the cards were made bigger); 6 more for rounding
+  const room = z => (vw - 2 * margin) / z - 28 - 8 - 6;
+  const shelve = z => { const t = [[]]; let sum = 0; items.forEach(it => { const w = (it.plq ? 40 : 112) + 7; if (sum + w > room(z) + 7 && t[t.length - 1].length) { t.push([]); sum = 0; } t[t.length - 1].push(it); sum += w; }); return t; };
+  // the cards grow to fill the room the screen has, up to 1.9 times
+  let zr = 1, tiers = shelve(1);
+  for (let z = 1.9; z > 1; z -= 0.05) { const t = shelve(z); if (t.length * 156 * z + 40 <= vh - 170) { zr = Math.round(z * 100) / 100; tiers = t; break; } }
+  const lazy = n >= BIG, eager = Math.ceil(vh / (156 * zr)) + 2, FC = new Map(S.horses.horses.map(h => [h.id, face(h)]));
+  wrap.innerHTML = `<div class="ctl"><h1 class="zone-lbl">Stable rack</h1><span class="rv-seg y-seg" role="group" aria-label="How to see the rack">${RACKVIEWS.map(v => `<button type="button" data-rview="${v[0]}" aria-pressed="${YARD.view === v[0]}">${v[1]}</button>`).join('')}</span><span class="lab">Order</span>${ORDERS.map(o => `<button type="button" class="chip" data-order="${o[0]}" aria-pressed="${S.rackOrder === o[0]}">${o[1]}</button>`).join('')}
+      <button type="button" class="chip" id="rackAgain" style="margin-left:auto" title="Read the stable list again from the site">&#8635; Read the stable again</button>
+      <span class="note" id="rackCount">${rackActive() ? `Showing ${shown} of ${n} horses.` : S.horses.total > n ? `${n} of ${esc(S.horses.total)} horses read.` : `${n} horses.`} Click a card to lift it.</span></div>
+    <div class="ctl rackf" id="rackf" role="group" aria-label="Filter the rack">${[['age', 'Age', AGES], ['sex', 'Sex', SEXES], ['cond', 'Condition', CONDS.filter((o, i) => i < 4 || S.rackF.cond === o[0] || S.horses.horses.some(h => condOf(h).k === o[0]))], ['surf', 'Best on', SURFS], ['kind', 'Show', KINDS]].map(([g, lab, opts]) => `<span class="lab">${lab}</span>${opts.map(o => { const c = S.horses.horses.filter(h => rackMatch(h, g, o[0], FC.get(h.id))).length; return `<button type="button" class="chip" data-rf="${g}" data-v="${o[0]}" aria-pressed="${S.rackF[g] === o[0]}"${c || S.rackF[g] === o[0] ? '' : ' disabled'}>${o[1]} <span class="ct">${c}</span></button>`; }).join('')}`).join('')}${rackActive() ? '<button type="button" class="btn" id="rackClear">Clear filters</button>' : ''}</div>
+    ${rackListsHTML()}
+    <div class="rack" id="rack" style="zoom:${zr}">${shown ? tiers.map((t, i) => !lazy || i < eager ? `<div class="tier">${tierHTML(t)}</div>` : `<div class="tier lazy" data-ti="${i}"></div>`).join('') : `<div class="tier"><span class="note" style="padding:20px">${rackActive() ? 'No horses match these filters. The Best on filter only counts horses whose card has been read.' : 'No horses in the stable list.'}</span></div>`}</div><div id="lift" hidden></div>`;
+  $$('#rackwrap [data-order]').forEach(b => b.onclick = () => { S.rackOrder = b.dataset.order; S.lift = null; renderRack(); });
+  $('#rackAgain').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span> Reading&hellip;'; await afterWrite(); };
+  $$('#rackwrap [data-rf]').forEach(b => b.onclick = () => { const g = b.dataset.rf; S.rackF[g] = S.rackF[g] === b.dataset.v ? '' : b.dataset.v; S.lift = null; renderRack(); fillCards(); });
+  const rc = $('#rackClear'); if (rc) rc.onclick = () => { S.rackF = { age: '', sex: '', cond: '', coat: '', surf: '', kind: '', lists: [] }; S.lift = null; renderRack(); fillCards(); };
+  $$('#rackwrap [data-rl]').forEach(b => b.onclick = () => { const v = b.dataset.rl, l = (S.rackF.lists || []).filter(x => x !== v); if (l.length === (S.rackF.lists || []).length) l.push(v); S.rackF.lists = l; S.lift = null; renderRack(); fillCards(); });
+  const rm = $('#rackLman'); if (rm) rm.onclick = manageLists;
+  wireRack(); wireRackView();
+  if (RACKIO) RACKIO.disconnect();
+  if (lazy && 'IntersectionObserver' in window) {
+    RACKIO = new IntersectionObserver(es => {
+      let built = false;
+      es.forEach(en => { if (!en.isIntersecting) return; const el = en.target, t = tiers[+el.dataset.ti]; RACKIO.unobserve(el); if (!t) return; el.innerHTML = tierHTML(t); el.classList.remove('lazy'); el.removeAttribute('data-ti'); built = true; });
+      if (built) { wireRack(); fillCards(); }
+    }, { rootMargin: '600px 0px' });
+    $$('#rack .tier.lazy').forEach(el => RACKIO.observe(el));
+  } else $$('#rack .tier.lazy').forEach(el => { const t = tiers[+el.dataset.ti]; el.innerHTML = t ? tierHTML(t) : ''; el.classList.remove('lazy'); });
+  renderLift();
+}
+const tierHTML = t => t.map(it => it.plq ? `<div class="plq"><span>${esc(it.plq)}</span></div>` : `<button type="button" class="pick${S.lift === it.h.id ? ' dim' : ''}" data-hid="${esc(it.h.id)}" aria-label="${esc(it.h.name)}. Lift this card.">${tcHTML(it.h)}</button>`).join('');
+const RACKVIEWS = [['yard', 'Yard'], ['board', 'Board'], ['classic', 'Classic']];
+function wireRackView() { $$('#rackwrap [data-rview]').forEach(b => b.onclick = () => { YARD.view = b.dataset.rview; store.set('bc_rackview', YARD.view); S.lift = null; YARD.q = ''; renderRack(); fillCards(); }); }
 function renderRack() {
+  if (YARD.view === 'classic') return renderClassic();
   const wrap = $('#rackwrap');
   if (!S.horses || !S.results) {
     wrap.innerHTML = `<div class="ctl ybar0"><h1 class="zone-lbl">Stable rack</h1></div><div style="margin:20px clamp(12px,2.3vw,44px)">${S.hErr || S.rErr ? `<div class="msg bad">${esc(S.hErr || S.rErr)}</div><div style="margin-top:10px"><button type="button" class="btn pri" id="tryAgain3">Try again</button></div>` : '<div class="note"><span class="spin"></span> Reading your stable&hellip;</div>'}</div>`;
@@ -5799,6 +5974,7 @@ function renderRack() {
   const filt = D.big ? fgroups.map(([g, lab]) => `<span class="y-mw">${menuBtn(g, S.rackF[g] ? esc(onLabel(g)) : lab, !!S.rackF[g])}${pop(g)}</span>`).join('')
     : `<span class="y-mw">${menuBtn('all', 'Filters' + (rackActive() ? ' &middot; on' : ''), rackActive())}${pop('all')}</span>`;
   const bar = `<div class="ybar ctl" style="height:${D.bar}px"><h1>${D.big ? 'STABLE RACK' : 'RACK'}</h1><span class="y-n" id="rackCount" title="${rackActive() ? 'Horses kept by the filters, of the whole stable' : 'Horses in the stable list'}"><b>${kept}</b> of ${n}</span>
+    <span class="rv-seg y-seg" role="group" aria-label="How to see the rack">${RACKVIEWS.map(v => `<button type="button" data-rview="${v[0]}" aria-pressed="${YARD.view === v[0]}">${v[1]}</button>`).join('')}</span>
     <button type="button" class="y-wk" id="rackWeek" title="The week ahead, under Races: who runs when, who comes out">&#128197; Week</button>${filt}
     <span class="y-mw">${menuBtn('lists', (lsel.length ? lsel.length + ' list' + (lsel.length > 1 ? 's' : '') : 'Lists'), lsel.length)}${pop('lists')}</span>
     ${rackActive() ? '<button type="button" class="y-mb" id="rackClear">Clear filters</button>' : ''}<span class="sp"></span>
@@ -5812,7 +5988,8 @@ function renderRack() {
         return `<button type="button" class="y-jc${c && (YNEED.has(g)) ? ' need' : ''}${c ? '' : ' zero'}${YARD.front === g && !YHOME.has(g) ? ' on' : ''}" data-yj="${g}" ${c ? '' : 'disabled'}><b>${c}</b>${D.big ? YG[g] : ({ sealed: 'RESULT', ready: 'READY', leave: 'LEAVE FARM', trainup: 'TRAINING', auc: 'AUCTION' }[g] || YG[g])}</button>`; }).join('')}</div>`;
   let body = '', onScreen = 0;
   const inner = D.W - 2 * D.pad;
-  if (YARD.q) {
+  if (YARD.view === 'board' && !YARD.q) { const bd = boardHTML(D, G); body = bd.html; onScreen = bd.onScreen; }
+  else if (YARD.q) {
     // ---- Find a horse or a letter: the matches only, two rows of big cards
     const q = YARD.q.toLowerCase(), all = Object.keys(YG).flatMap(g => G[g]).filter(h => YARD.q.length === 1 && YARD.az ? h.name.toLowerCase().startsWith(q) : h.name.toLowerCase().includes(q));
     const per = Math.max(1, Math.floor((inner - 28 + D.gap) / (D.fw + D.gap))) * 2, p = yardPage('q', all.length, per), page = all.slice(p * per, p * per + per); onScreen = page.length;
@@ -5869,9 +6046,9 @@ function renderRack() {
     const strips = `<section class="y-strips${D.big ? '' : ' sm'}" style="height:${D.ST}px;--sw:${sw}px">${stripSet('fa', 'farm', fa, Math.max(1, kf), fpg, 'ON FARM')}${both ? '<i class="y-gap"></i>' : ''}${stripSet('au', 'auc', au, Math.max(1, ka), apg, 'AT AUCTION')}${!fa.length && !au.length ? '<span class="y-none">Nobody on the farm or at auction.</span>' : ''}</section>`;
     body = `<div class="y-top" style="height:${D.TH}px">${front}${entered}${!front && !entered ? `<section class="yz" style="width:${inner}px;height:${D.TH}px"><p class="y-none">${kept ? 'Nothing needs you and nobody is entered.' : rackActive() ? 'No horses match these filters. The Best on filter only counts horses whose card has been read.' : 'No horses in the stable list.'}</p></section>` : ''}</div>${training}${strips}`;
   }
-  const foot = `<div class="y-foot" style="height:${D.FT}px"><em>ON THIS SCREEN</em><span><b>${onScreen} horses</b> of ${kept}${rackActive() ? ' kept by the filters' : ''}. ${YARD.q ? '&#9664; &#9654; turns the page.' : 'The rest: &#9664; &#9654; in a group, a day tile opens its horses, the jump row brings any group to the front.'}</span></div>`;
-  wrap.innerHTML = `<div class="rack yard" id="rack" style="width:${D.W}px;height:${D.H}px;zoom:${D.zoom.toFixed(4)};--yp:${D.pad}px;--yg:${D.gap}px">${bar}${jump}${body}${foot}</div><div id="lift" hidden></div>`;
-  wireYard();
+  const foot = `<div class="y-foot" style="height:${D.FT}px"><em>ON THIS SCREEN</em><span><b>${onScreen} horses</b> of ${kept}${rackActive() ? ' kept by the filters' : ''}. ${YARD.q ? '&#9664; &#9654; turns the page.' : YARD.view === 'board' ? 'The rest: Next turns the page, the rail jumps to a group, a letter jumps to a name.' : 'The rest: &#9664; &#9654; in a group, a day tile opens its horses, the jump row brings any group to the front.'}</span></div>`;
+  wrap.innerHTML = `<div class="rack yard${YARD.view === 'board' && !YARD.q ? ' board' : ''}" id="rack" style="width:${D.W}px;height:${D.H}px;zoom:${D.zoom.toFixed(4)};--yp:${D.pad}px;--yg:${D.gap}px">${bar}${YARD.view === 'board' && !YARD.q && !YARD.az ? '' : jump}${body}${foot}</div><div id="lift" hidden></div>`;
+  wireYard(); if (YARD.view === 'board') wireBoard();
   wireRack();
   renderLift();
 }
@@ -5886,6 +6063,7 @@ function wireYard() {
   const rm = $('#rackLman'); if (rm) rm.onclick = () => { YARD.menu = ''; manageLists(); };
   $('#rackAgain').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span> Reading&hellip;'; await afterWrite(); };
   $('#rackWeek').onclick = () => { RV.view = 'week'; rvSave(); go('races'); };
+  wireRackView();
   $('#rackAZ').onclick = () => { YARD.az = !YARD.az; if (!YARD.az && YARD.q.length === 1) YARD.q = ''; YARD.pg.q = 0; R(); };
   $$('#rack [data-yaz]').forEach(b => b.onclick = () => { YARD.q = YARD.q === b.dataset.yaz ? '' : b.dataset.yaz; YARD.pg.q = 0; R(); });
   const fi = $('#rackFind');
@@ -5924,6 +6102,7 @@ function renderLift() {
   const lift = $('#lift'); if (!lift) return;
   $$('#rack .pick').forEach(b => b.classList.toggle('dim', b.dataset.hid === S.lift));
   const h = S.lift && horseById(S.lift), src = h && $(`#rack .pick[data-hid="${S.lift}"]`);
+  const bs = $('#blift'); if (bs) bs.innerHTML = h && src ? '' : '<p class="y-hint">Press a row and his card comes up here, with what you can do with him.</p>';
   if (!h || !src) { lift.hidden = true; lift.innerHTML = ''; S.lift = null; return; }
   const wrap = $('#rackwrap'), wr = wrap.getBoundingClientRect(), sr = src.getBoundingClientRect(), W = 260, mg = (h.actions || {}).mgmt, nd = need(h), p = pronoun(h);
   const entered = nd.g === 'ent' || (mg && mg.dowhat === 'R'), farm = !!(mg && mg.status === 'I' && mg.dowhat === 'N'), total = W + 14 + 238;
@@ -5939,11 +6118,26 @@ function renderLift() {
       ${aucBtn(h, 'data-l', false)}
       <div class="p2row"><button type="button" class="btn" data-l="site">${SITEBTN}</button><button type="button" class="btn" data-l="drop" title="Put the card back on the shelf (Escape does it too)">Put it back</button></div>
       ${nd.g === 'sealed' ? `<p>A result is waiting. The numbers hold at the last race you watched until you flip it in Results.</p>` : ''}</div>`;
+  const side = $('#blift');
+  if (side) {                                                // the board: the lifted card stands in the side panel, its buttons under it
+    const r = side.getBoundingClientRect(), z = parseFloat(getComputedStyle($('#rack')).zoom) || 1;
+    lift.classList.add('inb'); lift.style.left = (r.left - wr.left) + 'px'; lift.style.top = (r.top - wr.top) + 'px'; lift.style.width = r.width + 'px';
+    const hc = lift.querySelector('.hc'); hc.style.setProperty('--w', Math.round(r.width - 4) + 'px'); hc.dataset.w = Math.round(r.width - 4);
+    const nx = (() => { const ids = YARD.bpages.flat(), i = ids.indexOf(h.id); return i < 0 ? [] : ids.slice(i + 1, i + 3); })();
+    lift.insertAdjacentHTML('beforeend', nx.length ? `<div class="b-next"><small>NEXT ON THE MAT, IN THIS ORDER</small>${nx.map(id => { const x = horseById(id), f = face(x); return `<button type="button" class="wk-tr" data-bnext="${esc(id)}"><b>${f.fig == null ? '&ndash;' : f.fig.toFixed(1)}</b><span>${esc(x.name)}<small>${esc([condOf(x).word, ageSex(x)].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div>` : '');
+    $$('[data-bnext]', lift).forEach(b => b.onclick = () => { S.lift = b.dataset.bnext; renderLift(); fillCards(); });
+    lift.classList.toggle('one', r.width < 300);
+    // keep it on screen: the next-horses list goes first, then the card shrinks
+    const fits = () => lift.getBoundingClientRect().bottom <= innerHeight - 6;
+    if (!fits()) { const bn = lift.querySelector('.b-next'); if (bn) bn.remove(); }
+    for (let k = 0.9; k >= 0.6 && !fits(); k -= 0.1) { const w = Math.round((r.width - 4) * k); hc.style.setProperty('--w', w + 'px'); hc.dataset.w = w; }
+  } else {
+  lift.classList.remove('inb'); lift.style.width = '';
   const left = clamp(8, sr.left - wr.left - 74, Math.max(8, wr.width - total - 8)), top = clamp(70, sr.top - wr.top - 150, Math.max(70, wrap.scrollHeight - W * 1.4 - 16));
-  lift.style.left = left + 'px'; lift.style.top = top + 'px';
+  lift.style.left = left + 'px'; lift.style.top = top + 'px'; }
   lift.onclick = e => e.stopPropagation();
   $$('[data-l]', lift).forEach(b => b.onclick = () => { const a = b.dataset.l; if (a === 'mat') openMat(h.id, 'stable'); else if (a === 'lists') pickLists(h); else if (a === 'site') openSiteCard(h.id, h.name); else if (a === 'train') trainBox(h); else if (a === 'drop') { S.lift = null; renderLift(); } else confirmAction(h, a); });
-  if (lift.scrollIntoView) lift.scrollIntoView({ block: 'nearest' });
+  if (lift.scrollIntoView && !side) lift.scrollIntoView({ block: 'nearest' });
 }
 
 // ---------- plain boxes: confirm, field, login
