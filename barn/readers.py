@@ -295,6 +295,13 @@ def pps(page):
     return {'pps': _pp_rows(parse(page))}
 
 
+def _sire_link(el):
+    """The sire number the site puts on a name that has a sire page (its own "Sire page" link), or ''. Digits only."""
+    a = el.find('a', cls='js-sire-open') if el is not None else None
+    sid = (a.get('data-sireid') or '') if a is not None else ''
+    return sid if sid.isdigit() else ''
+
+
 def _pedigree(d):
     """The 5-generation pedigree, row by row as the site draws it: each row is a list of cells
     {gen 1-5, span (rows it covers, out of 32), name, year, note}. Blank cells are kept so positions stay right."""
@@ -311,7 +318,7 @@ def _pedigree(d):
             m = re.match(r'(.+?)\s*\((\d{4})\)\s*(.*)$', txt)
             cells.append({'gen': {16: 1, 8: 2, 4: 3, 2: 4, 1: 5}.get(span, 0), 'span': span,
                           'name': (m.group(1).strip() if m else txt), 'year': m.group(2) if m else '',
-                          'note': m.group(3).strip() if m else ''})
+                          'note': m.group(3).strip() if m else '', 'sireid': _sire_link(td)})
         if cells:
             rows.append(cells)
     return rows
@@ -326,6 +333,12 @@ def horse_page(page, hid):
     tag = _t(info.find(cls='myTag')) if info is not None else ''
     parts = [p.strip() for p in tag.split(',')]
     sire_line = _t(info.find(cls='sire_info')) if info is not None else ''
+    # the three sires on that line, in the site's order (Sire x Dam Sire x DDS), each with its sire number when it has a page
+    big3 = []
+    if info is not None and info.find(cls='sire_info') is not None:
+        for a in info.find(cls='sire_info').find_all('a', cls='js-sire-open'):
+            sid = a.get('data-sireid') or ''
+            big3.append({'name': _t(a), 'sireid': sid if sid.isdigit() else ''})
     dam = _t(d.find(cls='horsepage_dam_name'))
     conn = {}
     for card in d.find_all(cls='horsepage_connections_card'):
@@ -351,7 +364,7 @@ def horse_page(page, hid):
         'age': parts[1] if len(parts) > 1 else '',
         'color': parts[2] if len(parts) > 2 else '',
         'sex': parts[3] if len(parts) > 3 else '',
-        'sire_line': sire_line,
+        'sire_line': sire_line, 'big3': big3[:3],
         'dam': dam,
         'photo': photo,
         'status': conn.get('Status', ''),
@@ -696,12 +709,14 @@ def sire_detail(page):
     stats = [r for r in stats if not r[0].startswith('Rank ')]
     best = _rows(d.find('table', cls='sd_best')) if d.find('table', cls='sd_best') is not None else []
     best = [r for r in best if not r[0].startswith('Bred ')]
-    ped = []
+    ped, pedids = [], []
     t = d.find('table', cls='sd_ped_wrap4')
     if t is not None:
-        ped = [_t(c) for c in t.find_all(cls='sd_ped_cell')] or [_t(c) for c in t.find_all('td')]
+        cells = list(t.find_all(cls='sd_ped_cell')) or list(t.find_all('td'))
+        ped = [_t(c) for c in cells]
+        pedids = [_sire_link(c) for c in cells]              # the sire number of each name that has a sire page, '' for the rest
     return {'name': name, 'tagline': tag, 'counters': counters, 'limit': _t(d.find(cls='sd_limit')),
-            'prices': prices, 'stats': stats, 'best': best, 'pedigree': ped}
+            'prices': prices, 'stats': stats, 'best': best, 'pedigree': ped, 'pedids': pedids}
 
 
 def my_shares(page):

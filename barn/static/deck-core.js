@@ -410,12 +410,16 @@ function skipAdd() {}
 function skipClear() { store.set(SKIP_KEY, { day: ymd(new Date()), ids: [] }); }
 // The hand holds the whole stable: the cards that need you first, as before, then the rest behind them.
 const HAND_REST = { sealed: [5, 'RESULT WAITING', 'RESULT WAITING'], ent: [6, 'ENTERED', 'ENTERED'], rest: [7, 'GROGGY · NO ENTRY', 'GROGGY'], trainup: [7.5, 'IN TRAINING', 'IN TRAINING'], other: [8, '', ''], farm: [9, 'ON FARM', 'ON FARM'] };
+// The desktop wheel (HAND_GROUPED) sorts the cards that need you into three groups: ready with no entry (sharp and ready
+// together), needs training, can leave the farm. Inside a group the longest since a race comes first and a horse that
+// has never raced goes last. The phone keeps its own order.
+const HAND_GROUP = { ready: [0, 'READY, NO ENTRY'], work: [1, 'NEEDS TRAINING'], untr: [1, 'NEEDS TRAINING'], leave: [2, 'CAN LEAVE FARM'] };
 function handList() {
   if (!S.horses || !S.results) return [];
-  const skip = new Set(skipIds());
+  const skip = new Set(skipIds()), grouped = typeof HAND_GROUPED !== 'undefined' && HAND_GROUPED;
   return S.horses.horses.map(h => {
     const n = need(h);
-    if (n.hand != null) return { h, n, rank: n.hand, needs: true };
+    if (n.hand != null) { const g = grouped && HAND_GROUP[n.g]; return { h, n, rank: g ? g[0] : n.hand, grp: g ? g[1] : '', needs: true }; }
     const cl = clashOf(h, n);
     if (cl && cl.bad) { const e = entryOf(h.id), w = condOf(h).word; return { h, n: Object.assign({}, n, { tag: w + ' · ENTERED' + (e ? ' · ' + [e.track, e.close_run].filter(Boolean).join(' ').toUpperCase() : ''), short: w + ' · ENTERED' }), rank: -1, needs: true }; }
     const r = HAND_REST[n.g] || HAND_REST.other, e = n.g === 'ent' ? entryOf(h.id) : null;

@@ -41,7 +41,7 @@ def main():
         sys.exit('Windows did not make the shortcut: ' + (out.stderr or out.stdout).strip()[:300])
     print('Made ' + out.stdout.strip())
     print('Double-click it to start Derby Deck. No command box opens, and Derby Deck stops a few seconds after you close its window.')
-    print('To pin it to the taskbar: right-click the shortcut, choose Show more options, then Pin to taskbar.')
+    print('To pin it to the taskbar: start Derby Deck, right-click its button on the taskbar and choose Pin to taskbar.')
 
 
 if __name__ == '__main__':

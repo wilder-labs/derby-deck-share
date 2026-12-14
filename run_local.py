@@ -42,13 +42,152 @@ def find_browser():
     return None
 
 
-def open_window(url):
-    b = find_browser()
-    if b:
-        subprocess.Popen([b, '--app=' + url, '--window-size=1600,1000'])
+# ---- the taskbar button (Windows). The Derby Deck window is a Chrome or Edge app window, so on its own Windows treats
+# it as the browser: pin it and you get a browser icon that opens a dead page, because nothing starts Derby Deck. Windows
+# lets a window name the app it stands for: its own id, a command that starts it, a name and an icon. With those set,
+# the window's taskbar button wears the horseshoe, and Pin to taskbar makes a pin that starts Derby Deck.
+WIN_APP_ID = 'DerbyDeck.Desktop'
+WIN_TITLE = 'Derby Deck'            # the page title, which is the app window's title
+WIN_CLASS = 'Chrome_WidgetWin_1'    # Chrome and Edge windows
+
+
+def relaunch_command():
+    """What the pin runs: pythonw with Derby Deck.pyw (no command box). '' when there is no pythonw to run it with."""
+    for exe in (os.path.join(os.path.dirname(sys.executable), 'pythonw.exe'), shutil.which('pythonw'), shutil.which('pyw')):
+        if exe and os.path.isfile(exe):
+            return '"%s" "%s"' % (exe, os.path.join(HERE, 'Derby Deck.pyw'))
+    return ''
+
+
+def _deck_windows():
+    """The handles of the visible browser app windows titled Derby Deck. Windows only."""
+    import ctypes
+    from ctypes import wintypes
+    user32, found = ctypes.windll.user32, []
+
+    def each(hwnd, _):
+        if user32.IsWindowVisible(hwnd):
+            buf = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(hwnd, buf, 256)
+            if buf.value == WIN_CLASS:
+                user32.GetWindowTextW(hwnd, buf, 256)
+                if buf.value == WIN_TITLE:
+                    found.append(hwnd)
+        return True
+    proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)(each)
+    user32.EnumWindows(proc, 0)
+    return found
+
+
+def _prop_types():
+    import ctypes
+
+    class GUID(ctypes.Structure):
+        _fields_ = [('d1', ctypes.c_uint32), ('d2', ctypes.c_uint16), ('d3', ctypes.c_uint16), ('d4', ctypes.c_ubyte * 8)]
+
+    class PKEY(ctypes.Structure):
+        _fields_ = [('fmtid', GUID), ('pid', ctypes.c_uint32)]
+
+    class PROPVARIANT(ctypes.Structure):       # only the string kind (VT_LPWSTR) is used here
+        _fields_ = [('vt', ctypes.c_uint16), ('r1', ctypes.c_uint16), ('r2', ctypes.c_uint16), ('r3', ctypes.c_uint16),
+                    ('p', ctypes.c_void_p), ('pad', ctypes.c_void_p)]
+    return GUID, PKEY, PROPVARIANT
+
+
+def _guid(GUID, text):
+    import uuid
+    return GUID.from_buffer_copy(uuid.UUID(text).bytes_le)
+
+
+def label_window(hwnd, command, icon):
+    """Tell Windows this window is Derby Deck: its id, the command that starts it, its name and its icon. True if set."""
+    import ctypes
+    from ctypes import wintypes
+    GUID, PKEY, PROPVARIANT = _prop_types()
+    fmt = '9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3'                      # System.AppUserModel.*
+    store = ctypes.c_void_p()
+    get = ctypes.windll.shell32.SHGetPropertyStoreForWindow
+    get.argtypes = [wintypes.HWND, ctypes.POINTER(GUID), ctypes.POINTER(ctypes.c_void_p)]
+    get.restype = ctypes.c_long
+    iid = _guid(GUID, '886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99')         # IPropertyStore
+    if get(hwnd, ctypes.byref(iid), ctypes.byref(store)) != 0 or not store.value:
+        return False
+    vt = ctypes.cast(ctypes.cast(store, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))
+    set_value = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(PKEY), ctypes.POINTER(PROPVARIANT))(vt[6])
+    release = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(vt[2])
+    ok = True
+    try:
+        # the id first, then the three that say how a pin starts it (the command and the name only count together)
+        for pid, text in ((5, WIN_APP_ID), (3, icon + ',0'), (2, command), (4, WIN_TITLE)):
+            buf = ctypes.create_unicode_buffer(text)
+            key = PKEY(_guid(GUID, fmt), pid)
+            val = PROPVARIANT(31, 0, 0, 0, ctypes.addressof(buf), None)     # 31 = VT_LPWSTR
+            ok = set_value(store, ctypes.byref(key), ctypes.byref(val)) == 0 and ok
+    finally:
+        release(store)
+    return ok
+
+
+def _com(on):
+    import ctypes
+    if on:
+        ctypes.windll.ole32.CoInitializeEx(None, 2)
     else:
+        ctypes.windll.ole32.CoUninitialize()
+
+
+LABEL_AT = (0, 3, 8, 20)            # seconds after a window is first seen: the browser writes its own labels as it comes up
+
+
+def label_new_windows(before, wait=28.0):
+    """Label each Derby Deck window that was not there before the browser was started, then again a few times in its
+    first seconds so the browser's own labels do not win. Returns how many windows were labelled."""
+    command, icon = relaunch_command(), os.path.join(HERE, 'barn', 'static', 'barn.ico')
+    if not command or not os.path.isfile(icon):
+        return 0
+    _com(True)
+    seen, done, end = {}, {}, time.time() + wait
+    try:
+        while time.time() < end:
+            now = time.time()
+            for hwnd in _deck_windows():
+                if hwnd in before:
+                    continue
+                first = seen.setdefault(hwnd, now)
+                n = done.get(hwnd, 0)
+                if n < len(LABEL_AT) and now - first >= LABEL_AT[n] and label_window(hwnd, command, icon):
+                    done[hwnd] = n + 1
+            time.sleep(1.0)
+    finally:
+        _com(False)
+    return len(done)
+
+
+def open_window(url):
+    """Open the app window. Returns the thread that labels it for the taskbar (Windows), or None."""
+    b = find_browser()
+    if not b:
         import webbrowser
         webbrowser.open(url)
+        return None
+    before = set()
+    if os.name == 'nt':
+        try:
+            before = set(_deck_windows())
+        except Exception:
+            before = None                                   # could not look: leave the windows alone
+    subprocess.Popen([b, '--app=' + url, '--window-size=1600,1000'])
+    if os.name != 'nt' or before is None:
+        return None
+
+    def run():
+        try:
+            label_new_windows(before)
+        except Exception:
+            pass                                            # the window still works; only its taskbar button is plain
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    return t
 
 
 def already_running(port=PORT):
@@ -183,7 +322,9 @@ def main():
     stop = os.path.join(folder, STOP_FILE)
     if already_running():                                    # started twice: show the one that is running, start nothing new
         print('Derby Deck is already running. Opening its window.', flush=True)
-        open_window('http://127.0.0.1:%d/' % PORT)
+        t = open_window('http://127.0.0.1:%d/' % PORT)
+        if t:
+            t.join(30)                                       # stay just long enough to label the new window
         return
     try:
         app, srv = BS.start(folder, port=PORT)

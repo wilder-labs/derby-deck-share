@@ -406,6 +406,40 @@ class App:
                 os.replace(tmp, self._seenfile())
             return {'ok': True, 'marks': dict(book)}
 
+    # ---- Skip for today: horses the player passed over on the mat. Kept in this copy's data folder (skip.json) as one
+    # day and the horse numbers skipped on it, so every window of the copy agrees. A newer day starts the list again.
+    # Horse numbers only; nothing is read from or sent to the site.
+    SKIP_MAX = 600
+
+    def skip_book(self, day, hid=None, on=True):
+        day = str(day or '')
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day):
+            raise ValueError('Bad day.')
+        with self.clock:
+            if not hasattr(self, 'skipbook'):
+                d = {}
+                try:
+                    with open(os.path.join(self.folder, 'skip.json'), encoding='utf-8') as f:
+                        d = json.load(f)
+                except (OSError, ValueError):
+                    d = {}
+                ok = isinstance(d, dict) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(d.get('day', ''))) and isinstance(d.get('ids'), list)
+                self.skipbook = {'day': d['day'], 'ids': [x for x in d['ids'] if isinstance(x, str) and ID.match(x)][:self.SKIP_MAX]} if ok else {'day': '', 'ids': []}
+            book, changed = self.skipbook, False
+            if day > book['day']:                         # a new day: yesterday's skips are over
+                book['day'], book['ids'], changed = day, [], bool(book['ids']) or hid is not None
+            if hid is not None and day == book['day']:    # a window still on an older day changes nothing
+                if on and hid not in book['ids'] and len(book['ids']) < self.SKIP_MAX:
+                    book['ids'].append(hid); changed = True
+                elif not on and hid in book['ids']:
+                    book['ids'].remove(hid); changed = True
+            if changed:
+                tmp = os.path.join(self.folder, 'skip.json.tmp')
+                with open(tmp, 'w', encoding='utf-8') as f:
+                    json.dump(book, f)
+                os.replace(tmp, os.path.join(self.folder, 'skip.json'))
+            return {'ok': True, 'day': book['day'], 'ids': list(book['ids'])}
+
     # ---- custom stable lists: lists the player names and fills, to sort a stable into homebreds, keepers,
     # to sell and so on. Kept in this copy's data folder (lists.json): list names, colours and horse numbers only.
     # Nothing is read from or sent to the site. Capped so a copy's file stays small whatever a player does: 20 lists,
@@ -1920,6 +1954,11 @@ def make_handler(app):
                 if not ID.match(hid):
                     raise ValueError('That is not a horse number.')
                 return app.hall_save(hid) if path.endswith('save') else app.hall_remove(hid, a.get('confirm'))
+            if path == '/api/skip':                       # skip.json only, nothing to the site
+                hid = a.get('id')
+                if hid is not None and not (isinstance(hid, str) and ID.match(hid)):
+                    raise ValueError('That is not a horse number.')
+                return app.skip_book(a.get('day'), hid, a.get('on') is True)
             if path == '/api/seen':                       # seen.json only, nothing to the site
                 if not isinstance(a.get('marks', {}), dict):
                     raise ValueError('Bad marks.')
