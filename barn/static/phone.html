@@ -1196,6 +1196,7 @@ function yardGroupsP() {
     else if (g === 'farm') G[g].sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
     else if (g === 'ent') G[g].sort((a, b) => (pEntDay(a) || '9') .localeCompare(pEntDay(b) || '9') || byName(a, b));
     else if (g === 'untr' || g === 'auc') G[g].sort(byName);
+    else if (g === 'ready') G[g].sort((a, b) => (a.health === 'sharp' ? 0 : 1) - (b.health === 'sharp' ? 0 : 1) || days(b) - days(a) || byName(a, b));   // sharp first
     else G[g].sort((a, b) => days(b) - days(a) || byName(a, b));
   }
   return { G, kept: kept.length, total: S.horses.horses.length };

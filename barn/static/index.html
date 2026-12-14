@@ -5763,7 +5763,8 @@ function yardSort(l, g) {
   if (o === 'days') return l.sort((a, b) => days(b) - days(a) || byName(a, b));
   if (o === 'name') return l.sort(byName);
   if (o === 'cond') { const cl = h => clashOf(h) ? 0 : 1, ci = h => { const k = COND_ORDER.indexOf(condOf(h).k); return k < 0 ? 99 : k; }; return l.sort((a, b) => ci(a) - ci(b) || cl(a) - cl(b) || days(b) - days(a) || byName(a, b)); }
-  if (['ready', 'work', 'rest', 'leave', 'untr', 'other'].includes(g)) return l.sort((a, b) => days(b) - days(a) || byName(a, b));
+  if (g === 'ready') { const sh = h => h.health === 'sharp' ? 0 : 1; return l.sort((a, b) => sh(a) - sh(b) || days(b) - days(a) || byName(a, b)); }   // sharp first, then ready
+  if (['work', 'rest', 'leave', 'untr', 'other'].includes(g)) return l.sort((a, b) => days(b) - days(a) || byName(a, b));
   if (g === 'trainup') return l.sort((a, b) => days(b) - days(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
   if (g === 'farm') return l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
   return l.sort(byName);

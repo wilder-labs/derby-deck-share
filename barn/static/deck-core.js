@@ -411,11 +411,13 @@ function need(h) {
   if (h.plan === 'farmb') return { g: 'leave', hand: 2, tag: 'CAN LEAVE FARM', short: 'CAN LEAVE FARM' };
   if (h.plan === 'farm') return { g: 'farm' };
   if (h.plan === 'auction') return { g: 'auc' };                                     // listed in the auction: nothing to do but wait
-  // A training date still ahead ("Horse is training" on the site): set aside on purpose, so not Ready to race.
-  if (isDate(h.train_date) && h.train_date > ymd(new Date())) return { g: 'trainup' };
+  // A training date still ahead ("Horse is training" on the site). A sharp or ready horse can still race, so he needs
+  // you like any ready horse, with his training date on the strip (Dec 14). Anything else waits under In training.
+  const tr = isDate(h.train_date) && h.train_date > ymd(new Date()), tt = tr ? ' · TRAINING TO ' + shortDate(h.train_date).toUpperCase() : '';
+  if (tr && h.health !== 'sharp' && h.health !== 'ready') return { g: 'trainup' };
   const d = daysOff(h), ds = d == null ? '' : ' · ' + d + (d === 1 ? ' day' : ' days');
-  if (h.health === 'sharp') return { g: 'ready', hand: 0, tag: 'SHARP · NO ENTRY' + (d == null ? '' : ds + ' since race'), short: 'SHARP' + ds };
-  if (h.health === 'ready') return { g: 'ready', hand: 1, tag: 'READY · NO ENTRY' + (d == null ? '' : ds + ' since race'), short: 'READY' + ds };
+  if (h.health === 'sharp') return { g: 'ready', hand: 0, tag: 'SHARP · NO ENTRY' + tt + (d == null ? '' : ds + ' since race'), short: 'SHARP' + ds, training: tr };
+  if (h.health === 'ready') return { g: 'ready', hand: 1, tag: 'READY · NO ENTRY' + tt + (d == null ? '' : ds + ' since race'), short: 'READY' + ds, training: tr };
   if (h.health === 'train') return h.r > 0 ? { g: 'work', hand: 3, tag: 'NEEDS WORK', short: 'NEEDS WORK' } : { g: 'untr', hand: 4, tag: 'UNTRAINED', short: 'UNTRAINED' };
   if (h.health === 'groggy') return { g: 'rest' };
   return { g: 'other' };
@@ -437,7 +439,7 @@ function handList() {
   const skip = new Set(skipIds()), grouped = typeof HAND_GROUPED !== 'undefined' && HAND_GROUPED;
   return S.horses.horses.map(h => {
     const n = need(h);
-    if (n.hand != null) { const g = grouped && HAND_GROUP[n.g]; return { h, n, rank: g ? g[0] : n.hand, grp: g ? g[1] : '', needs: true }; }
+    if (n.hand != null) { const g = grouped && HAND_GROUP[n.g]; return { h, n, rank: g ? g[0] + (n.g === 'ready' && n.hand === 1 ? .5 : 0) : n.hand, grp: g ? g[1] : '', needs: true }; }   // sharp before ready in the desktop wheel too
     // An entered horse never needs you, however he feels: he is booked. A groggy or sick one keeps its '!' on the card
     // and row (clashOf) so it shows, but it is not on the needs list or at the front of the hand (Dec 13).
     const r = HAND_REST[n.g] || HAND_REST.other, e = n.g === 'ent' ? entryOf(h.id) : null;
