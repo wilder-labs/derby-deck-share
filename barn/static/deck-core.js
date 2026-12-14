@@ -807,3 +807,28 @@ const listPillHTML = (x, extra) => `<span class="lpill" style="--lc:${LCOL[x.col
 // every list change goes through here; the answer is the whole new book, and the page redraws what shows lists
 async function listCall(path, body) { const r = await api(path, body); LISTS = r; if (typeof UI !== 'undefined' && UI.lists) UI.lists(path, body); return r; }
 const listPut = (ids, lid, on) => listCall('/api/lists/put', { ids, list: lid, on: !!on });
+
+// ---------- shared by the table and the phone: how well a race fits a horse, and the day's skips
+// The three fit marks. tick: in the money in half or more of 3 or more starts. cross: under a third. dot: fewer than 3 starts, or in between.
+function fitMark(a) { if (!a || a[0] < 3) return 'm'; const itm = a[1] + a[2] + a[3]; return 2 * itm >= a[0] ? 'y' : 3 * itm < a[0] ? 'n' : 'm'; }
+function fitFor(race, f) {
+  const sk = SURFKEY(race.surface), route = isRoute(race.dist), sp = f.split;
+  const line = (label, a) => { const mk = fitMark(a); return [mk, label, a ? a.join('-') + (a[0] < 3 ? `, ${a[0]} start${a[0] === 1 ? '' : 's'}` : '') : 'record not read']; };
+  const out = [];
+  out.push(sk ? line(SURFREC[sk], sp && sp[SURFREC[sk]]) : ['m', 'Surface', 'not listed']);
+  out.push(route == null ? ['m', 'Trip', 'not listed'] : line(route ? 'Route' : 'Sprint', sp && sp[route ? 'Routes' : 'Sprint']));
+  const a = LEVEL(race.type), b = f.lastRace ? LEVEL(f.lastRace.race) : null;
+  out.push(['m', 'Class', !f.lastRace ? (f.raced ? 'last race not read' : 'first start') : a == null || b == null ? 'not compared' : a > b ? 'up from last' : a < b ? 'down from last' : 'same as last']);
+  return out;
+}
+// ---------- Skip for today. The mat's Next horse passes a skipped horse by; the horse itself stays where it is. The
+// copy keeps the day's skips (skip.json), so every window of it agrees. Horse numbers only; nothing goes to the site.
+const SKIPD = { day: '', ids: new Set() };
+const skipToday = id => SKIPD.day === ymd(new Date()) && SKIPD.ids.has(id);
+function skipTake(got) { const day = ymd(new Date()); SKIPD.day = day; SKIPD.ids = new Set(got && got.day === day ? got.ids || [] : []); }
+async function syncSkip() { try { skipTake(await api('/api/skip', { day: ymd(new Date()) }, true)); } catch (e) {} }
+async function skipSet(id, on) {
+  const day = ymd(new Date()); if (SKIPD.day !== day) { SKIPD.day = day; SKIPD.ids = new Set(); }
+  if (on) SKIPD.ids.add(id); else SKIPD.ids.delete(id);
+  try { skipTake(await api('/api/skip', { day, id, on: !!on }, true)); } catch (e) {}
+}

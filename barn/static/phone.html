@@ -38,13 +38,13 @@ a{color:var(--brass)}
 #app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-top:var(--top);background:var(--bg)}
 #top{flex:none;min-height:56px;display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 16px}
 #top h1{margin:0;font-family:var(--disp);font-weight:400;font-size:20px;line-height:24px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#top .sub{font-size:12px;line-height:16px;color:var(--mute)}
+#top .sub{font-size:13px;line-height:16px;color:var(--mute)}
 #top .who{min-width:0;flex:1}
 #top.tight{padding:4px}
 #top .helpq{flex:none;display:grid;place-items:center;width:44px;height:44px;color:inherit;text-decoration:none}
 #top .helpq::after{content:"?";display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line, rgba(255,255,255,.25));font-weight:800;font-size:15px}
 .icon{flex:none;width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center;border-radius:12px}
-.age{flex:none;height:48px;min-width:48px;justify-content:center;display:flex;align-items:center;gap:8px;padding:0 8px;background:none;border:0;color:var(--mute);font-weight:500;font-size:12px;border-radius:12px}
+.age{flex:none;height:48px;min-width:48px;justify-content:center;display:flex;align-items:center;gap:8px;padding:0 8px;background:none;border:0;color:var(--mute);font-weight:500;font-size:13px;border-radius:12px}
 .age i{width:8px;height:8px;border-radius:4px;background:var(--up)}.age.busy i{background:var(--brass);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.3}}
 #view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -52,28 +52,28 @@ a{color:var(--brass)}
 
 /* tabs */
 #tabs{flex:none;display:flex;height:calc(64px + var(--bot));padding-bottom:var(--bot);background:var(--deep);border-top:1px solid var(--panel)}
-#tabs button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);font-size:11px;font-weight:600;position:relative}
+#tabs button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);font-size:13px;font-weight:600;position:relative}
 #tabs button span.ic{width:56px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center}
 #tabs button[aria-current=page]{color:var(--brass)}#tabs button[aria-current=page] span.ic{background:var(--panel)}
-#tabs .badge{position:absolute;top:6px;left:50%;margin-left:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brass);color:var(--brass-ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#tabs .badge{position:absolute;top:6px;left:50%;margin-left:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brass);color:var(--brass-ink);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
 
 /* Today */
 .strip{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);min-height:64px;margin:4px 12px;padding:8px 12px;background:var(--panel);border:0;border-radius:12px;text-align:left}
 .strip .pile{position:relative;width:64px;height:50px;flex:none}
 .strip .pile i{position:absolute;top:2px;width:34px;height:46px;border:2px solid var(--brass);border-radius:4px;background:var(--line)}
 .strip .pile i:nth-child(1){left:0;transform:rotate(-8deg)}.strip .pile i:nth-child(2){left:14px;top:0}
-.strip .pile i:nth-child(3){left:28px;transform:rotate(8deg);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-style:normal;font-size:12px;color:var(--brass)}
+.strip .pile i:nth-child(3){left:28px;transform:rotate(8deg);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-style:normal;font-size:13px;color:var(--brass)}
 .strip b{display:block;font-family:var(--disp);font-weight:400;font-size:18px;line-height:22px;letter-spacing:.03em;color:var(--brass)}
-.strip small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.strip small{display:block;font-size:13px;line-height:16px;color:var(--mute)}
 .strip .t{flex:1;min-width:0}
-.lab{padding:10px 16px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--mute)}
+.lab{padding:10px 16px 6px;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--mute)}
 .chips{display:flex;gap:8px;padding:0 16px 8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:1 0 172px;max-width:240px;min-width:0;min-height:60px;display:flex;gap:8px;align-items:center;padding:8px;background:var(--panel);border:0;border-radius:10px;text-align:left}
 .chip .th{width:32px;height:44px;padding:0;border-radius:3px;background:var(--line)}.chip .th img{width:32px;height:44px;border-radius:3px}
 .chip .t{min-width:0;display:block}.chip b{display:block;font-size:13px;font-weight:600;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip small{display:block;font-size:11px;line-height:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip small.when{color:var(--brass);font-weight:600}
-.gh{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 0 16px;background:var(--deep);border-top:1px solid var(--panel);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mute);position:sticky;top:0;z-index:2}
-.gh button{min-height:36px;padding:0 10px;border:0;background:none;color:var(--brass);font-size:12px;font-weight:600;letter-spacing:0;display:flex;align-items:center;gap:4px;border-radius:8px}
+.chip small{display:block;font-size:13px;line-height:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip small.when{color:var(--brass);font-weight:600}
+.gh{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 0 16px;background:var(--deep);border-top:1px solid var(--panel);font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--mute);position:sticky;top:0;z-index:2}
+.gh button{min-height:36px;padding:0 10px;border:0;background:none;color:var(--brass);font-size:13px;font-weight:600;letter-spacing:0;display:flex;align-items:center;gap:4px;border-radius:8px}
 .gh .pill{margin-right:10px;letter-spacing:0}
 .row{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:2px 16px;border:0;border-bottom:1px solid var(--panel);background:none;text-align:left}
 .row:active,.chip:active,.strip:active,.more button:active{background:#22386180}
@@ -83,22 +83,22 @@ a{color:var(--brass)}
 .row .t{flex:1;min-width:0;display:block}
 .row .nm{display:block;font-family:var(--disp);font-size:18px;line-height:22px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .ln{display:flex;gap:6px;align-items:center;margin-top:2px;min-width:0}
-.row .ln span.s{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{flex:none;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.row .ln span.s{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{flex:none;font-size:13px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap}
 .pill.go{background:var(--go-bg);color:var(--go)}.pill.rest{background:var(--rest-bg);color:var(--rest)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
 .wstar{color:#d4a017}.whys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .pill.cnd{background:var(--cc);color:#fff;font-weight:800;letter-spacing:.03em}.pill.cnd.dull{background:#e5e7eb;color:#374151}
 #view .row.cnd{box-shadow:inset 5px 0 0 var(--cc)}
-.flag{flex:none;font-style:normal;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:4px;border:1.5px solid currentColor;color:#15803d;background:#fff}.flag.bad{color:#b91c1c}
+.flag{flex:none;font-style:normal;font-size:13px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:4px;border:1.5px solid currentColor;color:#15803d;background:#fff}.flag.bad{color:#b91c1c}
 .card.cnd .front{box-shadow:inset 0 0 0 4px var(--cc),inset 0 0 0 5px rgba(255,255,255,.7)}
 .c-cnd{flex:none;margin:8px 12px 0;border-radius:8px;background:var(--cc);color:#fff;display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:14px}
 .c-cnd b{font-weight:900;letter-spacing:.05em;flex:none}.c-cnd span{font-weight:600;opacity:.95;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c-cnd i{flex:none;font-style:normal;background:#fff;color:#10141c;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px}.c-cnd i.bad{color:#b91c1c}
+.c-cnd i{flex:none;font-style:normal;background:#fff;color:#10141c;border-radius:999px;font-size:13px;font-weight:800;padding:2px 8px}.c-cnd i.bad{color:#b91c1c}
 .c-cnd.dull{background:#e5e7eb;color:#374151}
 .aucst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:3;background:#f5c84c;color:#2a1e05;border:2px solid #2a1e05;border-radius:6px;padding:4px 12px;font:800 16px/1 var(--disp,Oswald),sans-serif;letter-spacing:.08em;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.35)}
-.in.h3 .c-cnd{margin-top:6px;padding:5px 9px;font-size:13px}.in.h5 .c-cnd{margin-top:4px;padding:3px 8px;font-size:12px}.in.h6 .c-cnd{margin:3px 10px 0;padding:2px 7px;font-size:11px}
+.in.h3 .c-cnd{margin-top:6px;padding:5px 9px;font-size:13px}.in.h5 .c-cnd{margin-top:4px;padding:3px 8px;font-size:13px}.in.h6 .c-cnd{margin:3px 10px 0;padding:2px 7px;font-size:13px}
 .pill.sharp{background:var(--sharp-bg);color:var(--sharp)}.pill.brass{background:var(--brass);color:var(--brass-ink)}
-.fig{flex:none;text-align:right}.fig small{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--mute)}
+.fig{flex:none;text-align:right}.fig small{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--mute)}
 .fig b{font-family:var(--disp);font-weight:400;font-size:22px;line-height:26px}.fig span{display:inline-flex;align-items:center;gap:4px}
 .note{margin:16px;padding:14px 16px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.45}
 .note h2{margin:0 0 6px;font-family:var(--disp);font-weight:400;font-size:20px;letter-spacing:.03em}
@@ -173,19 +173,19 @@ a{color:var(--brass)}
 .in{flex:1;min-width:0;border-radius:13px;background:var(--card);color:var(--ink);overflow:hidden;display:flex;flex-direction:column}
 .c-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 8px}
 .c-name{font-family:var(--disp);font-size:max(14px,calc(var(--n,27px) * var(--nk,1)));line-height:1.02;letter-spacing:.3px;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-.c-top .pill{font-size:12px;letter-spacing:.6px;padding:5px 10px;border-radius:999px}
+.c-top .pill{font-size:13px;letter-spacing:.6px;padding:5px 10px;border-radius:999px}
 .c-pic{position:relative;flex:1;min-height:96px;margin:0 8px;border-radius:9px;overflow:hidden;background:#e7ebf1;display:flex;align-items:center;justify-content:center}
 .c-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
-.c-pic svg.shoe{width:64px;height:64px;opacity:.45}.c-pic .nopic{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:var(--ink2)}
-.c-pic .best{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--on);font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 7px;border-radius:4px}
-.c-pic .foil{position:absolute;right:8px;top:8px;background:var(--brass);color:var(--brass-ink);font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 7px;border-radius:4px}
+.c-pic svg.shoe{width:64px;height:64px;opacity:.45}.c-pic .nopic{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:var(--ink2)}
+.c-pic .best{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--on);font-size:13px;font-weight:700;letter-spacing:.8px;padding:3px 7px;border-radius:4px}
+.c-pic .foil{position:absolute;right:8px;top:8px;background:var(--brass);color:var(--brass-ink);font-size:13px;font-weight:700;letter-spacing:.8px;padding:3px 7px;border-radius:4px}
 .c-pic .surf{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--rule)}
 .c-pic .surf.dirt{background:var(--dirt)}.c-pic .surf.turf{background:var(--turf)}.c-pic .surf.poly{background:var(--poly)}
 .c-who{flex:none;padding:8px 14px 0;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c-held{flex:none;margin:6px 8px 0;padding:6px 8px;border-radius:6px;background:var(--sharp-bg);color:var(--sharp);font-size:12px;font-weight:600}
+.c-held{flex:none;margin:6px 8px 0;padding:6px 8px;border-radius:6px;background:var(--sharp-bg);color:var(--sharp);font-size:13px;font-weight:600}
 .c-stats{flex:none;display:grid;grid-template-columns:auto 1px 1fr;gap:12px;align-items:end;padding:6px 14px 0}
 .c-stats .rule{height:54px;background:var(--rule)}
-.k{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
+.k{font-size:13px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
 .c-fig b{font-family:var(--disp);font-weight:400;font-size:52px;line-height:1}.c-fig span{display:flex;align-items:center;gap:2px}
 .c-fig b.none{font-size:30px;color:var(--ink2)}
 .c-stats dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -193,7 +193,7 @@ a{color:var(--brass)}
 .c-l5{flex:none;display:flex;align-items:center;gap:6px;padding:10px 14px 0;min-height:36px}
 .c-l5 i{width:26px;height:26px;border-radius:5px;background:var(--rest-bg);color:var(--rest);font-style:normal;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .c-l5 i.w{background:var(--go-bg);color:var(--go)}.c-l5 span{font-size:13px;color:var(--ink2)}
-.c-foot{flex:none;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--rule);font-size:11px;color:var(--ink2)}
+.c-foot{flex:none;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink2)}
 .c-foot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c-foot b{flex:none}
 /* A card is a fixed size and what is printed on it is not. On a small or zoomed page fitFront() tightens the front a
    step at a time and stops as soon as all of it is on the card: w1 to w3 while the numbers run off the side, then h1 to
@@ -201,8 +201,8 @@ a{color:var(--brass)}
    so where two steps set the same thing the tighter one wins. */
 .in.w1 .c-fig b,.in.h1 .c-fig b,.in.w1 .r-big,.in.h1 .r-big{font-size:40px}.in.w1 .c-fig b.none,.in.h1 .c-fig b.none{font-size:26px}.in.w1 .c-stats .rule,.in.h1 .c-stats .rule{height:42px}
 .in.w1 .c-stats,.in.w1 .r-stats{gap:8px}.in.w1 .c-stats dl{gap:4px 8px}
-.in.w2 .c-fig b,.in.h5 .c-fig b,.in.w2 .r-big,.in.h5 .r-big{font-size:34px}.in.w2 .c-stats dl{font-size:12px}.in.w2 .c-stats,.in.w2 .r-stats{padding-left:10px;padding-right:10px}.in.w2 .r-stats small,.in.w2 .r-stats p{font-size:12px}
-.in.w3 .c-fig b,.in.w3 .r-big{font-size:30px}.in.w3 .c-stats dl{font-size:11px;gap:4px 6px}.in.w3 .c-stats{gap:6px}.in.w3 .c-stats .k{letter-spacing:.4px}
+.in.w2 .c-fig b,.in.h5 .c-fig b,.in.w2 .r-big,.in.h5 .r-big{font-size:34px}.in.w2 .c-stats dl{font-size:13px}.in.w2 .c-stats,.in.w2 .r-stats{padding-left:10px;padding-right:10px}.in.w2 .r-stats small,.in.w2 .r-stats p{font-size:13px}
+.in.w3 .c-fig b,.in.w3 .r-big{font-size:30px}.in.w3 .c-stats dl{font-size:13px;gap:4px 6px}.in.w3 .c-stats{gap:6px}.in.w3 .c-stats .k{letter-spacing:.4px}
 .in.h1 .c-top{padding:8px 12px 6px}.in.h1 .c-l5{padding-top:6px}.in.h1 .c-foot{margin-top:6px}.in.h1 .r-stats{padding-top:6px}.in.h1 .r-chg{margin-top:6px}
 .in.h2{--nk:.86}.in.h2 .c-who{padding-top:5px}.in.h2 .c-foot{padding-top:5px;padding-bottom:5px}.in.h2 .r-race{padding-top:6px}
 .in.h3{--nk:.76}.in.h3 .c-pic{min-height:80px}
@@ -211,14 +211,15 @@ a{color:var(--brass)}
 .in.h6{--nk:.64}
 .bk{padding:12px 14px;overflow-y:auto}
 .bk h3{margin:0 0 2px;font-family:var(--disp);font-weight:400;font-size:22px;letter-spacing:.3px;overflow-wrap:anywhere}
-.bk h4{margin:12px 0 4px;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
+.bk h4{margin:12px 0 4px;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
 .bk table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.bk td,.bk th{padding:5px 4px;border-bottom:1px solid #e3e7ee;text-align:right;white-space:nowrap}.bk th{font-size:10px;letter-spacing:.6px;color:var(--ink2);font-weight:700}
+.bk td,.bk th{padding:5px 4px;border-bottom:1px solid #e3e7ee;text-align:right;white-space:nowrap}.bk th{font-size:13px;letter-spacing:.6px;color:var(--ink2);font-weight:700}
 .bk td:first-child,.bk th:first-child{text-align:left}
 .bk td.sf{padding-left:10px;border-left:4px solid var(--rule)}.bk td.sf.dirt{border-left-color:var(--dirt)}.bk td.sf.turf{border-left-color:var(--turf)}.bk td.sf.poly{border-left-color:var(--poly)}
-.bk p{margin:8px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.4}
-.hint{flex:none;display:flex;justify-content:space-between;gap:8px;padding:4px 20px 6px;font-size:12px;color:var(--mute);min-height:26px}
+.bk p{margin:8px 0 0;font-size:13px;color:var(--ink2);line-height:1.4}
+.hint{flex:none;display:flex;justify-content:space-between;gap:8px;padding:4px 20px 6px;font-size:13px;color:var(--mute);min-height:26px}
 .hint span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{align-items:center}.hint .linkb{margin:0;min-height:40px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}.hint .linkb.skp{color:#fff;border:1px solid #33416a;border-radius:20px;padding:0 14px}
 .linkb{flex:none;min-height:36px;margin:-8px -8px -8px 0;padding:0 8px;border:0;background:none;color:var(--brass);font-size:13px;font-weight:600;border-radius:8px}
 #bar{flex:none;padding:10px 20px 8px;background:var(--deep);border-top:1px solid var(--panel);display:flex;flex-direction:column;gap:8px}
 #bar .btn.do{width:100%;min-height:52px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -229,18 +230,18 @@ a{color:var(--brass)}
 .fdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 10px}
 .fdgrid .fd:only-child{grid-column:1/-1}
 .fd{min-width:0;min-height:196px;padding:10px 12px 12px;border-radius:14px;background:#294574;border:3px solid var(--brass);display:flex;flex-direction:column;gap:3px}
-.fd-h{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.6px;color:#f0d48a;white-space:nowrap}
-.fd-h i{flex:none;width:24px;height:24px;border-radius:12px;border:2px solid var(--brass);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-style:normal;font-weight:400;font-size:10px;letter-spacing:0}
+.fd-h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.6px;color:#f0d48a;white-space:nowrap}
+.fd-h i{flex:none;width:24px;height:24px;border-radius:12px;border:2px solid var(--brass);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-style:normal;font-weight:400;font-size:13px;letter-spacing:0}
 .fd h3{margin:4px 0 0;font-family:var(--disp);font-weight:400;font-size:clamp(17px,5vw,20px);line-height:1.2;letter-spacing:.02em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-.fd .r1{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd .r2{font-size:11px;line-height:15px;color:#dbe3f0}
-.fd .bad{margin-top:4px;font-size:12px;line-height:1.35;font-weight:600;color:#ffe1dc}
+.fd .r1{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd .r2{font-size:13px;line-height:15px;color:#dbe3f0}
+.fd .bad{margin-top:4px;font-size:13px;line-height:1.35;font-weight:600;color:#ffe1dc}
 .fd .acts{margin-top:auto;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .fd .acts .btn{min-height:44px;padding:0 4px;font-size:13px;border-radius:8px;display:flex;align-items:center;justify-content:center}
 .fd .acts .btn.rp{border:1px solid var(--brass);background:var(--bg)}
 .btn.do .spin{border-color:var(--brass-ink);border-top-color:transparent}
 .lnk{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .rcard{padding:8px 20px 0;perspective:1400px}
-.rcard .card{height:max(400px,min(calc(min(100vw,480px) * .4 + 396px),calc(100dvh - var(--top) - var(--bot) - 176px)))}   /* no taller than the room between the header and the tabs, with its "Put it away" line */
+.rcard .card{height:max(392px,min(calc(min(100vw,480px) * .4 + 396px),calc(100dvh - var(--top) - var(--bot) - 184px)))}   /* no taller than the room between the header and the tabs, with its "Put it away" line */
 .card:not(.flipped) .face.back,.card.flipped .face.front{pointer-events:none}
 .r-race{flex:none;padding:10px 14px 0;min-width:0}.r-race b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r-race span{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
 .r-stats{flex:none;display:grid;grid-template-columns:1fr 1px 1fr;gap:12px;padding:10px 14px 0}
@@ -248,13 +249,13 @@ a{color:var(--brass)}
 .r-big{font-family:var(--disp);font-size:clamp(40px,12.5vw,54px);line-height:1}
 .r-stats small{font-size:13px;color:var(--ink2);white-space:nowrap}
 .r-stats p{margin:4px 0 0;font-size:13px;font-weight:600;min-height:17px}
-.r-chg{flex:none;width:calc(100% - 28px);margin:8px 14px 0;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
-.r-chg caption{text-align:left;padding-bottom:3px;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
+.r-chg{flex:none;width:calc(100% - 28px);margin:8px 14px 0;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.r-chg caption{text-align:left;padding-bottom:3px;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
 .r-chg td{padding:3px 0;border-top:1px solid #e3e7ee;vertical-align:top}.r-chg td:first-child{color:var(--ink2);padding-right:10px;white-space:nowrap}.r-chg td:last-child{text-align:right;font-weight:600}
 .bk .rl{margin:2px 0 0}
 .calls{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding:6px 0;text-align:center;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
-.calls small{display:block;font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--ink2)}.calls b{font-size:16px}.calls sup{font-size:10px;font-weight:600}
-.ohead{display:flex;justify-content:space-between;margin-top:12px;padding-bottom:3px;border-bottom:1px solid var(--ink);font-size:10px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
+.calls small{display:block;font-size:13px;font-weight:700;letter-spacing:.8px;color:var(--ink2)}.calls b{font-size:16px}.calls sup{font-size:13px;font-weight:600}
+.ohead{display:flex;justify-content:space-between;margin-top:12px;padding-bottom:3px;border-bottom:1px solid var(--ink);font-size:13px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
 .ohead i{display:inline-block;font-style:normal;text-align:right;width:44px}
 .ofin{display:flex;align-items:center;gap:8px;min-height:32px;margin:0 -14px;padding:0 14px;border-bottom:1px solid var(--rule);font-size:13.5px;font-variant-numeric:tabular-nums}
 .ofin.me{background:var(--sharp-bg);font-weight:700}
@@ -267,10 +268,10 @@ a{color:var(--brass)}
 .ghn{margin-right:10px;font-weight:500;letter-spacing:0}
 .rrow{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:4px 16px;border:0;border-bottom:1px solid var(--panel);background:none;text-align:left}
 .rrow:active{background:#22386180}
-.rrow .f{flex:none;width:44px;text-align:center;font-family:var(--disp);font-size:19px;line-height:22px}.rrow .f small{display:block;font:600 10px/12px var(--text);color:var(--mute)}
+.rrow .f{flex:none;width:44px;text-align:center;font-family:var(--disp);font-size:19px;line-height:22px}.rrow .f small{display:block;font:600 13px/16px var(--text);color:var(--mute)}
 .rrow.won .f{color:var(--brass)}
 .rrow .t{flex:1;min-width:0;display:block}.rrow .nm{display:block;font-family:var(--disp);font-size:16px;line-height:20px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rrow .s{display:block;margin-top:2px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .s{display:block;margin-top:2px;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* find a race, and the entry sheet */
 .fchips{display:flex;gap:8px;padding:8px 16px;overflow-x:auto;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
@@ -282,8 +283,8 @@ a{color:var(--brass)}
 .race .sb{flex:none;width:4px;align-self:stretch;margin:6px 0;border-radius:2px;background:var(--line)}.race .sb.dirt{background:var(--dirt)}.race .sb.turf{background:#4fae6a}.race .sb.poly{background:#a48be0}
 .race .t{flex:1;min-width:0;display:block}
 .race .nm{display:block;font-family:var(--disp);font-size:17px;line-height:21px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.race .s{display:block;font-size:12px;line-height:16px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.race .s b{font-weight:700;color:var(--on)}
-.race .amt{flex:none;text-align:right;font-variant-numeric:tabular-nums}.race .amt b{display:block;font-size:14px;font-weight:600}.race .amt small{display:block;font-size:11px;color:var(--mute)}.race .amt small.ep{font-size:12px}.race .amt small.ep b{display:inline;font-size:inherit;font-weight:700;color:inherit}
+.race .s{display:block;font-size:13px;line-height:16px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.race .s b{font-weight:700;color:var(--on)}
+.race .amt{flex:none;text-align:right;font-variant-numeric:tabular-nums}.race .amt b{display:block;font-size:14px;font-weight:600}.race .amt small{display:block;font-size:13px;color:var(--mute)}.race .amt small.ep{font-size:13px}.race .amt small.ep b{display:inline;font-size:inherit;font-weight:700;color:inherit}
 .sheet.light{background:var(--card);color:var(--ink)}
 .sheet.light p{color:var(--ink2)}
 .sheet.light .btn{background:var(--card);color:var(--ink);border:1.5px solid #8a94a6}.sheet.light .btn.do{border:0;background:var(--brass);color:var(--brass-ink)}
@@ -301,12 +302,12 @@ a{color:var(--brass)}
 .erow .btn.do.arming i{animation:arm 1.2s linear forwards}
 @keyframes arm{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
-#bar .seg.four{grid-template-columns:repeat(4,1fr)}#bar .seg.four button{font-size:12.5px;padding:0 2px}
+#bar .seg.four{grid-template-columns:repeat(4,1fr)}#bar .seg.four button{font-size:13px;padding:0 2px}
 .tq{margin:0 0 12px}.sheet.light .tg{border-color:#8a94a6;color:var(--ink)}.sheet.light .tg[aria-pressed=true]{border-color:var(--brass);color:var(--brass-ink)}.sheet.light .tg:disabled{opacity:.5}
-.cf h3{margin:14px 0 6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+.cf h3{margin:14px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
 .tgs{display:flex;flex-wrap:wrap;gap:8px}
 .row .ld{flex:none;display:inline-flex;gap:3px}.row .ld i{width:8px;height:8px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
-.c-pic .lchip{position:absolute;left:8px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 16px);min-height:28px;padding:0 10px;border:0;border-radius:14px;background:rgba(16,20,28,.72);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-pic .lchip{position:absolute;left:8px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 16px);min-height:28px;padding:0 10px;border:0;border-radius:14px;background:rgba(16,20,28,.72);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-pic .lchip i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
 .lrows{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .lrows .tg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:12px}
@@ -349,11 +350,12 @@ b.on{color:var(--on)}.bcost{font-size:14px;color:var(--mute);margin:0 0 8px;text
 .erowb .mstar{font-style:normal;color:#d99a00}
 .stchips{display:flex;gap:8px;padding:8px 16px;overflow-x:auto;scrollbar-width:none}.stchips::-webkit-scrollbar{display:none}
 .stchips button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #5a6f96;background:none;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
-@media (max-width:380px){.stchips{gap:6px;padding:8px 12px}.stchips button{padding:0 9px}}
+@media (max-width:380px){.stchips{gap:6px;padding:8px 12px}.stchips button{padding:0 9px}
+  .row{gap:8px;padding:2px 10px}.row .ln{gap:4px}.row .ln .pill{padding:2px 4px}.fig b{font-size:20px}.row .th{width:40px}.row .th img{width:36px}}
 .stchips button span{color:var(--mute);font-weight:500}
 .stchips button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}.stchips button[aria-pressed=true] span{color:var(--brass-ink);font-weight:700}
-.stchips .flt{min-width:44px;justify-content:center;position:relative}.stchips .flt b{font-size:12px}
-.stline{display:flex;justify-content:space-between;gap:8px;padding:0 16px 8px;font-size:12px;color:var(--mute)}.stline b{color:var(--on);font-weight:600}
+.stchips .flt{min-width:44px;justify-content:center;position:relative}.stchips .flt b{font-size:13px}
+.stline{display:flex;justify-content:space-between;gap:8px;padding:0 16px 8px;font-size:13px;color:var(--mute)}.stline b{color:var(--on);font-weight:600}
 .stlist{position:relative}
 .stlist .row,.stlist .gh{position:absolute;left:0;right:0}
 .stlist .row{height:64px;min-height:0}
@@ -364,21 +366,21 @@ b.on{color:var(--on)}.bcost{font-size:14px;color:var(--mute);margin:0 0 8px;text
 .erowb:active{background:#22386180}
 .erowb .t{flex:1;min-width:0;display:block}
 .erowb .nm{display:block;font-family:var(--disp);font-size:17px;line-height:21px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.erowb .s{display:block;font-size:12px;line-height:16px;color:var(--mute);overflow-wrap:anywhere}.erowb .s b{font-weight:700;color:var(--on)}.erowb .s b.clgc{color:#ffd76a}
-.erowb .amt{flex:none;text-align:right;font-variant-numeric:tabular-nums}.erowb .amt b{display:block;font-size:14px;font-weight:600}.erowb .amt small{display:block;font-size:11px;color:var(--mute)}.rng{display:flex;align-items:flex-end;gap:8px}.rng .fld{flex:1;margin:0}.rng>span{padding-bottom:16px;color:var(--mute);font-size:13px}.rng .btn{flex:none;min-height:52px}.rngn{font-size:12px;color:var(--mute);margin:8px 0 4px}
+.erowb .s{display:block;font-size:13px;line-height:16px;color:var(--mute);overflow-wrap:anywhere}.erowb .s b{font-weight:700;color:var(--on)}.erowb .s b.clgc{color:#ffd76a}
+.erowb .amt{flex:none;text-align:right;font-variant-numeric:tabular-nums}.erowb .amt b{display:block;font-size:14px;font-weight:600}.erowb .amt small{display:block;font-size:13px;color:var(--mute)}.rng{display:flex;align-items:flex-end;gap:8px}.rng .fld{flex:1;margin:0}.rng>span{padding-bottom:16px;color:var(--mute);font-size:13px}.rng .btn{flex:none;min-height:52px}.rngn{font-size:13px;color:var(--mute);margin:8px 0 4px}
 .erowb.shop{padding-left:16px}
 a.btn.sitego{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .erowb.shop .s.av{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .erowb.shop .avs{display:inline-flex;gap:3px}
-.erowb.shop .avs i{font-style:normal;font-size:11px;font-weight:700;line-height:16px;padding:0 5px;border-radius:4px;border:1px solid #5a6f96;color:var(--on)}
+.erowb.shop .avs i{font-style:normal;font-size:13px;font-weight:700;line-height:16px;padding:0 5px;border-radius:4px;border:1px solid #5a6f96;color:var(--on)}
 .erowb.shop .avs i.off{color:var(--mute);border-style:dashed;text-decoration:line-through}
 .erowb .amt.odds b{font-family:var(--disp);font-size:24px;line-height:26px;font-weight:400;letter-spacing:.02em;color:var(--brass)}
 .rlink{width:calc(100% - 24px);min-height:52px;margin:8px 12px 4px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:12px;background:var(--panel);font-size:14px;font-weight:600;text-align:left}
 .fld-list{margin:0 -20px;max-height:46vh;overflow-y:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .fl{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 20px;border-bottom:1px solid var(--line);font-size:13.5px}.fl:last-child{border-bottom:0}
 .fl.me{background:#2f4d82}
-.fl .h{flex:1;min-width:0}.fl .h b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl .h small{display:block;font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fl .r{flex:none;text-align:right;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fl .h{flex:1;min-width:0}.fl .h b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl .h small{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl .r{flex:none;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 
 /* sheets */
 #scrim{position:fixed;inset:0;z-index:20;background:rgba(3,6,12,.66);display:flex;align-items:flex-end;justify-content:center}
@@ -395,27 +397,33 @@ a.btn.sitego{display:flex;align-items:center;justify-content:center;text-decorat
 #yapBan{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top, 0px));z-index:40;display:flex;align-items:stretch;border-radius:14px;background:#14213d;border:2px solid var(--brass);box-shadow:0 12px 30px rgba(0,0,0,.55);overflow:hidden}
 #yapBan[hidden]{display:none}
 #yapBan .yb-go{flex:1;min-width:0;min-height:56px;padding:10px 12px;border:0;background:none;color:var(--on);text-align:left;font:inherit;cursor:pointer}
-#yapBan .yb-h{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--brass)}
+#yapBan .yb-h{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--brass)}
 #yapBan .yb-t{display:block;font-size:14px;line-height:19px;margin-top:2px;overflow-wrap:anywhere}
 #yapBan .yb-x{flex:0 0 48px;border:0;border-left:1px solid #2a3a5e;background:none;color:var(--on);font-size:20px;cursor:pointer}
-.more .ycount{margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--brass);color:#1b1404;font-size:12px;font-weight:800}
+.more .ycount{margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--brass);color:#1b1404;font-size:13px;font-weight:800}
 .ylist{list-style:none;margin:0;padding:0}
 .ylist .yrow{padding:12px 0;border-bottom:1px solid #2a3a5e}
 .ylist .yrow.rznew{box-shadow:inset 3px 0 0 #7fb3ff;padding-left:10px}
 .ylist .ym{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--mute)}
 .ylist .ym b{color:var(--on);font-size:14px}
-.ylist .ysys{font-size:11px;font-weight:800;letter-spacing:.05em;padding:0 6px;border-radius:4px;background:var(--brass);color:#1b1404}
+.ylist .ysys{font-size:13px;font-weight:800;letter-spacing:.05em;padding:0 6px;border-radius:4px;background:var(--brass);color:#1b1404}
 .ylist p{margin:4px 0 0;font-size:15px;line-height:21px;color:var(--on);overflow-wrap:anywhere}
-.ylist small{display:block;margin-top:3px;font-size:12px;color:var(--mute)}
-.ylist .yseen{padding:8px 0 2px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;border-bottom:1px solid #2a3a5e}
-#toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:92%}
+.ylist small{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
+.ylist .yseen{padding:8px 0 2px;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;border-bottom:1px solid #2a3a5e}
+/* the crawl: alerts and notes as one line of their own above the tabs, never over a button */
+#toast{flex:none;display:flex;flex-direction:column}#toast:empty{display:none}
+#toast .msg{display:flex;align-items:center;gap:10px;min-height:40px;margin:0;padding:6px 10px 6px 8px;border:0;border-top:1px solid #8b96aa;border-radius:0;background:linear-gradient(180deg,#f4f6fa,#cfd6e2 55%,#b7c0cf);color:#10141c;font-size:14px;font-weight:700;text-align:left;width:100%;cursor:pointer}
+#toast .msg i{flex:none;font-style:normal;font-size:13px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:5px;background:#16264a;color:#fff}
+#toast .msg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast .msg.open span{white-space:normal;overflow-wrap:anywhere}
+#toast .msg u{flex:none;text-decoration:none;font-size:18px;color:#3a4660;padding:0 4px}
 /* notes, the pedigree, and the two sheets that ask for the horse's name typed out (retire, auction) */
 .sheet.full.light{background:var(--card)}
 .fld textarea{display:block;width:100%;height:36vh;min-height:150px;margin-top:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 16px/1.45 var(--text);resize:none}
 .fld small{display:block;margin-top:5px;font-weight:500;color:var(--mute)}.sheet.light .fld small{color:var(--ink2)}
 #bar .seg .dot{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--brass);vertical-align:middle}
 .sheet .acts hr{width:100%;height:0;border:0;border-top:1px solid var(--line);margin:2px 0}
-.sheet .acts .why{margin:-6px 2px 0;font-size:12.5px;line-height:1.35;color:var(--mute)}
+.sheet .acts .why{margin:-6px 2px 0;font-size:13px;line-height:1.35;color:var(--mute)}
 .pline{font-weight:600;color:var(--on)!important}
 .pup{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:14px;color:var(--mute)}.pup .btn{flex:none;min-height:44px;padding:0 14px}.pup b{color:var(--on);overflow-wrap:anywhere}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ppf{margin:4px 0 8px}.ppsum{margin:0 0 6px;color:var(--mute);font-size:14px}.ppsum b{color:var(--on)}
@@ -425,91 +433,252 @@ a.btn.sitego{display:flex;align-items:center;justify-content:center;text-decorat
 .pph>span{display:flex;align-items:baseline;gap:8px;min-width:0}
 .pph .l1{font-size:15px}.pph .dt{font-weight:700;letter-spacing:.02em;min-width:4.2em}.pph .tk{min-width:2.4em;font-weight:600}.pph .ds{flex:1;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pph .fn{font-weight:700;white-space:nowrap}.pph .fn small{font-weight:400;color:var(--mute)}.pph .spd{min-width:3.4em;text-align:right;font-weight:700}
-.pph .spd.best{color:var(--brass)}.pph .spd i{font-style:normal;font-size:11px;margin-right:2px}
+.pph .spd.best{color:var(--brass)}.pph .spd i{font-style:normal;font-size:13px;margin-right:2px}
 .ppr.won .fn{color:var(--up)}.ppr.grd .l2 b{color:var(--brass)}
 .pph .l2{font-size:13px;color:var(--mute);margin-top:2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pph .l2 b{color:var(--on);font-weight:700}
-.pph .l3{font-size:14px;margin-top:5px;gap:0}.pph .l3>span{min-width:0}.pph .pp{color:var(--mute);font-size:12px;width:3.4em;flex:none}
-.pph .cl{flex:1;white-space:nowrap}.pph .cl sup{font-size:10px;color:var(--mute);margin-left:1px}.pph .tm{flex:1.4;text-align:right;white-space:nowrap}.pph .od{width:3.6em;text-align:right;color:var(--mute)}
+.pph .l3{font-size:14px;margin-top:5px;gap:0}.pph .l3>span{min-width:0}.pph .pp{color:var(--mute);font-size:13px;width:3.4em;flex:none}
+.pph .cl{flex:1;white-space:nowrap}.pph .cl sup{font-size:13px;color:var(--mute);margin-left:1px}.pph .tm{flex:1.4;text-align:right;white-space:nowrap}.pph .od{width:3.6em;text-align:right;color:var(--mute)}
 .ppd{padding:2px 8px 12px 12px}.ppd dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}.ppd dl>div{display:contents}.ppd dt{color:var(--mute)}.ppd dd{margin:0}
-.ppd .rp{display:flex;gap:8px;margin:10px 0 0}.ppd .rp .btn{flex:1}.ppk{font-size:12px;color:var(--mute);margin:10px 0 4px}
+.ppd .rp{display:flex;gap:8px;margin:10px 0 0}.ppd .rp .btn{flex:1}.ppk{font-size:13px;color:var(--mute);margin:10px 0 4px}
 .pedh,.pedg{display:grid;grid-template-columns:.9fr 1fr 1.1fr;gap:4px;margin:0 -8px}
-.pedh{margin-bottom:4px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute)}.pedh span{padding-left:13px}
+.pedh{margin-bottom:4px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--mute)}.pedh span{padding-left:13px}
 .pedg{grid-template-rows:repeat(8,minmax(clamp(46px,6.4vh,64px),auto));margin-bottom:12px}
 .pc{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 6px 4px 9px;border:0;border-left:4px solid #7fb2ff;border-radius:6px;background:var(--panel);color:var(--on);text-align:left;font:inherit;overflow-wrap:anywhere}
 .pc.d{border-left-color:#f3a0bd}
 .pc b{display:block;min-width:0;font-family:var(--disp);font-weight:400;font-size:14px;line-height:17px;letter-spacing:.02em;overflow-wrap:normal}.pc.g1 b{font-size:17px;line-height:21px}
-.pc small{font-size:11px;line-height:15px;color:var(--mute)}
-.pc.main{background:#263a63;box-shadow:inset 0 0 0 2px var(--brass)}.pc .role{font:700 10px/13px var(--text);font-style:normal;letter-spacing:.08em;color:var(--brass)}.pc.main b{color:#fff}
+.pc small{font-size:13px;line-height:15px;color:var(--mute)}
+.pc.main{background:#263a63;box-shadow:inset 0 0 0 2px var(--brass)}
+.pc.main.m-s{background:linear-gradient(180deg,#3d6fd8,#1d4fb0);box-shadow:inset 0 0 0 2px #9db8f0}.pc.main.m-s .role{color:#dbe6ff}
+.pc.main.m-ds{background:linear-gradient(180deg,#f6e09a,#d9aa3a);box-shadow:inset 0 0 0 2px #b8861f}.pc.main.m-ds .role,.pc.main.m-ds b,.pc.main.m-ds small{color:#2a1e05}
+.pc.main.m-dds{background:linear-gradient(180deg,#c24a74,#9a2f50);box-shadow:inset 0 0 0 2px #e79ab5}.pc.main.m-dds .role{color:#ffe0eb}.pc .role{font:700 13px/16px var(--text);font-style:normal;letter-spacing:.08em;color:var(--brass)}.pc.main b{color:#fff}
 .pline{color:var(--brass)!important}
-.pc.none{background:none;box-shadow:inset 0 0 0 1px var(--panel);font-size:12px;color:var(--mute)}
+.pc.none{background:none;box-shadow:inset 0 0 0 1px var(--panel);font-size:13px;color:var(--mute)}
 .pc .go{margin-left:7px;color:var(--brass);font:700 17px/15px var(--text);font-style:normal}
 button.pc:active{background:#223861}
-.pc em,.pinb em{font-style:normal;font-weight:700;font-size:11px;padding:1px 5px;border-radius:4px;background:var(--brass);color:var(--brass-ink);white-space:nowrap}
+.pc em,.pinb em{font-style:normal;font-weight:700;font-size:13px;padding:1px 5px;border-radius:4px;background:var(--brass);color:var(--brass-ink);white-space:nowrap}
 .pinb{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13px;line-height:1.5}
-.pinb .k{display:block;margin-bottom:4px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.pinb .k{display:block;margin-bottom:4px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
 .pinb .r{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}.pinb .r span{font-family:var(--disp);letter-spacing:.02em;overflow-wrap:anywhere}
-.pinb small{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
-.pkey{font-size:12px!important;line-height:1.5!important}
+.pinb small{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.pkey{font-size:13px!important;line-height:1.5!important}
 /* breeding: the slip (Breed), its pickers and the welcome sheet */
-.foal{padding:4px 16px 28px}.flim{margin:6px 0 10px;font-size:12px;color:var(--mute)}.ftop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.ftop .flim{margin:0}.ftop .linkb{margin:0 -8px 0 0;min-height:44px;font-size:14px}.fhint{margin:10px 0;font-size:13px;line-height:1.4;color:var(--mute)}
+.foal{padding:4px 16px 28px}.flim{margin:6px 0 10px;font-size:13px;color:var(--mute)}.ftop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.ftop .flim{margin:0}.ftop .linkb{margin:0 -8px 0 0;min-height:44px;font-size:14px}.fhint{margin:10px 0;font-size:13px;line-height:1.4;color:var(--mute)}
 .fslots{display:flex;flex-direction:column;gap:10px}
 .fslot{position:relative;width:100%;min-height:76px;padding:10px 64px 10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--on);text-align:left;display:block}
-.fslot.empty{border-style:dashed;background:none}.fslot .k{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+.fslot.empty{border-style:dashed;background:none}.fslot .k{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
 .fslot b{display:block;font-family:var(--disp);font-weight:400;font-size:20px;line-height:24px;letter-spacing:.02em;overflow-wrap:anywhere}.fslot.empty b{font-family:var(--text);font-size:15px;font-weight:600;line-height:28px;letter-spacing:0}
-.fslot small{display:block;font-size:12px;line-height:16px;color:var(--mute)}.fslot i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;font-weight:600;color:var(--brass)}.fslot.empty i{font-size:26px;font-weight:300}
+.fslot small{display:block;font-size:13px;line-height:16px;color:var(--mute)}.fslot i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;font-weight:600;color:var(--brass)}.fslot.empty i{font-size:26px;font-weight:300}
 .fopt{margin:0 0 14px}.fopt .k{display:block;margin-bottom:6px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--on)}.fch{display:flex;flex-wrap:wrap;gap:8px}
 .fch button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--on);font-size:14px;font-weight:600}.fch button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
 .foal .fld{color:var(--on)}.fcost{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.fcost b{font-size:20px;color:var(--on);font-variant-numeric:tabular-nums}
 .foal #fGo{width:100%;min-height:56px;font-size:17px}
-.frows{font-size:12.5px;line-height:1.3}.frows div{display:grid;gap:6px;padding:5px 0;border-bottom:1px solid var(--panel)}.frows span{overflow-wrap:anywhere}
+.frows{font-size:13px;line-height:1.3}.frows div{display:grid;gap:6px;padding:5px 0;border-bottom:1px solid var(--panel)}.frows span{overflow-wrap:anywhere}
 .sheet.light .linkb{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .pkstat{margin:0 -20px 8px;padding-left:20px}.sheet.light .pkstat button{border-color:#8a94a6;color:var(--ink)}.sheet.light .pkstat button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pklist{margin:0 -20px}.pk{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:8px 20px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);text-align:left}
-.pk.on{background:#e9edf3}.pk:disabled{opacity:.55}.pk .t{flex:1;min-width:0}.pk b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}.pk small{display:block;font-size:12px;line-height:16px;color:var(--ink2)}
+.pk.on{background:#e9edf3}.pk:disabled{opacity:.55}.pk .t{flex:1;min-width:0}.pk b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}.pk small{display:block;font-size:13px;line-height:16px;color:var(--ink2)}
 .pk .p{flex:none;max-width:42%;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.pknone{margin:0;padding:14px 20px;font-size:13.5px}
 .ff{text-align:center}.ffvid{display:block;width:calc(100% + 40px);margin:-4px -20px 14px;aspect-ratio:16/9;object-fit:cover;background:#000}
-.ff small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--brass)}.ff h2{margin:4px 0 8px}.ff p{margin:0 0 8px;color:var(--mute)}
+.ff small{display:block;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--brass)}.ff h2{margin:4px 0 8px}.ff p{margin:0 0 8px;color:var(--mute)}
 .ffname{font-family:var(--disp);font-size:30px;line-height:34px;letter-spacing:.02em;color:var(--on) !important;overflow-wrap:anywhere}.ffname i{font-family:var(--text);font-style:normal;font-size:13px;color:var(--mute)}
 .ffname.two{font-size:22px;line-height:28px}.ffname.two span{display:block}.ffmsg{font-size:13px}.ff .acts{margin-top:16px}
 /* breeding: sire cards and mares as rows, the sire's page, the mare's sheet */
 .th.grade{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--on)}
-.th.grade b{font-family:var(--disp);font-weight:400;font-size:21px;line-height:22px}.th.grade i{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.th.grade b{font-family:var(--disp);font-weight:400;font-size:21px;line-height:22px}.th.grade i{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
 .sheet.light .th.grade{background:#e9edf3;box-shadow:none;color:var(--ink)}.sheet.light .th.grade i{color:#4a5468}
 .shr,.mar{min-height:78px}.shr .s,.mar .s{white-space:normal;overflow:visible;text-overflow:clip}.shr .amt b,.mar .amt b{font-size:17px;font-weight:700}
-.stchips.sub{padding-top:0}.stchips.sub button{min-height:36px;font-size:12px}.stchips.sub button[aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--on)}
+.stchips.sub{padding-top:0}.stchips.sub button{min-height:36px;font-size:13px}.stchips.sub button[aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--on)}
 .note .nacts{display:flex;gap:10px;flex-wrap:wrap}.note .nacts .btn{flex:1;min-width:120px}
 .shead{display:flex;gap:12px;align-items:center;margin:0 0 12px}.shead .th{width:58px;height:78px}.shead .th img{width:54px;height:74px}
-.stag{margin:0!important;color:var(--on)!important;font-weight:600}.smine{margin:4px 0 0!important;font-size:13px!important}.smine b{color:var(--brass);font-size:11px;letter-spacing:.06em;margin-right:4px}
-.schips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.schips span{padding:4px 9px;border-radius:12px;background:var(--panel);font-size:12px;font-weight:600}
-.slim{font-size:12.5px!important;margin:0 0 8px!important}
-.sh3{margin:18px 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+.stag{margin:0!important;color:var(--on)!important;font-weight:600}.smine{margin:4px 0 0!important;font-size:13px!important}.smine b{color:var(--brass);font-size:13px;letter-spacing:.06em;margin-right:4px}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.schips span{padding:4px 9px;border-radius:12px;background:var(--panel);font-size:13px;font-weight:600}
+.slim{font-size:13px!important;margin:0 0 8px!important}
+.sh3{margin:18px 0 8px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
 .tw{overflow-x:auto;margin:0 -20px 4px;padding:0 20px;scrollbar-width:thin}
-.dt{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:100%}
+.dt{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:100%}
 .dt th{text-align:left;font-weight:600;color:var(--mute);padding:5px 12px 5px 0}.dt td{padding:7px 12px 7px 0;border-top:1px solid var(--panel)}.dt .n{text-align:right}.dt th:not(:first-child){text-align:right}
 .dt tr>:last-child{padding-right:0}
 /* the auction block: lots as rows, the lot sheet's last races */
 .lotr{min-height:88px}.lotr.soon{box-shadow:inset 4px 0 0 var(--dn)}
 .lotr .amt b{font-size:17px;font-weight:700}.lotr .amt small.me{color:var(--up);font-weight:700}
 .lotr .fo{font-style:normal;font-weight:700;color:var(--brass)}
-.lth{margin:4px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#4a5468}
+.lth{margin:4px 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;color:#4a5468}
 .lr{list-style:none;margin:0 0 14px;padding:0;font-variant-numeric:tabular-nums}
 .lr li{border-top:1px solid var(--rule);border-left:4px solid var(--rule);padding:8px 0 8px 10px}.lr li.sf-dirt{border-left-color:var(--dirt)}.lr li.sf-turf{border-left-color:var(--turf)}.lr li.sf-poly{border-left-color:var(--poly)}
 .lr .a{display:flex;align-items:baseline;gap:8px;font-size:15px}.lr .a>b{min-width:4.1em}.lr .tk{min-width:2.2em;font-weight:600}.lr .ds{flex:1;min-width:0;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lr .fn{font-weight:700;white-space:nowrap}.lr .fn small{font-weight:400;color:var(--ink2)}.lr li.won .fn{color:var(--go)}.lr .sp{min-width:3.2em;text-align:right;font-weight:700}
 .lr .b{display:block;margin-top:2px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr .b b{color:var(--ink)}
-.lt{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.lt{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:13px;font-variant-numeric:tabular-nums}
 .lt th{text-align:left;font-weight:600;color:#4a5468;padding:4px 6px 4px 0}.lt td{padding:6px 6px 6px 0;border-top:1px solid var(--rule)}.lt .n{text-align:right;padding-right:0}
 #lotBox p{color:var(--ink2)}
-.msg{border-radius:8px;padding:10px 12px;font-weight:600;font-size:14px;background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.25);color:var(--on)}
+.sheet .msg,.note .msg{border-radius:8px;padding:10px 12px;font-weight:600;font-size:14px;background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.25);color:var(--on)}
 @media (prefers-reduced-motion:reduce){.card,.face{transition:none}.spin,.age.busy i{animation:none}.card[class*=foil-] .face,.card[class*=foil-] .front .in,.card[class*=foil-] .front .in::before,.card[class*=foil-] .front .in::after{animation:none!important}}
 /* search (More, Search): any horse, any player */
 .srform{margin:0 16px 10px}.srform[hidden]{display:none}.srform{padding-right:3px}.srform .srgo{flex:none;width:auto;height:38px;padding:0 16px;border:0;border-radius:19px;background:var(--brass);color:var(--brass-ink);font-size:14px;font-weight:700}
 .lkhall{width:100%;min-height:52px;margin:0 0 10px;font-size:15px;font-weight:600}.hfp{margin:0 0 16px;font-size:14.5px;line-height:1.45;color:var(--ink2)}
 .srr{min-height:84px}.srr .s{white-space:normal;overflow:visible}.srr .fo{font-style:normal;font-weight:700;color:var(--brass)}.srr>svg{flex:none;color:var(--mute)}
 .srmore{display:block;width:calc(100% - 32px);min-height:48px;margin:12px 16px}
-.pshd{margin:14px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#4a5468}.psrec{margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.pshd{margin:14px 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;color:#4a5468}.psrec{margin:0 0 8px;font-size:13px;color:var(--ink2)}
 .pslist{margin:0 -20px 12px;border-top:1px solid var(--rule)}.pslist .pk .t b{font-family:var(--disp);font-weight:400;font-size:17px;letter-spacing:.02em}.pslist .pk .t small+small{margin-top:1px}
 @media (max-height:700px){#view.cardview .hint{display:none}#view.cardview .deck{padding-bottom:8px}#bar{padding-top:6px}#bar .btn.do{min-height:48px}}
+
+/* ---- Round 5: Today (the tote, tonight's posts, Do this next) */
+#top.tday{min-height:64px;gap:6px;background:linear-gradient(180deg,#16264a,#0c1528)}
+#top.tday h1{font-size:30px;line-height:34px}
+#top.tday .sub{font-size:13px}
+#top .wal{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:0;line-height:1}
+#top .wal b{font-family:var(--disp);font-weight:400;font-size:22px;line-height:24px;color:#ffc83d;white-space:nowrap}
+#top .wal b small{font-family:var(--text);font-size:13px;font-weight:800;color:#e6d3a6;margin-left:4px}
+#top.tday .age{min-width:40px;padding:0 4px}#top.tday .age span{display:none}
+.tote{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 4px}
+.tt{min-width:0;min-height:104px;display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid #33416a;background:linear-gradient(180deg,#05070b,#0c1222);color:#fff;text-align:left}
+.tt.gold{border:2px solid #ffc83d;box-shadow:0 0 16px rgba(255,200,61,.25)}
+.tt-h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.06em;color:#d7dde9}
+.tt-h i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#f6e09a,#c99a2e);color:#2a1e05;font-size:13px;font-weight:800}
+.tt b{font-family:var(--disp);font-weight:400;font-size:46px;line-height:50px;color:#ffc83d}
+.tt small{font-size:13px;font-weight:700;color:#e9edf5;line-height:16px}
+.tt:active{background:#16264a}
+.lab.t5{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 6px;font-size:13px;font-weight:800;color:#e0bb62}
+.lab.t5 span:last-child{color:#c9d3e6;font-weight:600;letter-spacing:0}
+.chips.t5{gap:10px;padding:0 12px 8px}
+.chip.tn{flex:0 0 128px;max-width:none;min-height:0;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:12px;background:#f5f7fa;color:#10141c}
+.tn-t{display:flex;align-items:baseline;gap:4px;padding:6px 10px 4px;background:#05070b;color:#ffc83d}
+.tn-t b{font-family:var(--disp);font-weight:400;font-size:28px;line-height:30px}.tn-t b.sm{font-size:18px;line-height:30px;color:#fff}
+.tn-t small{font-size:13px;font-weight:800;color:#fff}
+.tn-p{position:relative;height:66px;background:#1a2233;display:block;border-bottom:4px solid #cfd5df}.tn-p.dirt{border-color:var(--dirt)}.tn-p.turf{border-color:var(--turf)}.tn-p.poly{border-color:var(--poly)}
+.tn-p img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}.tn-p svg{width:30px;height:30px;margin:18px auto;display:block;opacity:.5}
+.tn-n{display:block;padding:6px 10px 0;font-family:var(--disp);font-size:17px;line-height:20px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn-b{display:flex;align-items:center;gap:6px;padding:4px 10px 0;font-size:13px;font-weight:700;color:#3a4660}
+.tn-b em{margin-left:auto;font-style:normal;font-weight:800;background:#10141c;color:#fff;border-radius:5px;padding:1px 6px}
+.chip.tn .tn-w{display:block;padding:2px 10px 8px;font-size:13px;font-weight:700;color:#8a5200;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dnext{margin:10px 12px 6px;padding:12px;border-radius:16px;border:2px solid #e0bb62;background:linear-gradient(180deg,#1b2f52,#0f1c36);box-shadow:0 0 18px rgba(255,200,61,.18)}
+.dn-h{display:flex;justify-content:space-between;font-size:13px;font-weight:800;letter-spacing:.08em;color:#e0bb62}.dn-h span:last-child{color:#c9d3e6}
+.dn-h2{display:flex;gap:12px;align-items:center;width:100%;margin-top:8px;padding:0;border:0;background:none;color:inherit;text-align:left}
+.dn-p{position:relative;flex:none;width:150px;height:100px;border-radius:10px;overflow:hidden;background:#1a2233;display:block}
+.dn-p img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}.dn-p svg{width:40px;height:40px;margin:30px auto;display:block;opacity:.5}
+.dn-f{position:absolute;left:0;top:0;padding:2px 8px;background:#05070b;color:#fff;font-family:var(--disp);font-weight:400;font-size:28px;line-height:32px;border-radius:0 0 8px 0}.dn-f i{font-style:normal;font-size:17px}
+.dn-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.dn-t b{font-family:var(--disp);font-weight:400;font-size:26px;line-height:28px;letter-spacing:.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.dn-t small{font-size:13px;font-weight:600;color:#d7dde9}
+.dn-t .pill{font-size:13px;padding:3px 8px}
+.dn-a{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:12px}
+.dn-a .btn{min-height:54px;font-size:15px;white-space:nowrap;padding:0 8px}.dn-a .btn.do{background:linear-gradient(180deg,#f6e09a,#d9aa3a 55%,#b8861f);font-size:19px}
+.dn-then{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;min-height:46px;padding:0 12px;border:1px solid #33416a;border-radius:10px;background:#0c1528;color:#fff;text-align:left}
+.dn-then i{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.08em;color:#e0bb62}.dn-then b{flex:1;min-width:0;font-family:var(--disp);font-weight:400;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dn-then span{flex:none;font-size:13px;font-weight:700;color:#c9d3e6}
+
+/* ---- Round 5: Find a race (ranked slips, the Enter bar) */
+#top .fset{flex:none;min-height:44px;margin-right:8px;padding:0 14px;border-radius:22px;font-size:14px}
+.fchips.f5{padding:10px 12px 6px}
+.fchips.f5 button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #33416a;background:#0c1528;color:#fff;font-size:14px;font-weight:700;gap:6px}
+.fchips.f5 button b{font-family:var(--disp);font-weight:400;font-size:19px;color:#ffc83d}
+.fchips.f5 button[aria-pressed=true]{background:linear-gradient(180deg,#f6e09a,#d9aa3a 55%,#b8861f);border-color:#e0bb62;color:#2a1e05}.fchips.f5 button[aria-pressed=true] b{color:#2a1e05}
+.slips{display:flex;flex-direction:column;gap:8px;padding:6px 12px 4px}
+.slip{display:flex;width:100%;min-height:124px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#f5f7fa;color:#10141c;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.slip.on{box-shadow:0 0 0 3px #ffc83d,0 6px 16px rgba(0,0,0,.45)}
+.slip.ent{box-shadow:0 0 0 3px #1d4fb0,0 4px 12px rgba(0,0,0,.35)}.slip.ent.on{box-shadow:0 0 0 3px #ffc83d,0 0 0 6px #1d4fb0}
+.sl-l{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:8px 4px 10px;background:#7a5530;color:#fff;border-right:2px dashed rgba(255,255,255,.55);position:relative}
+.sl-l.turf{background:#23683a}.sl-l.poly{background:#5a3f97}
+.sl-l i{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f6e09a,#c99a2e);color:#2a1e05;font-weight:800;font-size:14px}
+.sl-l b{font-family:var(--disp);font-weight:400;font-size:26px;line-height:28px}
+.sl-l small{font-size:13px;font-weight:700}
+.sl-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 12px}
+.sl-h{display:flex;align-items:center;gap:8px}
+.sl-h b{flex:1;min-width:0;font-family:var(--disp);font-weight:400;font-size:22px;line-height:24px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-h em{flex:none;font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e1e6ef;color:#3a4660}
+.sl-h em.hot{background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05}.sl-h em.sl-e{background:#1d4fb0;color:#fff;font-weight:800;letter-spacing:.05em}
+.sl-s{display:flex;gap:14px}
+.sl-s span{display:flex;flex-direction:column}.sl-s small{font-size:13px;font-weight:800;letter-spacing:.04em;color:#3a4660;line-height:15px}
+.sl-s b{font-family:var(--disp);font-weight:400;font-size:24px;line-height:26px}
+.sl-c{display:flex;flex-wrap:wrap;gap:6px}
+.fc{font-style:normal;font-size:13px;font-weight:700;padding:2px 8px;border-radius:5px;background:#e1e6ef;color:#3a4660}
+.fc.y{background:#d9f0e2;color:#156c3b}.fc.n{background:#f9dcd8;color:#a3271f}
+#bar .fbar{display:flex;flex-direction:column;gap:8px}
+.fb-l{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:700}
+.fb-l b{flex:none;font-family:var(--disp);font-weight:400;font-size:24px;color:#ffc83d}.fb-l span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-a{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+.fb-a .btn{min-height:52px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.fb-a .btn.do{background:linear-gradient(180deg,#f6e09a,#d9aa3a 55%,#b8861f);font-size:17px}
+
+/* ---- Round 5: the full card */
+.in.v5{background:linear-gradient(180deg,#fbfcfe,#eef1f6)}
+.in.v5 .c-pic{flex:1 1 auto;min-height:110px;margin:8px 8px 0;border-radius:10px}
+.c-fg{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;padding:4px 10px 6px;background:#05070b;color:#fff;border-radius:0 0 10px 0}
+.c-fg b{font-family:var(--disp);font-weight:400;font-size:44px;line-height:46px}.c-fg b i{font-style:normal;font-size:24px}.c-fg b.none{font-size:30px;line-height:40px}
+.c-fg small{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;letter-spacing:.06em}
+.c-plate{position:absolute;left:8px;bottom:12px;z-index:2;font-family:var(--disp);font-size:19px;letter-spacing:.04em;padding:2px 10px;border-radius:6px;background:#fff;color:#10141c;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.c-plate.fs{background:linear-gradient(180deg,#f6dc8a,#c99a2e);color:#2a1e05}
+.in.v5 .c-pic .best{left:auto;right:8px;top:auto;bottom:12px;font-size:13px;padding:4px 8px;background:rgba(5,7,11,.85)}
+.in.v5 .c-pic .foil{font-size:13px}
+.c-nm{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 0}
+.c-nm .pill{font-size:13px;padding:4px 9px;border-radius:999px}
+.in.v5 .c-who{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px 0;font-size:14px;font-weight:600;color:#3a4660}
+.in.v5 .c-who>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in.v5 .c-l5{flex:none;padding:0;min-height:0;gap:4px}.in.v5 .c-l5 .k{margin-right:2px}
+.in.v5 .c-l5 i{width:24px;height:24px;font-size:13px;border:1.5px solid #3a4660;background:#fff;color:#10141c}.in.v5 .c-l5 i.w{background:#10141c;color:#fff;border-color:#10141c}
+.c-tiles{flex:none;display:grid;grid-template-columns:1.2fr .8fr 1.1fr;gap:6px;padding:8px 10px 0}
+.c-tiles span{min-width:0;display:flex;flex-direction:column;padding:5px 8px;border-radius:8px;background:#e1e6ef}
+.c-tiles small{font-size:13px;font-weight:800;letter-spacing:.05em;color:#3a4660;line-height:15px}
+.c-tiles b{font-size:19px;font-weight:800;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.c-tiles b em{font-style:normal;font-size:13px;font-weight:600;color:#3a4660}
+.c-blood{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 0}
+.bp{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:0 4px 0 4px;border-radius:999px;border:0;font-size:14px;font-weight:700;color:#fff;text-align:left}
+.bp i{flex:none;font-style:normal;font-size:13px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.28)}
+.bp span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp u{flex:none;text-decoration:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:17px;line-height:1}
+.bp.s{background:linear-gradient(180deg,#3d6fd8,#1d4fb0);box-shadow:inset 0 0 0 2px #9db8f0}.bp.s u{color:#1d4fb0}
+.bp.ds{background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05;box-shadow:inset 0 0 0 2px #b8861f}.bp.ds i{background:#2a1e05;color:#f6e09a}.bp.ds u{background:#2a1e05;color:#f6e09a}
+.bp.dds{background:linear-gradient(180deg,#c24a74,#9a2f50);box-shadow:inset 0 0 0 2px #e79ab5}.bp.dds u{color:#9a2f50}
+.bp.dam{background:#fff;color:#10141c;box-shadow:inset 0 0 0 1.5px #8a94a6;padding-right:12px}.bp.dam i{background:#e1e6ef;color:#3a4660}
+.bp.more{background:#e1e6ef;color:#3a4660;padding-right:12px}.bp.more i{background:#3a4660;color:#fff}
+.in.v5 .c-cnd{margin:8px 8px 0;padding:8px 10px}
+.c-cnd em{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:13px;font-weight:700;opacity:.95}
+.in.v5 .c-foot{margin-top:auto;padding:4px 12px 6px;border-top:0;min-height:8px}.in.v5 .c-foot span:empty{display:none}
+.in.v5.h1 .c-pic{min-height:90px}.in.v5.h1 .c-tiles{padding-top:6px}.in.v5.h1 .c-blood{padding-top:6px}
+.in.v5.h2 .bp.dam{display:none}.in.v5.h2 .c-fg b{font-size:36px;line-height:38px}
+.in.v5.h3 .c-pic{min-height:72px}.in.v5.h3 .c-cnd em{display:none}.in.v5.h3 .c-tiles small{display:none}
+.in.v5.h4 .c-foot{display:none}.in.v5.h4 .bp{min-height:30px;font-size:13px}
+.in.v5.h5 .c-pic{min-height:64px}.in.v5.h5 .c-who .c-l5{display:none}
+.in.v5.h6 .c-blood .bp:not(.s){display:none}
+
+/* ---- Round 5: the Stable yard and the Yard | Board bar */
+.stbar{display:flex;align-items:center;gap:8px;padding:2px 12px 6px}
+.yseg{display:flex;padding:3px;border-radius:12px;background:#05070b;border:1px solid #33416a}
+.yseg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:none;color:#c9d3e6;font-family:var(--disp);font-size:18px;letter-spacing:.03em}
+.yseg button[aria-pressed=true]{background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05}
+.ybtn{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #33416a;background:#0c1528;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}.ybtn b{color:#ffc83d}
+.ycount{margin-left:auto;font-size:13px;font-weight:700;color:#c9d3e6;white-space:nowrap}.ycount b{font-family:var(--disp);font-weight:400;font-size:26px;color:#ffc83d;margin-right:3px}
+.sthead.y5{padding-top:8px}
+.yjump{display:flex;gap:8px;padding:2px 12px 10px;overflow-x:auto;scrollbar-width:none}.yjump::-webkit-scrollbar{display:none}
+.yj{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:1px solid #33416a;background:#0c1528;color:#fff;font-size:13px;font-weight:800;letter-spacing:.04em}
+.yj b{font-family:var(--disp);font-weight:400;font-size:22px;color:#ffc83d}
+.yj.need{background:linear-gradient(180deg,#f6e09a,#d9aa3a);border-color:#e0bb62;color:#2a1e05}.yj.need b{color:#2a1e05}
+.ysec{padding:10px 0 4px}
+.ysh{display:flex;align-items:baseline;gap:8px;padding:0 14px 8px;flex-wrap:wrap}
+.ysh b{font-family:var(--disp);font-weight:400;font-size:26px;line-height:28px;color:#fff}.ysh span{font-size:14px;font-weight:800;letter-spacing:.06em;color:#e0bb62}
+.ysh small{margin-left:auto;font-size:13px;font-weight:600;color:#c9d3e6}
+.ytag{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:5px;background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05;align-self:center}
+.yrow{display:flex;gap:10px;padding:0 12px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain}.yrow::-webkit-scrollbar{display:none}
+.ycard{flex:0 0 156px;scroll-snap-align:start;display:flex;flex-direction:column;padding:0;border:3px solid var(--cc,#5b6678);border-radius:14px;overflow:hidden;background:#f5f7fa;color:#10141c;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.ycard.big{flex-basis:calc((min(100vw,480px) - 34px) / 2)}
+.ycard.foil-g1,.ycard.foil-g2{border-color:#d9aa3a}.ycard.foil-p{border-image:linear-gradient(120deg,#ff4d8d,#ffd24d,#4dff9d,#4dc9ff,#a64dff) 1}
+.yc-h{display:flex;align-items:center;gap:6px;padding:6px 8px 4px}
+.yc-f{flex:none;font-family:var(--disp);font-weight:400;font-size:24px;line-height:26px;padding:0 6px;border-radius:5px;background:#05070b;color:#fff}.yc-f i{font-style:normal;font-size:14px}
+.yc-n{min-width:0;display:flex;flex-direction:column}.yc-n b{font-family:var(--disp);font-weight:400;font-size:16px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yc-n small{font-size:13px;font-weight:700;color:#3a4660;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yc-p{position:relative;height:96px;margin:0 6px;border-radius:8px;overflow:hidden;background:#1a2233;display:block}.ycard.big .yc-p{height:118px}
+.yc-p img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}.yc-p svg{width:32px;height:32px;margin:30px auto;display:block;opacity:.5}
+.yc-p em{position:absolute;left:6px;bottom:6px;font-style:normal;font-family:var(--disp);font-size:15px;padding:1px 7px;border-radius:5px;background:#fff;color:#10141c}
+.yc-p em.fs{background:linear-gradient(180deg,#f6dc8a,#c99a2e);color:#2a1e05}
+.yc-p em.sl,.yc-p em.sk{left:auto;right:6px;top:6px;bottom:auto;font-family:var(--text);font-size:13px;font-weight:800;background:#16264a;color:#ffe9a8;border:1px solid #e0bb62}
+.yc-s{display:grid;grid-template-columns:.85fr .85fr 1.5fr;gap:2px;padding:6px 8px 4px}
+.yc-s span{min-width:0;display:flex;flex-direction:column}.yc-s small{font-size:13px;font-weight:800;color:#3a4660;line-height:15px}.yc-s b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yc-c{margin-top:auto;display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--cc,#5b6678);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.yc-c b{flex:none;font-weight:900;letter-spacing:.04em}.yc-c span{min-width:0;overflow:hidden;text-overflow:ellipsis}.yc-c.dull{background:#e5e7eb;color:#374151}
+.ymore{flex:0 0 140px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed #33416a;border-radius:14px;background:#0c1528;color:#c9d3e6;font-size:14px;font-weight:700;text-align:center;padding:10px}.ymore b{font-family:var(--disp);font-weight:400;font-size:30px;color:#ffc83d}
+.ydays{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px 8px}
+.yday{min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 10px;border-radius:12px;border:1px solid #33416a;background:#141e35;color:#fff;text-align:left}
+.yday small{font-size:13px;font-weight:800;letter-spacing:.05em;color:#e0bb62}.yday b{font-family:var(--disp);font-weight:400;font-size:28px;line-height:30px}
+.yday.now{background:#f5f7fa;color:#10141c}.yday.now small{color:#8a5200}
+.yday.on{box-shadow:0 0 0 3px #ffc83d}
+.azg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 12px}.azg .btn{min-height:48px;padding:0;font-family:var(--disp);font-size:20px}
 </style>
 </head>
 <body>
@@ -517,9 +686,9 @@ button.pc:active{background:#223861}
   <header id="top"></header>
   <main id="view" tabindex="-1"></main>
   <div id="bar" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
   <nav id="tabs" aria-label="Screens"></nav>
 </div>
-<div id="toast" role="status" aria-live="polite"></div>
 <script src="/static/deck-core.js?v=__BARN_VER__"></script>
 <script>
 'use strict';
@@ -547,9 +716,20 @@ const P = { tab: 'today', card: null, show: { work: false, trainup: false }, vis
 // Results: which opened result is showing (race:horse), its face, replays opened from here, and what each card held before its flip.
 P.res = { open: null, back: false, watched: {}, busy: '', msg: {}, before: {}, prev: {} };
 // The Stable tab: what is typed in the search box, the status chip, the filters and the order. All of it works on the list already read: no site reads.
-P.st = { q: '', kind: '', age: '', sex: '', sort: 'name', lists: [], scroll: 0, items: [], tops: [], from: -1, to: -1 };
-try { const t = JSON.parse(localStorage.getItem('bc_pstable') || '{}'); ['kind', 'age', 'sex', 'sort'].forEach(k => { if (typeof t[k] === 'string' && t[k].length < 12) P.st[k] = t[k]; }); if (Array.isArray(t.lists)) P.st.lists = t.lists.filter(x => typeof x === 'string' && /^(L\d{1,6}|none)$/.test(x)).slice(0, 21); } catch (e) {}
+P.st = { q: '', kind: '', age: '', sex: '', sort: 'name', lists: [], scroll: 0, items: [], tops: [], from: -1, to: -1, view: 'yard', day: '' };
+try { const t = JSON.parse(localStorage.getItem('bc_pstable') || '{}'); ['kind', 'age', 'sex', 'sort', 'view'].forEach(k => { if (typeof t[k] === 'string' && t[k].length < 12) P.st[k] = t[k]; }); if (Array.isArray(t.lists)) P.st.lists = t.lists.filter(x => typeof x === 'string' && /^(L\d{1,6}|none)$/.test(x)).slice(0, 21); } catch (e) {}
 UI.login = msg => showLogin(msg);
+// The crawl. Every note and alert is one line above the tabs, so nothing covers a button. The newest replaces the last.
+// A tap opens the line in full, or opens what it is about (Yaps, Rez Snitch). This replaces deck-core's box on this page.
+function toast(msg, ms, label, go) {
+  const box = $('#toast'); if (!box) return;
+  const d = document.createElement('button'); d.type = 'button'; d.className = 'msg';
+  d.innerHTML = `<i>${esc(label || 'NOTE')}</i><span>${esc(msg)}</span><u aria-hidden="true">${go ? '&rsaquo;' : '&times;'}</u>`;
+  d.setAttribute('aria-label', (label ? label + ': ' : '') + msg + (go ? '. Tap to open.' : ''));
+  d.onclick = e => { if (go) { d.remove(); go(); return; } if (e.target.closest('u') || d.classList.contains('open')) { d.remove(); return; } d.classList.add('open'); };
+  box.innerHTML = ''; box.append(d);
+  clearTimeout(toast.t); toast.t = setTimeout(() => { if (d.isConnected) d.remove(); }, ms || 6000);
+}
 UI.seen = () => tabsHTML();                               // a flip: the count on the Results tab follows
 UI.want = () => wanted();
 UI.card = id => cardArrived(id);
@@ -715,17 +895,69 @@ function untilText(runAt) {
 // The site's Close/Run column reads like "Cl/15h" (closed, runs in 15 hours) or "Tu/Th" (closes Tuesday, runs Thursday). Only the run half is said here.
 const runsWord = cr => { const p = String(cr || '').split('/'), r = (p.length === 2 ? p[1] : p[0]).trim(); return !r ? '' : /^\d/.test(r) ? 'runs in ' + r : 'runs ' + r; };
 function chipHTML(e, timed, i) {
-  const h = horseById(e.id), where = [e.track, [e.type, e.tag].filter(Boolean).join(' '), e.post ? 'Post ' + e.post : ''].filter(Boolean).join(' · ');
-  const when = timed ? [clock(e.run_at).toUpperCase(), untilText(e.run_at)].filter(Boolean).join(' · ') : [e.dist, runsWord(e.close_run)].filter(Boolean).join(' · ');
-  return `<button type="button" class="chip" data-hid="${esc(e.id)}" data-track="${i}">${thumb(h)}<span class="t"><b>${esc(h.name)}</b><small>${esc(where)}</small><small class="when">${esc(when)}</small></span></button>`;
+  const h = horseById(e.id), p = pic(h), ck = timed ? clock(e.run_at) : '', m = ck.match(/^(.+?)\s*(am|pm)$/i);
+  const when = timed ? untilText(e.run_at) : [e.dist, runsWord(e.close_run)].filter(Boolean).join(' · ');
+  const cls = classOf(e.type, e.tag), sk = SURFKEY(e.surface);
+  return `<button type="button" class="chip tn" data-hid="${esc(e.id)}" data-track="${i}" aria-label="${esc(h.name)}, ${esc([ck, e.track, int(e.post) > 0 ? 'post ' + int(e.post) : '', e.ml ? 'odds ' + e.ml : ''].filter(Boolean).join(', '))}">
+    <span class="tn-t">${timed && m ? `<b>${esc(m[1])}</b><small>${esc(m[2].toUpperCase())}</small>` : `<b class="sm">${esc(cls ? cls.label : e.type || 'ENTERED')}</b>`}</span>
+    <span class="tn-p ${sk}">${p.src ? `<img src="${p.src}" alt="" loading="lazy" decoding="async">` : SHOE}</span>
+    <span class="tn-n">${esc(h.name)}</span>
+    <span class="tn-b">${int(e.post) > 0 ? cloth(e.post) : ''}<span>${esc(e.track || '')}</span>${e.ml ? `<em>${esc(e.ml)}</em>` : ''}</span>
+    <small class="tn-w">${esc(when)}</small></button>`;
+}
+// ---------- Today's top: the four counts in morning order, the same as the desktop tote. Each opens its part.
+const pCloseMins = c => { const t = String(c || '').split('/')[0].trim(), m = t.match(/^(\d+)\s*(m|h|d|w)$/i); if (m) return +m[1] * { m: 1, h: 60, d: 1440, w: 10080 }[m[2].toLowerCase()];
+  const i = DOW.findIndex(d => d.slice(0, 2).toLowerCase() === t.slice(0, 2).toLowerCase()); return i < 0 || !t ? Infinity : (((i - etNow().getDay() + 7) % 7) || 7) * 1440; };
+const pClosing = () => (S.pending || []).filter(e => horseById(e.id) && pCloseMins(e.close_run) < Infinity).sort((a, b) => pCloseMins(a.close_run) - pCloseMins(b.close_run));
+const needList = () => handList().filter(x => x.needs && x.n.g !== 'trainup' && !skipToday(x.h.id));
+function toteHTML(groups, tr, n) {
+  const nl = needList(), top = nl[0], nx = tr.list[0], cl = S.pending ? pClosing() : null;
+  const tile = (k, num, title, sub, on, gold) => `<button type="button" class="tt${gold ? ' gold' : ''}" data-tote="${k}"><span class="tt-h"><i>${k}</i>${title}</span><b>${num}</b><small>${sub}</small></button>`;
+  const grp = top ? ({ ready: 'ready, no entry', leave: 'can leave the farm', work: 'need work', untr: 'untrained' }[top.n.g] || 'need you') : 'nothing waiting';
+  return `<div class="tote" role="group" aria-label="Today in four counts">
+    ${tile(1, n, 'RESULTS', n ? 'face down · Flip next &#9656;' : 'nothing to flip')}
+    ${tile(2, S.entries == null ? '&hellip;' : tr.list.length, tr.timed || !tr.list.length ? 'RUNS TODAY' : 'ENTERED', S.entries == null ? 'reading&hellip;' : nx && tr.timed ? esc('next ' + clock(nx.run_at) + ' · ' + untilText(nx.run_at)) : tr.list.length ? 'tap for the list' : 'none today')}
+    ${tile(3, nl.length, 'NEEDS YOU', esc(nl.length ? grp + (skipCount() ? ' · ' + skipCount() + ' skipped' : '') : skipCount() ? skipCount() + ' skipped today' : 'nothing waiting'), 0, nl.length > 0)}
+    ${tile(4, cl ? cl.length : P.pbusy ? '&hellip;' : '?', 'CLOSES SOON', cl ? (cl.length ? esc('next ' + (closeRun(cl[0].close_run)[0] || cl[0].close_run) + ', pending') : 'nothing pending') : P.pbusy ? 'reading&hellip;' : 'tap to read your pending entries')}</div>`;
+}
+const skipCount = () => SKIPD.day === ymd(new Date()) ? [...SKIPD.ids].filter(id => horseById(id)).length : 0;
+// One horse to deal with, under the thumb: the first that needs you, with Skip for today and Find a race. The next one waits under it.
+function nextHTML() {
+  const nl = needList(), x = nl[0]; if (!x) return '';
+  const h = x.h, f = face(h), p = pic(h), d = f.days, lr = f.asof ? (+f.asof.slice(5, 7)) + '.' + (+f.asof.slice(8, 10)) : '';
+  const fig = f.fig != null ? f.fig.toFixed(1).split('.') : null, y = nl[1];
+  const sub = [[h.age ? h.age : '', sexLetter(h)].join(''), lr ? 'last race ' + lr : int(h.r) ? '' : 'first start', d != null && int(h.r) ? d + (d === 1 ? ' day' : ' days') : ''].filter(Boolean).join(' · ');
+  return `<section class="dnext" aria-label="Do this next"><div class="dn-h"><span>DO THIS NEXT</span><span>1 of ${nl.length}</span></div>
+    <button type="button" class="dn-h2" data-dnopen="0" data-hid="${esc(h.id)}"><span class="dn-p">${p.src ? `<img src="${p.src}" alt="" decoding="async">` : SHOE}${fig ? `<b class="dn-f">${fig[0]}<i>.${fig[1]}</i></b>` : ''}</span>
+      <span class="dn-t"><b>${esc(h.name)}</b><small>${esc(sub)}</small>${pill(tagOf(h, x.n))}</span></button>
+    <div class="dn-a"><button type="button" class="btn" id="dnSkip">Skip for today</button><button type="button" class="btn do" id="dnFind">${need(h).g === 'ready' || need(h).g === 'leave' ? 'Find a race' : 'Open the card'}</button></div>
+    ${y ? `<button type="button" class="dn-then" data-dnopen="1"><i>THEN</i><b>${esc(y.h.name)}</b><span>${face(y.h).fig != null ? face(y.h).fig.toFixed(1) + ' · ' : ''}${esc(tagOf(y.h, y.n)[1].toLowerCase())} &#9656;</span></button>` : ''}</section>`;
+}
+function wireToday(v) {
+  const go = t => { P.tab = t; render(); $('#view').scrollTop = 0; };
+  $$('[data-tote]', v).forEach(b => b.onclick = () => {
+    const k = +b.dataset.tote;
+    if (k === 1) return go('results');
+    if (k === 2) { const t = $('#tonight'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); else go('races'); return; }
+    if (k === 3) { const d = $('.dnext'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (S.pending == null) { loadPending(false).then(() => { if (P.tab === 'today' && !P.card && !P.find) keepScroll(renderToday); }); keepScroll(renderToday); return; }
+    go('races');
+  });
+  const nl = needList(), ids = nl.map(x => x.h.id);
+  $$('[data-dnopen]', v).forEach(b => b.onclick = () => openCard(ids, +b.dataset.dnopen, 'Needs you'));
+  const sk = $('#dnSkip', v); if (sk) sk.onclick = async () => { const id = ids[0]; await skipSet(id, true); toast(horseById(id).name + ' is skipped for today. The lists below still show every horse.', 5000, 'SKIPPED'); keepScroll(renderToday); };
+  const fd = $('#dnFind', v); if (fd) fd.onclick = () => { const h = horseById(ids[0]), g = need(h).g; if (g === 'ready' || g === 'leave') openFind(h.id); else openCard(ids, 0, 'Needs you'); };
 }
 
 // ---------- screens
 function ageText() { if (!P.readAt) return ''; const m = Math.floor((Date.now() - P.readAt) / 60000); return m < 1 ? 'read just now' : 'read ' + m + ' min ago'; }
 function topToday() {
-  const u = S.status && S.status.user, sm = S.horses && S.horses.summary || {}, n = S.horses ? S.horses.horses.length : null;
-  const sub = [n != null ? n + (n === 1 ? ' horse' : ' horses') : '', (wl => wl.cr ? wl.cr + ' credits' + (wl.held ? ' (held)' : '') : '')(wallet(sm)), (wl => wl.pt ? wl.pt + ' points' + (wl.held ? ' (held)' : '') : '')(wallet(sm))].filter(Boolean).join(' · ');
-  $('#top').innerHTML = `<div class="who"><h1>${esc(u ? String(u).toUpperCase() : 'DERBY DECK')}</h1><div class="sub">${esc(sub || (u ? '' : 'Not logged in to the game'))}</div></div>
+  const u = S.status && S.status.user, sm = S.horses && S.horses.summary || {}, n = S.horses ? S.horses.horses.length : null, wl = wallet(sm), now = etNow();
+  const when = [DOW[now.getDay()].slice(0, 3) + ' ' + MON[now.getMonth()] + ' ' + now.getDate(), clock(ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'))].filter(Boolean).join(' · ');
+  const sub = [when, n != null ? n + (n === 1 ? ' horse' : ' horses') : ''].filter(Boolean).join(' · ');
+  $('#top').className = 'tday';
+  $('#top').innerHTML = `<div class="who"><h1>${u ? 'TODAY' : 'DERBY DECK'}</h1><div class="sub">${esc(u ? sub : 'Not logged in to the game')}</div></div>
+    ${wl.cr || wl.pt ? `<div class="wal" title="${esc(String(u || ''))}${wl.held ? ': these are held until results are flipped' : ''}">${wl.cr ? `<b>${esc(wl.cr)}<small>CR</small></b>` : ''}${wl.pt ? `<b>${esc(wl.pt)}<small>PTS</small></b>` : ''}</div>` : ''}
     <button type="button" class="age${P.busy ? ' busy' : ''}" id="again" aria-label="Read the stable again from the site">${P.busy ? '<i></i>reading…' : `<i></i><span id="ageT">${esc(ageText())}</span>`}</button>`;
   $('#again').onclick = () => { if (!P.busy) loadAll(true); };
 }
@@ -744,11 +976,12 @@ function renderToday() {
   const v = $('#view'); v.className = '';
   if (!S.horses || !S.results) { v.innerHTML = loadingHTML(); const r = $('#retry'); if (r) r.onclick = () => loadAll(true); return; }
   const { groups } = todayGroups(), tr = trackToday(), n = FD.length;
-  let html = '';
-  if (n) html += `<button type="button" class="strip" id="waiting"><span class="pile" aria-hidden="true"><i></i><i></i><i>DD</i></span><span class="t"><b>${n} RESULT${n === 1 ? '' : 'S'} WAITING</b><small>Watch the replay, then flip. No spoilers.</small></span>${IC.go}</button>`;
-  if (S.entries == null) html += `<div class="lab">ON THE TRACK TODAY</div><div class="chips"><div class="chip" aria-busy="true"><span class="t"><small><span class="spin"></span> Reading your entries…</small></span></div></div>`;
-  else if (tr.list.length) html += `<div class="lab">${tr.timed ? 'ON THE TRACK TODAY' : 'ENTERED'} · ${tr.list.length}</div><div class="chips">${tr.list.slice(0, 12).map((e, i) => chipHTML(e, tr.timed, i)).join('')}</div>`;
   P.groups = groups; P.track = tr.list.slice(0, 12);
+  let html = toteHTML(groups, tr, n);
+  if (S.entries == null) html += `<div class="lab">ON THE TRACK TODAY</div><div class="chips"><div class="chip" aria-busy="true"><span class="t"><small><span class="spin"></span> Reading your entries…</small></span></div></div>`;
+  else if (tr.list.length) html += `<div class="lab t5" id="tonight"><span>${tr.timed ? 'ON THE TRACK TONIGHT' : 'ENTERED'} · ${tr.list.length}</span><span>post order</span></div><div class="chips t5">${tr.list.slice(0, 12).map((e, i) => chipHTML(e, tr.timed, i)).join('')}</div>`;
+  html += nextHTML();
+  if (groups.length) html += `<div class="lab t5"><span>EVERYTHING THAT NEEDS YOU</span></div>`;
   groups.forEach((G, gi) => {
     const fold = (G.g === 'work' || G.g === 'trainup') && !P.show[G.g];
     html += `<div class="gh"><span>${G.label} · ${G.items.length}</span>${fold ? `<button type="button" data-show="${G.g}">Show ${G.items.length}</button>` : `<button type="button" data-open="${gi}">${IC.cards}Open as cards</button>`}</div>`;
@@ -756,7 +989,7 @@ function renderToday() {
   });
   if (!groups.some(G => G.g !== 'trainup')) html += `<div class="note"><h2>NOTHING NEEDS YOU</h2><p>No horse is ready, waiting on the farm, or short of work right now.</p></div>`;
   v.innerHTML = html;
-  const w = $('#waiting'); if (w) w.onclick = () => { P.tab = 'results'; render(); };
+  wireToday(v);
   $$('[data-show]', v).forEach(b => b.onclick = () => { P.show[b.dataset.show] = true; keepScroll(renderToday); });
   $$('[data-open]', v).forEach(b => b.onclick = () => openGroup(+b.dataset.open, 0));
   $$('.row', v).forEach(b => b.onclick = () => openGroup(+b.dataset.g, +b.dataset.i));
@@ -809,7 +1042,7 @@ const ST_SORTS = [['name', 'Name'], ['cond', 'Condition'], ['days', 'Days off, m
 const ST_AGES = [['2', '2yo'], ['3', '3yo'], ['4', '4yo & up']], ST_SEXES = [['F', 'Female'], ['M', 'Male']];
 const ST_ROW = 64, ST_HEAD = 36;
 const stKind = g => g === 'untr' ? 'work' : g === 'leave' ? 'farm' : g;
-const stSave = () => { try { localStorage.setItem('bc_pstable', JSON.stringify({ kind: P.st.kind, age: P.st.age, sex: P.st.sex, sort: P.st.sort, lists: P.st.lists })); } catch (e) {} };
+const stSave = () => { try { localStorage.setItem('bc_pstable', JSON.stringify({ kind: P.st.kind, age: P.st.age, sex: P.st.sex, sort: P.st.sort, lists: P.st.lists, view: P.st.view })); } catch (e) {} };
 // What the list said about a horse the last time nothing of his was covered, so an order by earnings or days off cannot give a result away.
 const stHeld = h => coveredSince(h.id) === '' ? h : (SNAP[h.id] || {});
 function stableBuild() {
@@ -897,20 +1130,124 @@ function renderStable() {
   $('#top').innerHTML = `<h1 class="sth">STABLE</h1><div class="stsearch"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input type="search" id="stQ" placeholder="Horse or sire" aria-label="Search your stable by horse or sire" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="40" value="${esc(T.q)}">
       <button type="button" id="stX" aria-label="Clear search" ${T.q ? '' : 'hidden'}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
-  v.innerHTML = `<div class="sthead">
+  const q = $('#stQ'), x = $('#stX'); let t = 0;
+  q.oninput = () => { x.hidden = !q.value; clearTimeout(t); t = setTimeout(() => { const was = !!T.q.trim(); T.q = q.value; v.scrollTop = 0; if (T.view !== 'board' && was !== !!T.q.trim()) { const pos = q.selectionStart; renderStable(); const q2 = $('#stQ'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) {} } return; } stableList(); }, 120); };
+  q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
+  x.onclick = () => { q.value = ''; T.q = ''; x.hidden = true; v.scrollTop = 0; if (T.view !== 'board') { renderStable(); return; } stableList(); q.focus(); };
+  if (T.view !== 'board' && !T.q.trim()) return renderYard();
+  v.innerHTML = `<div class="sthead">${stBarHTML()}
     <div class="stchips" id="stChips" role="group" aria-label="Show"><button type="button" class="flt" id="stFilt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><b></b></button>
       <button type="button" data-kind="" aria-pressed="false">All <span></span></button>${ST_KINDS.map(k => `<button type="button" data-kind="${k[0]}" aria-pressed="false">${k[1]} <span></span></button>`).join('')}</div>
     <div class="stline" id="stLine"></div></div>
     <div class="stlist" id="stList"></div><div class="note" id="stNone" hidden></div>`;
-  const q = $('#stQ'), x = $('#stX'); let t = 0;
-  q.oninput = () => { x.hidden = !q.value; clearTimeout(t); t = setTimeout(() => { T.q = q.value; v.scrollTop = 0; stableList(); }, 120); };
-  q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
-  x.onclick = () => { q.value = ''; T.q = ''; x.hidden = true; v.scrollTop = 0; stableList(); q.focus(); };
   $$('#stChips [data-kind]').forEach(b => b.onclick = () => { T.kind = b.dataset.kind; stSave(); v.scrollTop = 0; stableList(); });
   $('#stFilt').onclick = stableFilters;
+  wireStBar(v);
   v.onscroll = () => { if (P.tab === 'stable' && !P.card && !P.find) stableWindow(false); };
   stableList();
   if (T.scroll) { v.scrollTop = T.scroll; stableWindow(true); }
+}
+// ---------- the yard: the stable by what each horse needs, the groups that need you in front on big cards. Each group is a
+// row you swipe; a big group shows its first 24 and sends the rest to the board. Entered horses fold into race days.
+// Built from the list already read: no site reads. The board is the full list with search, filters and A–Z.
+const PYG = [['ready', 'READY, NO ENTRY', 1], ['leave', 'CAN LEAVE FARM', 1], ['work', 'NEEDS WORK', 1], ['untr', 'UNTRAINED', 1], ['sealed', 'RESULT WAITING', 0], ['ent', 'ENTERED', 0],
+  ['trainup', 'IN TRAINING', 0], ['rest', 'GROGGY', 0], ['farm', 'ON FARM', 0], ['auc', 'AT AUCTION', 0], ['other', 'OTHER', 0]];
+const PYG_SUB = { ready: 'longest wait first', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'soonest out first', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
+const PYG_KIND = { ready: 'ready', leave: 'farm', work: 'work', untr: 'work', sealed: 'sealed', ent: 'ent', trainup: 'trainup', rest: 'rest', farm: 'farm', auc: 'auc', other: '' };
+function pEntDay(h) {
+  const e = entryOf(h.id); if (!e) return '';
+  if (isDate(e.run_at)) return e.run_at.slice(0, 10);
+  const p = String(e.close_run || '').split('/'), r = (p.length === 2 ? p[1] : p[0]).trim(), now = etNow();
+  const m = /^(\d+)\s*([mhdw])$/i.exec(r);
+  if (m) { const d = new Date(now); d.setTime(d.getTime() + +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2].toLowerCase()]); return ymd(d); }
+  const i = DOW.findIndex(x => x.slice(0, 2).toLowerCase() === r.slice(0, 2).toLowerCase());
+  if (i >= 0 && r) { const d = new Date(now); d.setDate(d.getDate() + ((i - d.getDay() + 7) % 7)); return ymd(d); }
+  return '';
+}
+const pDayWord = (d, today) => !d ? 'NO DATE' : d === today ? 'TONIGHT' : (DOW[new Date(d + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10))).toUpperCase();
+function yardGroupsP() {
+  const T = P.st, ageOk = h => { if (!T.age) return true; const a = int(h.age); return a != null && (T.age === '4' ? a >= 4 : a === int(T.age)); };
+  const sexOk = h => { if (!T.sex) return true; const k = sexOf(h); return T.sex === 'F' ? k === 'F' : k === 'M' || k === 'G'; };
+  const ls = (T.lists || []).filter(l => l === 'none' || listById(l)), listOk = h => !ls.length || ls.some(l => l === 'none' ? !listsOf(h.id).length : onList(h.id, l));
+  const G = {}; PYG.forEach(([g]) => G[g] = []);
+  const kept = S.horses.horses.filter(h => ageOk(h) && sexOk(h) && listOk(h));
+  kept.forEach(h => { const g = need(h).g; (G[g] || G.other).push(h); });
+  const days = h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; }, byName = (a, b) => a.name.localeCompare(b.name);
+  for (const g in G) {
+    if (g === 'trainup' || g === 'farm') G[g].sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
+    else if (g === 'ent') G[g].sort((a, b) => (pEntDay(a) || '9') .localeCompare(pEntDay(b) || '9') || byName(a, b));
+    else if (g === 'untr' || g === 'auc') G[g].sort(byName);
+    else G[g].sort((a, b) => days(b) - days(a) || byName(a, b));
+  }
+  return { G, kept: kept.length, total: S.horses.horses.length };
+}
+function ycardHTML(h, big) {
+  const f = face(h), n = need(h), p = pic(h), st = stripP(h, n), fig = f.fig != null ? f.fig.toFixed(1).split('.') : null;
+  const lr = f.asof ? (+f.asof.slice(5, 7)) + '.' + (+f.asof.slice(8, 10)) : '', d = f.days != null && int(h.r) && !f.sealed ? f.days + 'd' : '–', rec = f.rec;
+  const plan = n.g === 'trainup' && isDate(h.train_date) ? 'out ' + shortDate(h.train_date) : n.g === 'farm' && isDate(h.train_date) ? 'back ' + shortDate(h.train_date) : st.plan;
+  const cc = st.c.color || condOf(h).color;
+  return `<button type="button" class="ycard${big ? ' big' : ''}${f.foil ? ' foil-' + f.foil.tier : ''}" data-hid="${esc(h.id)}"${cc ? ` style="--cc:${cc}"` : ''} aria-label="${esc(h.name)}. Open the card.">
+    <span class="yc-h"><b class="yc-f">${fig ? `${fig[0]}<i>.${fig[1]}</i>` : '–'}</b><span class="yc-n"><b>${esc(h.name)}</b><small>${esc([[h.age || '', sexLetter(h) || ''].join(''), listsOf(h.id).length ? listsOf(h.id)[0].name : ''].filter(Boolean).join(' · '))}</small></span></span>
+    <span class="yc-p">${p.src ? `<img src="${p.src}" alt="" loading="lazy" decoding="async">` : SHOE}${f.cls ? `<em>${esc(f.cls.label)}</em>` : int(h.r) ? '' : '<em class="fs">FIRST START</em>'}${f.sealed ? '<em class="sl">RESULT WAITING</em>' : skipToday(h.id) ? '<em class="sk">SKIPPED TODAY</em>' : ''}</span>
+    <span class="yc-s"><span><small>LAST</small><b>${esc(lr || '–')}</b></span><span><small>SINCE</small><b>${esc(d)}</b></span><span><small>RECORD</small><b>${rec ? rec.r + '-' + rec.w + '-' + rec.p + '-' + rec.s : '–'}</b></span></span>
+    <span class="yc-c${cc ? '' : ' dull'}"><b>${esc(st.word || tagOf(h, n)[1])}</b><span>${esc(plan || '')}</span></span></button>`;
+}
+const YMAX = 24;
+function renderYard() {
+  const v = $('#view'), T = P.st, Y = yardGroupsP(), G = Y.G, today = ymd(etNow());
+  const order = PYG.filter(([g]) => G[g].length);
+  const jump = order.map(([g, w, nd]) => `<button type="button" class="yj${nd ? ' need' : ''}" data-yj="${g}"><b>${G[g].length}</b>${esc(w.split(',')[0].replace('CAN LEAVE FARM', 'LEAVE FARM'))}</button>`).join('');
+  const row = (g, big) => { const l = G[g], ids = l.map(h => h.id); return `<div class="yrow" data-yrow="${g}">${l.slice(0, YMAX).map(h => ycardHTML(h, big)).join('')}${l.length > YMAX ? `<button type="button" class="ymore" data-yall="${g}"><b>+${l.length - YMAX}</b>See all ${l.length} on the board &#9656;</button>` : ''}</div>`; };
+  let body = '';
+  for (const [g, w, nd] of order) {
+    const l = G[g];
+    body += `<section class="ysec" id="ys-${g}"><div class="ysh">${nd ? '<i class="ytag">NEEDS YOU</i>' : ''}<b>${l.length}</b><span>${esc(w)}</span><small>${esc(PYG_SUB[g] || '')}</small></div>`;
+    if (g === 'ent') {
+      const by = new Map(); l.forEach(h => { const d = pEntDay(h); by.set(d, (by.get(d) || 0) + 1); });
+      const ds = [...by.keys()].sort((a, b) => (a || '9').localeCompare(b || '9'));
+      if (T.day && !by.has(T.day === '-' ? '' : T.day)) T.day = '';
+      body += `<div class="ydays">${ds.map(d => `<button type="button" class="yday${d === today ? ' now' : ''}${(T.day === '-' ? '' : T.day) === d && T.day ? ' on' : ''}" data-yday="${d || '-'}"><small>${pDayWord(d, today)}</small><b>${by.get(d)}</b></button>`).join('')}</div>`;
+      if (T.day) { const dd = T.day === '-' ? '' : T.day, dl = l.filter(h => pEntDay(h) === dd); body += `<div class="yrow" data-yrow="ent" data-yday="${esc(T.day)}">${dl.slice(0, YMAX).map(h => ycardHTML(h, false)).join('')}</div>`; }
+    } else body += row(g, nd === 1);
+    body += '</section>';
+  }
+  v.innerHTML = `<div class="sthead y5">${stBarHTML(Y)}<div class="yjump" role="group" aria-label="Jump to a group">${jump}</div></div>
+    ${order.length ? body : `<div class="note"><h2>NO HORSE MATCHES</h2><p>Nothing in your stable fits the filters.</p><p><button type="button" class="btn" id="stClear">Clear filters</button></p></div>`}
+    <div class="more"><p>The groups that need you come first, on big cards. Swipe a row for more. A card opens the horse. Board shows every horse as a list with search and A–Z.</p></div>`;
+  wireStBar(v);
+  const c = $('#stClear'); if (c) c.onclick = () => { T.age = T.sex = ''; T.lists = []; stSave(); renderStable(); };
+  $$('[data-yj]', v).forEach(b => b.onclick = () => { const sec = $('#ys-' + b.dataset.yj); if (sec) v.scrollTo({ top: sec.offsetTop - $('.sthead').offsetHeight - 4, behavior: 'smooth' }); });
+  $$('.yday', v).forEach(b => b.onclick = () => { T.day = T.day === b.dataset.yday ? '' : b.dataset.yday; keepScroll(renderYard); });
+  $$('[data-yall]', v).forEach(b => b.onclick = () => { T.view = 'board'; T.kind = PYG_KIND[b.dataset.yall] || ''; stSave(); v.scrollTop = 0; renderStable(); });
+  $$('.yrow', v).forEach(r => { const g = r.dataset.yrow, l = g === 'ent' && r.dataset.yday ? G.ent.filter(h => pEntDay(h) === (r.dataset.yday === '-' ? '' : r.dataset.yday)) : G[g], ids = l.map(h => h.id), w = (PYG.find(x => x[0] === g) || ['', 'Stable'])[1];
+    $$('.ycard', r).forEach((b, i) => b.onclick = () => { T.scroll = v.scrollTop; openCard(ids, i, w.charAt(0) + w.slice(1).toLowerCase()); }); });
+  watchRows();
+  if (T.scroll) { v.scrollTop = T.scroll; T.scroll = 0; }
+}
+// The bar both views share: the count, Yard | Board, Filters and A–Z.
+function stBarHTML(Y) {
+  const T = P.st, nf = (T.age ? 1 : 0) + (T.sex ? 1 : 0) + ((T.lists || []).filter(l => l === 'none' || listById(l)).length ? 1 : 0), all = S.horses.horses.length, kept = Y ? Y.kept : null;
+  return `<div class="stbar"><span class="yseg" role="group" aria-label="Yard or board"><button type="button" data-stv="yard" aria-pressed="${T.view !== 'board'}">Yard</button><button type="button" data-stv="board" aria-pressed="${T.view === 'board'}">Board</button></span>
+    <button type="button" class="ybtn" id="stF2">Filters${nf ? ` <b>${nf}</b>` : ''} &#9662;</button><button type="button" class="ybtn" id="stAZ">A–Z</button>
+    ${kept != null ? `<span class="ycount"><b>${kept.toLocaleString('en-US')}</b>${kept !== all ? ' of ' + all.toLocaleString('en-US') : ''}</span>` : ''}</div>`;
+}
+function wireStBar(v) {
+  const T = P.st;
+  $$('[data-stv]', v).forEach(b => b.onclick = () => { if (T.view === b.dataset.stv) return; T.view = b.dataset.stv; stSave(); v.scrollTop = 0; renderStable(); });
+  const f = $('#stF2', v); if (f) f.onclick = stableFilters;
+  const a = $('#stAZ', v); if (a) a.onclick = azSheet;
+}
+// A–Z: a letter opens the board at the first name that starts with it.
+function azSheet() {
+  const names = S.horses.horses.map(h => String(h.name).toUpperCase()), has = L => names.some(n => n.startsWith(L));
+  sheet(`<div class="shh"><h2>JUMP TO A LETTER</h2><button type="button" class="linkb" id="azX" data-focus>Close</button></div>
+    <div class="azg">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L => `<button type="button" class="btn" data-az="${L}" ${has(L) ? '' : 'disabled'}>${L}</button>`).join('')}</div>
+    <p>Opens the board sorted by name, at the first horse whose name starts with the letter.</p>`, (v, close) => {
+    $('#azX', v).onclick = close;
+    $$('[data-az]', v).forEach(b => b.onclick = () => { close(); const T = P.st; T.view = 'board'; T.sort = 'name'; T.kind = ''; T.q = ''; stSave(); renderStable();
+      const i = T.items.findIndex(it => it.h && String(it.h.name).toUpperCase().startsWith(b.dataset.az)), box = $('#stList'), vw = $('#view');
+      if (i >= 0 && box) { vw.scrollTop = vw.scrollTop + (box.getBoundingClientRect().top - vw.getBoundingClientRect().top) + T.tops[i] - $('.sthead').offsetHeight; stableWindow(true); } });
+  });
 }
 function stableFilters() {
   const T = P.st, tg = (grp, val, label) => `<button type="button" class="tg" data-g="${grp}" data-v="${val}" aria-pressed="false">${label}</button>`;
@@ -922,10 +1259,11 @@ function stableFilters() {
     <p>Male takes in geldings. Everything here works on the list already read: it asks the site for nothing.</p>
     <div class="acts"><button type="button" class="btn" id="sfClear">Clear filters</button></div>`, (v, close) => {
     const paint = () => { $$('[data-g]', v).forEach(b => b.setAttribute('aria-pressed', String(T[b.dataset.g] === b.dataset.v))); $$('[data-sl]', v).forEach(b => b.setAttribute('aria-pressed', String((T.lists || []).includes(b.dataset.sl)))); };
-    $$('[data-sl]', v).forEach(b => b.onclick = () => { const x = b.dataset.sl, l = (T.lists || []).filter(y => y !== x); if (l.length === (T.lists || []).length) l.push(x); T.lists = l; stSave(); paint(); $('#view').scrollTop = 0; stableList(); });
+    const redo = () => { $('#view').scrollTop = 0; if (T.view !== 'board' && !T.q.trim()) renderYard(); else stableList(); };
+    $$('[data-sl]', v).forEach(b => b.onclick = () => { const x = b.dataset.sl, l = (T.lists || []).filter(y => y !== x); if (l.length === (T.lists || []).length) l.push(x); T.lists = l; stSave(); paint(); redo(); });
     $('#sfLists', v).onclick = () => { close(); manageLists(); };
-    $$('[data-g]', v).forEach(b => b.onclick = () => { const g = b.dataset.g; T[g] = g === 'sort' ? b.dataset.v : (T[g] === b.dataset.v ? '' : b.dataset.v); stSave(); paint(); $('#view').scrollTop = 0; stableList(); });
-    $('#sfX', v).onclick = close; $('#sfClear', v).onclick = () => { T.age = T.sex = ''; T.sort = 'name'; T.lists = []; stSave(); paint(); $('#view').scrollTop = 0; stableList(); };
+    $$('[data-g]', v).forEach(b => b.onclick = () => { const g = b.dataset.g; T[g] = g === 'sort' ? b.dataset.v : (T[g] === b.dataset.v ? '' : b.dataset.v); stSave(); paint(); redo(); });
+    $('#sfX', v).onclick = close; $('#sfClear', v).onclick = () => { T.age = T.sex = ''; T.sort = 'name'; T.lists = []; stSave(); paint(); redo(); };
     paint();
   });
 }
@@ -959,7 +1297,7 @@ function resFrontHTML(r, c) {
     <div class="c-pic">${p.src ? `<img src="${p.src}" alt="" decoding="async">` : SHOE.replace('<svg ', '<svg class="shoe" ')}<span class="surf ${SURFKEY(r.surface)}"></span></div>
     <div class="r-race"><b>${esc([r.track, ranText(r)].filter(Boolean).join(' · '))}</b><span>${esc([tripOf(r), cl ? cl.label : r.type, n ? 'field of ' + n : '', c.time ? 'time ' + c.time : ''].filter(Boolean).join(' · '))}</span></div>
     <div class="r-stats"><div><div class="k">FINISH</div><span class="r-big">${fin > 0 ? ord(fin).toUpperCase() : '–'}</span>${n ? ` <small>of ${n}</small>` : ''}<p>${margin}</p></div><div class="rule"></div>
-      <div><div class="k">SPEED FIGURE</div><span class="r-big">${sp != null ? sp.toFixed(1) : '–'}</span><p>${esc(move)}</p></div></div>
+      <div><div class="k">FIG</div><span class="r-big">${sp != null ? sp.toFixed(1) : '–'}</span><p>${esc(move)}</p></div></div>
     ${b !== undefined ? `<table class="r-chg"><caption>WHAT CHANGED ON ${h ? HisHer(h).toUpperCase() : 'THE'} CARD</caption>${changeRows(r, b).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>` : ''}
     <div class="c-foot"><span>${esc([int(me.pp) > 0 ? 'Post ' + int(me.pp) : '', me.odds ? 'odds ' + me.odds : ''].filter(Boolean).join(' · '))}</span><b>Tap for the chart</b></div></div>`;
 }
@@ -970,7 +1308,7 @@ function resBackHTML(r, c) {
   const calls = me ? `<div class="calls">${[0, 1, 2].map(i => `<div><small>${['1ST CALL', '2ND CALL', 'STRETCH'][i]}</small>${call(me.calls && me.calls[i])}</div>`).join('')}<div><small>FINISH</small>${call([int(me.finish) || '', me.lb])}</div></div>` : '';
   const order = c.field.map(x => { const sp = num(x.sp); return `<div class="ofin${x === me ? ' me' : ''}"><span class="n">${int(x.finish) || ''}</span>${cloth(x.pp)}<span class="h">${esc(x.horse)}</span><span class="b">${int(x.finish) === 1 ? '' : esc(x.lb || '')}</span><span class="s">${sp != null ? sp.toFixed(1) : ''}</span></div>`; }).join('');
   return `<div class="in bk"><h3>${esc(r.horse)}</h3><p class="rl">${esc(resultLine(r))}${c.time ? ' · time ' + esc(c.time) : ''}</p>${calls}
-    <div class="ohead"><span>ORDER OF FINISH</span><span><i>BEHIND</i><i>SPEED</i></span></div>${order}
+    <div class="ohead"><span>ORDER OF FINISH</span><span><i>BEHIND</i><i>FIG</i></span></div>${order}
     <div class="acts2"><button type="button" class="btn" data-again>Replay</button>${h ? `<button type="button" class="btn do" data-openh>Open ${hisHer(h)} card</button>` : ''}</div></div>`;
 }
 // Watched results, newest first. The finish comes from the app's results list, a chart already read, or the horse's own card row.
@@ -986,7 +1324,7 @@ function bookRowHTML(r) {
     if (pr) { fin = int(pr.fin); if (sp == null) sp = num(pr.speed); field = field || int(pr.field); } }
   return `<button type="button" class="rrow${fin === 1 ? ' won' : ''}" data-res="${esc(k)}" data-hid="${esc(r.id)}" data-known="${fin > 0 ? 1 : 0}" ${P.res.busy ? 'disabled' : ''}><span class="f">${fin > 0 ? ord(fin) : '–'}${fin > 0 && field ? `<small>of ${field}</small>` : ''}</span>
     <span class="t"><span class="nm">${esc(r.horse || '')}</span><span class="s">${esc([resultLine(r), isDate(r.run_at) ? dayName(r.run_at.slice(0, 10)) : ''].filter(Boolean).join(' · '))}</span></span>
-    ${P.res.busy === k ? '<span class="spin"></span>' : sp != null ? `<span class="fig"><small>SPEED</small><span><b>${sp.toFixed(1)}</b></span></span>` : IC.go}</button>`;
+    ${P.res.busy === k ? '<span class="spin"></span>' : sp != null ? `<span class="fig"><small>FIG</small><span><b>${sp.toFixed(1)}</b></span></span>` : IC.go}</button>`;
 }
 function renderResults() {
   const v = $('#view'), R = P.res; v.className = '';
@@ -1099,34 +1437,65 @@ async function openFind(id) {
   } catch (e) { F.err = e.message; }
   F.busy = false; if (P.find === F) render();
 }
-function raceRowHTML(r, i, f) {
-  const sk = SURFKEY(r.surface), d = r.detail || {}, t = raceType(r.type);
-  const trip = [r.dist ? r.dist + 'f' : '', sk].filter(Boolean).join(' '), rest = [(TYPENAME[t] || r.type || '') + (r.cond ? ' ' + condTxt(r.cond) : ''), int(r.entries) + ' entered'].filter(Boolean).join(' · '), cr = closeRun(r.close_run);
-  // the trip and the day it runs are what a race is picked on, so they are bold; same size as the rest
-  const when = r.can_enter ? [esc(cr[0]), cr[1] ? `<b>${esc(cr[1])}</b>` : ''].filter(Boolean).join(' · ') : 'not open to enter from here';
-  return `<button type="button" class="race" data-race="${i}" ${r.can_enter ? '' : 'disabled'}><i class="sb ${sk}"></i>
-    <span class="t"><span class="nm">${esc([r.track, dayName(r.date) || r.date].filter(Boolean).join(' · '))}</span><span class="s">${trip ? `<b>${esc(trip)}</b>` : ''}${trip && rest ? ' · ' : ''}${esc(rest)}</span>
-      <span class="s">${when}</span></span>
-    <span class="amt"><b>${d.Purse ? '$' + esc(d.Purse) : ''}</b><small class="ep">EPnt <b>${esc(raceEpnt(r))}</b></small></span></button>`;
+// Find a race, as the round 2 slips at phone size: the race he is entered in first, then best fit, with the fit
+// chips from his own record. Pills narrow the list (closing today, surface, race type) from the races already read.
+// A slip picks a race; the bar above the tabs enters it, always through the confirm sheet.
+const FIT_TXT = { y: 'good', n: 'poor', m: '' };
+function findList(F, h) {
+  const f = face(h), en = entryOf(h.id), all = (F.races || []).map((r, i) => { const fit = fitFor(r, f); return { r, i, fit, ent: !!(en && String(r.raceid) === String(en.raceid)), score: fit.filter(x => x[0] === 'y').length - fit.filter(x => x[0] === 'n').length }; });
+  all.sort((a, b) => (b.ent ? 1 : 0) - (a.ent ? 1 : 0) || b.score - a.score || (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : 0) || a.i - b.i);
+  return all;
+}
+const fType = r => TYPENAME[raceType(r.type)] || String(r.type || '').toUpperCase() || 'RACE';
+const stubDay = d => isDate(d) ? DOW[new Date(d.slice(0, 10) + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10)) : String(d || '');
+const nameCut = (n, k) => { n = String(n || ''); return n.length > k ? n.slice(0, k - 1).trimEnd() + '…' : n; };
+const fShort = r => { const c = classOf(r.type, r.tag); return c ? c.label : fType(r); };
+function fToday(r) { const m = pCloseMins(r.close_run), n = etNow(); return m < Infinity && m <= 1440 - (n.getHours() * 60 + n.getMinutes()); }
+const fKeep = (x, sf) => !sf || sf === 'all' ? true : sf === 'today' ? fToday(x.r) : sf.startsWith('t:') ? fType(x.r) === sf.slice(2) : SURFKEY(x.r.surface) === sf;
+function raceRowHTML(x, rank, picked) {
+  const r = x.r, sk = SURFKEY(r.surface), d = r.detail || {}, cr = closeRun(r.close_run), today = fToday(r);
+  const close = r.can_enter ? (cr[0] || r.close_run || '') : 'not open here';
+  const chips = x.fit.map(([mk, label, txt]) => label === 'Class' ? (/same/.test(txt) ? `<i class="fc m">= class</i>` : /up/.test(txt) ? `<i class="fc n">class up</i>` : /down/.test(txt) ? `<i class="fc y">class down</i>` : '')
+    : `<i class="fc ${mk}" title="${esc(label + ': ' + txt + (FIT_TXT[mk] ? ', ' + FIT_TXT[mk] : ''))}">${esc(label)}${/^0-/.test(txt) ? ' · new' : /^\d/.test(txt) ? ' ' + esc(txt.split(',')[0]) : ''}</i>`).join('');
+  return `<button type="button" class="slip${picked ? ' on' : ''}${x.ent ? ' ent' : ''}" data-race="${x.i}" aria-pressed="${picked}" aria-label="${esc([rank + '.', r.track, dayName(r.date) || r.date, fShort(r), r.dist ? r.dist + 'f ' + sk : '', d.Purse ? 'purse $' + d.Purse : '', close].filter(Boolean).join(', '))}">
+    <span class="sl-l ${sk}"><i>${rank}</i><b>${esc(r.track || '')}</b><small>${esc(stubDay(r.date))}</small></span>
+    <span class="sl-r"><span class="sl-h"><b>${esc(fShort(r))}</b>${x.ent ? '<em class="sl-e">ENTERED</em>' : `<em class="${today ? 'hot' : ''}">${esc(close)}</em>`}</span>
+      <span class="sl-s"><span><small>TRIP</small><b>${esc(r.dist ? r.dist + 'f' : '–')}</b></span><span><small>PURSE</small><b>${d.Purse ? '$' + esc(d.Purse) : '–'}</b></span><span><small>IN</small><b>${int(r.entries)}</b></span><span><small>EPNT</small><b>${esc(raceEpnt(r))}</b></span></span>
+      <span class="sl-c">${chips}</span></span></button>`;
 }
 function renderFind() {
   const F = P.find, h = horseById(F.id), v = $('#view'); v.className = '';
   if (!h) { P.find = null; return render(); }
-  const f = face(h), all = F.races || [], list = all.filter(r => F.sf === 'all' || SURFKEY(r.surface) === F.sf);
+  const f = face(h), all = F.races || [];
   $('#top').className = 'tight';
   $('#top').innerHTML = `<div class="hd" style="width:100%;justify-content:flex-start;gap:4px"><button type="button" class="icon" id="fBack" aria-label="Back to ${esc(h.name)}">${IC.back}</button>
-    <div class="who"><h1>RACES FOR ${esc(h.name)}</h1><div class="sub">${esc(F.busy ? 'reading the Race Finder…' : [all.length + (all.length === 1 ? ' race' : ' races'), f.fig != null ? 'Fig ' + f.fig.toFixed(1) : '', f.best ? 'best on ' + f.best : ''].filter(Boolean).join(' · '))}</div></div>
-    ${F.page && !F.busy ? `<button type="button" class="linkb" id="fSet" style="margin:0 8px 0 0;min-height:48px">${rfEdited(F.id) ? 'Settings · edited' : 'Settings'}</button>` : ''}</div>`;
+    <div class="who"><h1>RACES FOR ${esc(h.name)}</h1><div class="sub">${esc(F.busy ? 'reading the Race Finder…' : [all.length + (all.length === 1 ? ' race' : ' races'), all.length ? 'best fit first' : '', f.fig != null ? 'Fig ' + f.fig.toFixed(1) : ''].filter(Boolean).join(' · '))}</div></div>
+    ${F.page && !F.busy ? `<button type="button" class="btn fset" id="fSet">${rfEdited(F.id) ? 'Settings · edited' : 'Settings'}</button>` : ''}</div>`;
   $('#fBack').onclick = () => { P.find = null; render(); };
   const st = $('#fSet'); if (st) st.onclick = () => criteriaSheet();
   if (F.busy) { v.innerHTML = `<div class="note"><p><span class="spin"></span> Reading ${esc(h.name)}'s page and the Race Finder…</p></div>`; return; }
   if (F.err) { v.innerHTML = `<div class="note"><h2>COULD NOT READ THE RACES</h2><p class="bad">${esc(F.err)}</p><p><button type="button" class="btn do" id="fRetry">Try again</button></p></div>`; $('#fRetry').onclick = () => openFind(F.id); return; }
-  const n = k => all.filter(r => SURFKEY(r.surface) === k).length;
-  v.innerHTML = (all.length ? `<div class="fchips" role="group" aria-label="Surface">${[['all', 'All', all.length], ['dirt', 'Dirt', n('dirt')], ['turf', 'Turf', n('turf')], ['poly', 'Poly', n('poly')]].filter(x => x[2]).map(x => `<button type="button" data-sf="${x[0]}" aria-pressed="${F.sf === x[0]}">${x[0] === 'all' ? '' : `<i class="${x[0]}"></i>`}${x[1]} ${x[2]}</button>`).join('')}</div>` : '')
-    + (list.length ? list.map(r => raceRowHTML(r, all.indexOf(r), f)).join('') : `<div class="note"><h2>NO RACES FOUND</h2><p>${esc(F.note || 'The Race Finder found nothing with this horse\'s saved settings.')}</p></div>`)
-    + `<div class="more"><p>${rfEdited(F.id) ? `Searched with the settings you edited here. They are not saved to the site.` : `These are the races the site's Race Finder gives ${esc(h.name)} with ${hisHer(h)} own saved settings.`} Settings, top right, changes what is searched.</p></div>`;
-  $$('[data-sf]', v).forEach(b => b.onclick = () => { F.sf = b.dataset.sf; keepScroll(renderFind); });
-  $$('[data-race]', v).forEach(b => b.onclick = () => enterSheet(h, all[+b.dataset.race]));
+  const ranked = findList(F, h), list = ranked.filter(x => fKeep(x, F.sf));
+  if (F.pick == null || !list.some(x => x.i === F.pick)) F.pick = list.length ? list[0].i : null;
+  const cnt = k => ranked.filter(x => fKeep(x, k)).length, types = [...new Set(ranked.map(x => fType(x.r)))];
+  const pills = [['all', 'All'], ['today', 'Closes today'], ['dirt', 'Dirt'], ['turf', 'Turf'], ['poly', 'Poly']].concat(types.map(t => ['t:' + t, t.charAt(0) + t.slice(1).toLowerCase()])).map(([k, w]) => [k, w, cnt(k)]).filter(x => x[2] || x[0] === F.sf);
+  v.innerHTML = (all.length ? `<div class="fchips f5" role="group" aria-label="Narrow the races">${pills.map(x => `<button type="button" data-sf="${esc(x[0])}" aria-pressed="${F.sf === x[0]}">${esc(x[1])} <b>${x[2]}</b></button>`).join('')}</div>` : '')
+    + (list.length ? `<div class="slips">${list.map((x, k) => raceRowHTML(x, k + 1, x.i === F.pick)).join('')}</div>` : `<div class="note"><h2>NO RACES FOUND</h2><p>${esc(all.length ? 'None of these races fits that pill.' : F.note || 'The Race Finder found nothing with this horse\'s saved settings.')}</p></div>`)
+    + `<div class="more"><p>${rfEdited(F.id) ? `Searched with the settings you edited here. They are not saved to the site.` : `These are the races the site's Race Finder gives ${esc(h.name)} with ${hisHer(h)} own saved settings.`} Best fit first: the chips are his record on that surface and trip. Settings, top right, changes what is searched.</p></div>`;
+  $$('[data-sf]', v).forEach(b => b.onclick = () => { F.sf = b.dataset.sf; F.pick = null; keepScroll(renderFind); });
+  $$('[data-race]', v).forEach(b => b.onclick = () => { F.pick = +b.dataset.race; $$('.slip', v).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); findBar(h, all, list); });
+  findBar(h, all, list);
+}
+// The Enter bar, pinned above the tabs. Enter opens the confirm sheet; nothing is sent from here.
+function findBar(h, all, list) {
+  const F = P.find, bar = $('#bar'), r = F && F.pick != null ? all[F.pick] : null;
+  if (!r) { bar.hidden = true; bar.innerHTML = ''; return; }
+  const k = list.findIndex(x => x.i === F.pick) + 1, en = entryOf(h.id), mine = en && String(en.raceid) === String(r.raceid);
+  bar.hidden = false;
+  bar.innerHTML = `<div class="fbar"><div class="fb-l"><b>${k}</b><span>${esc([r.track, fShort(r), r.dist ? r.dist + 'f ' + SURFKEY(r.surface) : '', 'runs ' + (dayName(r.date) || r.date)].filter(Boolean).join(' · '))}</span></div>
+    <div class="fb-a"><button type="button" class="btn" id="fbWho">Who is in it</button><button type="button" class="btn do" id="fbGo" ${r.can_enter && !mine ? '' : 'disabled'}>${mine ? 'Entered already' : r.can_enter ? 'Enter ' + esc(nameCut(h.name, 15)) + (h.name.length > 15 ? '' : '…') : 'Not open here'}</button></div></div>`;
+  $('#fbWho').onclick = () => fieldSheet({ e: { raceid: r.raceid, track: r.track, id: h.id } });
+  $('#fbGo').onclick = () => { if (r.can_enter && !mine) enterSheet(h, r); };
 }
 // The Race Finder settings for this horse. "Search with these" only searches. "Save to the site" changes the horse's own
 // saved settings on eHorseRacing, and only from the confirm button on its own sheet.
@@ -2152,26 +2521,54 @@ function mareAct(m, what) {
 function openGroup(gi, i) { const G = P.groups && P.groups[gi]; if (G) openCard(G.items.map(x => x.h.id), i, G.words); }
 function openCard(ids, i, words) { P.card = { ids, i: clamp(0, i, ids.length - 1), words, flip: false }; render(); }
 const nameSize = s => { const n = String(s).length; return n <= 12 ? 32 : n <= 16 ? 27 : n <= 22 ? 22 : n <= 34 ? 18 : 15; };
+// The full card, the desktop mat card stood upright: the photo with his Fig on the corner and his last race's plate,
+// the name with his last five, three tiles, the big 3 of his pedigree as pills, and the condition strip.
+const P_BIG3 = [['s', 'SIRE', 'S'], ['ds', 'DAM SIRE', 'D'], ['dds', 'DDS', 'G']];
+function bigThree(h) {
+  const pg = S.pages[h.id], sl = pg ? String(pg.sire_line || '').split(/\s+x\s+/i).filter(Boolean) : [];
+  let b3 = pg && Array.isArray(pg.big3) && pg.big3.length ? pg.big3 : sl.map(name => ({ name, sireid: '' }));
+  if (!b3.length && h.sire) b3 = [{ name: h.sire, sireid: '' }];
+  return { b3: b3.slice(0, 3), dam: pg ? pg.dam || '' : '', read: !!pg };
+}
+function bloodPills(h) {
+  const B = bigThree(h);
+  const pills = B.b3.map((x, i) => `<button type="button" class="bp ${P_BIG3[i][0]}" data-psire="${i}" aria-label="${esc(P_BIG3[i][1] + ' ' + x.name)}. Open his sire page.">${`<i>${P_BIG3[i][1]}</i><span>${esc(x.name)}</span><u aria-hidden="true">&rsaquo;</u>`}</button>`).join('');
+  const more = !B.read && B.b3.length < 3 ? `<button type="button" class="bp more" data-pline="1"><i>DAM SIRE · DDS</i><span>tap to read</span></button>` : '';
+  return `<div class="c-blood">${pills}${more}${B.dam ? `<span class="bp dam"><i>DAM</i><span>${esc(B.dam)}</span></span>` : ''}</div>`;
+}
 function frontHTML(h) {
   const f = face(h), n = need(h), p = pic(h), best = f.best ? SURFREC[f.best] : '';
-  const who = [h.age ? h.age + 'yo' : '', f.color && p.kind !== 'coat' ? String(f.color).toLowerCase() : '', sexWord(h)].filter(Boolean).join(' ') + (h.bred ? ' · bred ' + h.bred : '');   // the coat is written only when no picture shows it
-  const rec = f.rec, last = f.asof ? shortDate(f.asof) : (f.sealed ? 'held' : int(h.r) ? (isDate(h.last) ? shortDate(h.last) : '–') : 'never');
+  const who = [[h.age || '', sexLetter(h) || ''].join(''), f.color && p.kind !== 'coat' ? String(f.color).toLowerCase() : '', h.bred ? 'bred ' + h.bred : ''].filter(Boolean).join(' · ');
+  const rec = f.rec, fig = f.fig != null ? f.fig.toFixed(1).split('.') : null;
   const l5 = f.last5.length ? f.last5.map(x => `<i class="${parseInt(x, 10) === 1 ? 'w' : ''}">${esc(String(x).slice(0, 2))}</i>`).join('')
-    : `<span>${!int(h.r) ? 'No starts yet' : f.rows ? 'Nothing to show yet' : f.err ? 'Could not read the last races' : 'Reading the last races…'}</span>`;
-  return `<div class="in"><div class="c-top"><span class="c-name" style="--n:${nameSize(h.name)}px">${esc(h.name)}</span>${pill(f.sealed && condOf(h).k ? ['cnd' + (condOf(h).color ? '' : ' dull'), condOf(h).word, condOf(h).color] : tagOf(h, n))}</div>
-    <div class="c-pic">${p.src ? `<img src="${p.src}" alt="" decoding="async">` : `${SHOE.replace('<svg ', '<svg class="shoe" ')}<span class="nopic">${int(h.r) && !f.rows && !f.err ? 'reading the coat…' : 'coat not read'}</span>`}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}
+    : `<span>${!int(h.r) ? 'No starts yet' : f.rows ? '–' : f.err ? 'not read' : 'reading…'}</span>`;
+  const itm = rec && rec.r ? Math.round(100 * (rec.w + rec.p + rec.s) / rec.r) + '%' : '–';
+  const st = stripP(h, n), days = f.days != null && int(h.r) && !f.sealed ? f.days + (f.days === 1 ? ' day' : ' days') + ' since race' : '';
+  const tag = f.sealed && condOf(h).k ? ['cnd' + (condOf(h).color ? '' : ' dull'), condOf(h).word, condOf(h).color] : tagOf(h, n);
+  return `<div class="in v5"><div class="c-pic">${p.src ? `<img src="${p.src}" alt="" decoding="async">` : `${SHOE.replace('<svg ', '<svg class="shoe" ')}<span class="nopic">${int(h.r) && !f.rows && !f.err ? 'reading the coat…' : 'coat not read'}</span>`}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}
+      <span class="c-fg" aria-label="${fig ? 'Fig ' + f.fig.toFixed(1) : 'No fig yet'}">${fig ? `<b>${fig[0]}<i>.${fig[1]}</i></b>` : '<b class="none">–</b>'}<small>FIG ${trendSvg(f.trend, true)}</small></span>
+      ${f.cls ? `<span class="c-plate">${esc(f.cls.label)}</span>` : int(h.r) ? '' : '<span class="c-plate fs">FIRST START</span>'}
       ${best ? `<span class="best">BEST ON ${best.toUpperCase()}</span>` : ''}${f.foil ? `<span class="foil">${esc(f.foil.label)}</span>` : ''}${lchipHTML(h)}<span class="surf ${f.best || ''}"></span></div>
-    <div class="c-who">${esc(who)}</div>
+    <div class="c-nm"><span class="c-name" style="--n:${nameSize(h.name)}px">${esc(h.name)}</span>${pill(tag)}</div>
+    <div class="c-who"><span>${esc(who)}</span><span class="c-l5"><span class="k">LAST 5</span>${l5}</span></div>
     ${f.sealed ? '<div class="c-held">A result is waiting. These numbers stop at the last race you watched.</div>' : ''}
-    <div class="c-stats"><div class="c-fig" aria-label="${f.fig != null ? 'Fig ' + f.fig.toFixed(1) : 'No fig yet'}"><div class="k">FIG</div><span>${f.fig != null ? `<b>${f.fig.toFixed(1)}</b>${trendSvg(f.trend, true)}` : '<b class="none">–</b>'}</span></div>
-      <div class="rule"></div>
-      <dl><div><dt class="k">RECORD</dt><dd>${rec ? rec.r + ': ' + rec.w + '-' + rec.p + '-' + rec.s : '–'}</dd></div>
-        <div><dt class="k">EARNED</dt><dd>${rec && rec.usd != null ? money(rec.usd) : '–'}</dd></div>
-        <div><dt class="k">BEST ON</dt><dd>${best || '–'}</dd></div>
-        <div><dt class="k">LAST RAN</dt><dd>${esc(last)}</dd></div></dl></div>
-    <div class="c-l5"><span class="k" style="margin-right:4px">LAST 5</span>${l5}</div>
-    ${(st => st.word && !f.sealed ? `<div class="c-cnd${st.c.color ? '' : ' dull'}"><b>${esc(st.word)}</b><span>${esc(st.plan)}</span>${st.clash ? `<i class="${st.clash.bad ? 'bad' : ''}">${esc(st.clash.flag)}</i>` : ''}</div>` : '')(stripP(h, n))}
-    <div class="c-foot"><span>${h.sire ? 'by ' + esc(h.sire) : ''}</span><b>${h.homebred ? 'HOMEBRED' : ''}</b></div></div>`;
+    <div class="c-tiles"><span><small>RECORD</small><b>${rec ? rec.w + '-' + rec.p + '-' + rec.s + '<em> of ' + rec.r + '</em>' : '–'}</b></span><span><small>ITM</small><b>${itm}</b></span><span><small>EARNED</small><b>${rec && rec.usd != null ? money(rec.usd) : '–'}</b></span></div>
+    ${bloodPills(h)}
+    ${st.word && !f.sealed ? `<div class="c-cnd${st.c.color ? '' : ' dull'}"><b>${esc(st.word)}</b><span>${esc(st.plan)}</span>${st.clash ? `<i class="${st.clash.bad ? 'bad' : ''}">${esc(st.clash.flag)}</i>` : days ? `<em>${esc(days)}</em>` : ''}</div>` : ''}
+    <div class="c-foot"><span>${h.homebred ? 'HOMEBRED' : ''}</span></div></div>`;
+}
+// A big 3 pill: the sire's own page in a sheet (one read of the site, when tapped). When the horse's page has not been
+// read yet, the pill reads it first (one read) to learn the sire's number, as Find a race and the pedigree do.
+async function bloodTap(h, k) {
+  let B = bigThree(h), x = B.b3[k];
+  if (!x || !/^\d+$/.test(x.sireid || '')) {
+    toast('Reading ' + h.name + "'s page for the sire line…", 4000, 'SIRE');
+    try { S.pages[h.id] = S.pages[h.id] || await api('/api/horse?id=' + encodeURIComponent(h.id)); } catch (e) { toast(e.message, 6000, 'SIRE'); return; }
+    B = bigThree(h); x = B.b3[k]; UI.lists();
+    if (k < 0) return;
+  }
+  if (x && /^\d+$/.test(x.sireid || '')) sireSheet(x.sireid, P_BIG3[k][2], x.name);
+  else if (k >= 0) toast('The site gives no sire page for ' + (x ? x.name : 'this line') + '.', 5000, 'SIRE');
 }
 function backHTML(h) {
   const f = face(h);
@@ -2180,7 +2577,7 @@ function backHTML(h) {
   else if (!f.rows) body = `<p>${f.err ? 'Could not read the last races: ' + esc(f.err) : '<span class="spin"></span> Reading the last races…'}</p>`;
   else {
     if (f.split) body += `<h4>BY SURFACE AND TRIP</h4><table><tr><th></th><th>Starts</th><th>1st</th><th>2nd</th><th>3rd</th></tr>${['Dirt', 'Turf', 'Poly', 'Sprint', 'Routes'].map(k => { const a = f.split[k]; return `<tr><td class="sf ${k.toLowerCase()}">${k}</td><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`; }).join('')}</table>`;
-    body += `<h4>LAST RACES</h4>${f.open.length ? `<table><tr><th>Date</th><th>Trk</th><th>Dist</th><th>Class</th><th>Fin</th><th>Speed</th></tr>${f.open.map(p => { const c = classOf(p.race, p.tag), s = SURFKEY(p.surf), sp = num(p.speed);
+    body += `<h4>LAST RACES</h4>${f.open.length ? `<table><tr><th>Date</th><th>Trk</th><th>Dist</th><th>Class</th><th>Fin</th><th>Fig</th></tr>${f.open.map(p => { const c = classOf(p.race, p.tag), s = SURFKEY(p.surf), sp = num(p.speed);
       return `<tr><td class="sf ${s}">${esc(shortDate(p.date))}</td><td>${esc(p.track)}</td><td>${esc(p.dist)}</td><td>${esc(c ? c.label : '')}</td><td>${esc(p.fin)}${p.field ? '/' + esc(p.field) : ''}</td><td>${sp != null ? sp.toFixed(1) : ''}</td></tr>`; }).join('')}</table>` : '<p>None to show yet.</p>'}`;
     if (f.hidden) body += `<p>${f.hidden} race${f.hidden === 1 ? ' is' : 's are'} still face down and not shown here.</p>`;
   }
@@ -2214,7 +2611,8 @@ function fitFront(inn) {
 const FITRO = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => fitFront(e.target))) : null;
 function fitCards(root) { $$('.card .front .in', root || document).forEach(inn => { fitFront(inn); if (FITRO) FITRO.observe(inn); }); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitCards()).catch(() => {});
-function wireCard(el) { fitCards(el); el.onclick = e => { const lc = e.target.closest('[data-lchip]'); if (lc) { e.stopPropagation(); const h = horseById(lc.dataset.lchip); if (h) pickLists(h); return; } flipCard(); }; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } }; }
+function wireCard(el) { fitCards(el); el.onclick = e => { const lc = e.target.closest('[data-lchip]'); if (lc) { e.stopPropagation(); const h = horseById(lc.dataset.lchip); if (h) pickLists(h); return; }
+  const bp = e.target.closest('[data-psire],[data-pline]'); if (bp) { e.stopPropagation(); const h = horseById(el.dataset.card); if (h) bloodTap(h, bp.dataset.pline ? -1 : +bp.dataset.psire); return; } flipCard(); }; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } }; }
 function flipCard() { const C = P.card; if (!C) return; C.flip = !C.flip; const el = $(`#deck .slide[data-k="${C.i}"] .card`); if (el) el.classList.toggle('flipped', C.flip); }
 function cardHead() {
   const C = P.card, n = C.ids.length;
@@ -2225,9 +2623,13 @@ function cardHead() {
   $('#cBack').onclick = () => { P.card = null; render(); };
   $('#cMore').onclick = cardMenu;
   cardBar();
-  const nx = horseById(C.ids[C.i + 1]), hint = $('#hint');
-  if (hint) hint.innerHTML = `<span>Tap the card for its back</span>${nx ? `<span>Swipe for ${esc(nx.name)} ›</span>` : ''}`;
+  const nx = horseById(C.ids[C.i + 1]), hint = $('#hint'), cur = horseById(C.ids[C.i]), cn = cur && need(cur);
+  const canSkip = cur && cn && (cn.hand != null || (clashOf(cur, cn) || {}).bad);
+  if (hint) hint.innerHTML = `${canSkip ? `<button type="button" class="linkb skp" id="cSkip">${skipToday(cur.id) ? 'Skipped today · undo' : 'Skip for today'}</button>` : '<span>Tap the card for its back</span>'}${nx ? `<button type="button" class="linkb" id="cNext">Next: ${esc(nx.name)} ›</button>` : ''}`;
+  const ck = $('#cSkip'); if (ck) ck.onclick = async () => { const on = !skipToday(cur.id); await skipSet(cur.id, on); toast(cur.name + (on ? ' is skipped for today.' : ' is back for today.'), 4000, on ? 'SKIPPED' : 'BACK'); if (on && nx) cardTo(C.i + 1); else cardHead(); };
+  const cn2 = $('#cNext'); if (cn2) cn2.onclick = () => cardTo(C.i + 1);
 }
+function cardTo(k) { const d = $('#deck'), s = $('#deck .slide'); if (d && s) d.scrollTo({ left: k * (s.getBoundingClientRect().width + 12), behavior: 'smooth' }); }
 function renderCard() {
   const C = P.card, v = $('#view');
   v.className = 'cardview';
@@ -2315,7 +2717,7 @@ async function checkTrainers() {
   const fresh = TRW.lots.filter(l => l.aucid && !seen.includes(l.aucid));
   if (fresh.length) {
     const by = {}; fresh.forEach(l => { (by[l.seller] = by[l.seller] || []).push(l.horse); });
-    toast(Object.entries(by).map(([k, v]) => `${k} listed ${v.length > 2 ? v.length + ' horses' : v.join(' and ')} at auction`).join('. ') + '. See Auctions, Watched trainers.', 12000);
+    toast(Object.entries(by).map(([k, v]) => `${k} listed ${v.length > 2 ? v.length + ' horses' : v.join(' and ')} at auction`).join('. ') + '. See Auctions, Watched trainers.', 12000, 'AUCTIONS', () => { P.tab = 'more'; P.auc = true; P.card = null; P.find = null; render(); });
     try { localStorage.setItem('bc_trainer_lots', JSON.stringify(seen.concat(fresh.map(l => l.aucid)).slice(-400))); } catch (e) {}
   }
 }
@@ -2736,7 +3138,7 @@ function pedChartHTML(top, path, depth, roles) {
     const tap = n.gen <= depth - 3 && n.any, rel = pedRel(p), role = roles && n.name ? PED_MAIN[p] : '';
     const go = tap ? '<i class="go" aria-hidden="true">›</i>' : '';
     const inner = n.name ? `${role ? `<i class="role">${role}</i>` : ''}<b>${esc(n.name)}</b>${n.year || n.note || tap ? `<small>${esc(n.year)}${n.note ? ` <em>${esc(n.note)}</em>` : ''}${go}</small>` : ''}` : `<span>not listed${go}</span>`;
-    const cls = `pc ${n.side}${n.name ? '' : ' none'}${col === 1 ? ' g1' : ''}${role ? ' main' : ''}`, st = `grid-column:${col};grid-row:${row} / span ${span}`;
+    const cls = `pc ${n.side}${n.name ? '' : ' none'}${col === 1 ? ' g1' : ''}${role ? ' main ' + { '0': 'm-s', '10': 'm-ds', '110': 'm-dds' }[p] : ''}`, st = `grid-column:${col};grid-row:${row} / span ${span}`;
     const say = esc(`${rel}: ${n.name || 'not listed'}${n.year ? ', ' + n.year : ''}${n.note ? ', ' + n.note : ''}${role ? ', in the sire line' : ''}`);
     out.push(tap ? `<button type="button" class="${cls}" style="${st}" data-ped="${p}" aria-label="${say}. Show what is behind.">${inner}</button>` : `<div class="${cls}" style="${st}" role="img" aria-label="${say}">${inner}</div>`);
   };
@@ -2758,7 +3160,7 @@ function pedMount(b, D, o) {
       <div class="pedh" aria-hidden="true">${[1, 2, 3].map(k => `<span>GEN ${g + k}</span>`).join('')}</div>
       <div class="pedg" role="group" aria-label="Generations ${g + 1} to ${g + 3}">${pedChartHTML(top, path, o.depth, o.roles)}</div>
       ${rep.length ? `<div class="pinb"><span class="k">IN THE PEDIGREE MORE THAN ONCE</span>${rep.map(([n, m]) => `<div class="r"><span>${esc(n)}</span><em>${esc(m)}</em></div>`).join('')}<small>4Sx5D reads: 4th generation on the sire's side, 5th on the dam's.</small></div>` : ''}
-      <p class="pkey">In each pair the sire is on top (blue edge) and the dam below (rose edge).${g < o.depth - 3 ? ' A name with › has more behind it.' : ''}${o.roles && D.line ? ' Gold marks the three in the sire line.' : ''}</p>
+      <p class="pkey">In each pair the sire is on top (blue edge) and the dam below (rose edge).${g < o.depth - 3 ? ' A name with › has more behind it.' : ''}${o.roles && D.line ? ' The three in the sire line are in their card colours: sire blue, dam sire gold, DDS rose.' : ''}</p>
       ${pedHasChef(D.tree) ? '<p class="pkey">Letters by a name are his dosage group as a chef-de-race: B brilliant, I intermediate, C classic, S solid, P professional (I/C is both). ANZ means he is on the Australia and New Zealand list.</p>' : ''}`;
     $$('.pc b', b).forEach(el => {                           // a long one-word name is set smaller until it fits its box; only then is it broken
       let fs = parseFloat(getComputedStyle(el).fontSize) || 14;
@@ -3030,7 +3432,7 @@ async function loadAll(fresh) {
   render();
   const q = fresh ? '?fresh=1' : '';
   await Promise.all([api('/api/horses' + q).then(j => { S.horses = j; }, e => { S.hErr = e.message; }),
-                     api('/api/results' + q).then(j => { S.results = j.results || []; }, e => { S.rErr = e.message; }), syncSeen()]);
+                     api('/api/results' + q).then(j => { S.results = j.results || []; }, e => { S.rErr = e.message; }), syncSeen(), syncSkip()]);
   recover(); snapshot();
   P.busy = false; if (S.horses && S.results) P.readAt = Date.now();
   if (P.card && !P.card.ids.some(id => horseById(id))) P.card = null;
@@ -3049,14 +3451,8 @@ function yapTabs() {
   const m = $('#mYaps'); if (m) { const c = m.querySelector('.ycount'); if (n && !c) m.firstChild.after(Object.assign(document.createElement('span'), { className: 'ycount', textContent: n + ' new' })); else if (c) { if (n) c.textContent = n + ' new'; else c.remove(); } }
 }
 function yapNews(fresh) {
-  const y = fresh[0]; let ban = $('#yapBan');
-  if (!ban) { ban = document.createElement('div'); ban.id = 'yapBan'; ban.setAttribute('role', 'status'); document.body.append(ban); }
-  ban.dataset.kind = 'yap';
-  ban.innerHTML = `<button type="button" class="yb-go"><span class="yb-h">NEW YAP · ${esc(y.who)}${y.sysop ? ' · SysOp' : ''}${fresh.length > 1 ? ` · and ${fresh.length - 1} more` : ''}</span><span class="yb-t">${esc(y.text)}</span></button><button type="button" class="yb-x" aria-label="Close">${IC.x || '×'}</button>`;
-  ban.hidden = false;
-  $('.yb-go', ban).onclick = () => { ban.hidden = true; yapSheet(); };
-  $('.yb-x', ban).onclick = () => { ban.hidden = true; };
-  clearTimeout(yapNews.t); yapNews.t = setTimeout(() => { ban.hidden = true; }, 15000);
+  const y = fresh[0];
+  toast(y.who + (y.sysop ? ' (SysOp)' : '') + ': ' + y.text + (fresh.length > 1 ? ` · and ${fresh.length - 1} more` : ''), 15000, 'NEW YAP', yapSheet);
   try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) {}
 }
 function yapRowHTML(y) {
@@ -3081,15 +3477,9 @@ function rezTabs() {
   if (rezSheet.draw) rezSheet.draw();
 }
 function rezNews(fresh) {
-  const e = fresh[0]; let ban = $('#yapBan');
-  if (ban && !ban.hidden && ban.dataset.kind !== 'rez') return;      // a new yap is on screen: the count still shows the move
-  if (!ban) { ban = document.createElement('div'); ban.id = 'yapBan'; ban.setAttribute('role', 'status'); document.body.append(ban); }
-  ban.dataset.kind = 'rez';
-  ban.innerHTML = `<button type="button" class="yb-go"><span class="yb-h">REZ SNITCH · ${esc(e.rez || 'a residency')}${fresh.length > 1 ? ` · and ${fresh.length - 1} more` : ''}</span><span class="yb-t">${esc(rezLine(e))}</span></button><button type="button" class="yb-x" aria-label="Close">${IC.x || '×'}</button>`;
-  ban.hidden = false;
-  $('.yb-go', ban).onclick = () => { ban.hidden = true; rezSheet(); };
-  $('.yb-x', ban).onclick = () => { ban.hidden = true; };
-  clearTimeout(rezNews.t); rezNews.t = setTimeout(() => { ban.hidden = true; }, 15000);
+  const e = fresh[0], cur = $('#toast .msg i');
+  if (cur && cur.textContent === 'NEW YAP') return;          // a new yap is on the line: the count still shows the move
+  toast((e.rez ? e.rez + ': ' : '') + rezLine(e) + (fresh.length > 1 ? ` · and ${fresh.length - 1} more` : ''), 15000, 'REZ SNITCH', rezSheet);
 }
 function rezSheet() {
   const last = yapGet('bc_rezopen', '');
@@ -3148,6 +3538,7 @@ function cardArrived(id) {
     return;
   }
   if (P.tab === 'results') { if (!$('#scrim')) keepScroll(renderResults); return; }
+  if (P.tab === 'stable' && P.st.view !== 'board' && !P.st.q.trim()) { $$(`#view .ycard[data-hid="${id}"]`).forEach(el => { const t = document.createElement('div'); t.innerHTML = ycardHTML(h, el.classList.contains('big')); const nu = t.firstChild; nu.onclick = el.onclick; el.replaceWith(nu); if (ROWIO) ROWIO.observe(nu); }); return; }
   if (P.tab === 'stable') { const el = $(`#stList .row[data-hid="${id}"]`); if (el) { const top = parseFloat(el.style.top) || 0, t = document.createElement('div'); t.innerHTML = stRowHTML(h, top); const nu = t.firstChild; nu.onclick = el.onclick; el.replaceWith(nu); } return; }
   if (P.tab !== 'today') return;
   $$('#view [data-hid]').forEach(el => {
@@ -3155,6 +3546,8 @@ function cardArrived(id) {
     if (el.classList.contains('row')) { const G = P.groups[+el.dataset.g], x = G && G.items[+el.dataset.i]; if (!x) return;
       const t = document.createElement('div'); t.innerHTML = rowHTML(x, +el.dataset.g, +el.dataset.i); const nu = t.firstChild;
       nu.onclick = () => openGroup(+nu.dataset.g, +nu.dataset.i); el.replaceWith(nu); if (ROWIO) ROWIO.observe(nu); }
+    else if (el.classList.contains('tn')) { const ph = el.querySelector('.tn-p'), q = pic(h); if (ph && q.src && !ph.querySelector('img')) ph.innerHTML = `<img src="${q.src}" alt="" decoding="async">`; }
+    else if (el.classList.contains('dn-h2')) { const ph = el.querySelector('.dn-p'), q = pic(h); if (ph && q.src && !ph.querySelector('img')) { const f = ph.querySelector('.dn-f'); ph.innerHTML = `<img src="${q.src}" alt="" decoding="async">` + (f ? f.outerHTML : ''); } }
     else { const th = el.querySelector('.th'); if (th) th.outerHTML = thumb(h); }
   });
 }
