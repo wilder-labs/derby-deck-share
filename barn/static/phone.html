@@ -38,7 +38,7 @@ a{color:var(--brass)}
 #app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-top:var(--top);background:var(--bg)}
 #top{flex:none;min-height:56px;display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 16px}
 #top h1{margin:0;font-family:var(--disp);font-weight:400;font-size:20px;line-height:24px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#top .sub{font-size:13px;line-height:16px;color:var(--mute)}
+#top .sub{font-size:13px;line-height:16px;color:var(--mute)}#top.tight .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top .who{min-width:0;flex:1}
 #top.tight{padding:4px}
 #top .helpq{flex:none;display:grid;place-items:center;width:44px;height:44px;color:inherit;text-decoration:none}
@@ -67,6 +67,9 @@ a{color:var(--brass)}
 .strip small{display:block;font-size:13px;line-height:16px;color:var(--mute)}
 .strip .t{flex:1;min-width:0}
 .lab{padding:10px 16px 6px;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--mute)}
+.lab.fdl{display:flex;align-items:center;justify-content:space-between;gap:8px}.lab.fdl span{min-width:0}
+.fall{flex:none;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px;letter-spacing:0;background:linear-gradient(180deg,#f6e09a,#d9aa3a 55%,#b8861f);color:#2a1e05;border:0;font-weight:800}.fall:disabled{opacity:.75}
+.fallmsg{margin:0 16px 8px;font-size:13px;color:var(--mute)}
 .chips{display:flex;gap:8px;padding:0 16px 8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:1 0 172px;max-width:240px;min-width:0;min-height:60px;display:flex;gap:8px;align-items:center;padding:8px;background:var(--panel);border:0;border-radius:10px;text-align:left}
 .chip .th{width:32px;height:44px;padding:0;border-radius:3px;background:var(--line)}.chip .th img{width:32px;height:44px;border-radius:3px}
@@ -215,6 +218,7 @@ a{color:var(--brass)}
 .bk table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .bk td,.bk th{padding:5px 4px;border-bottom:1px solid #e3e7ee;text-align:right;white-space:nowrap}.bk th{font-size:13px;letter-spacing:.6px;color:var(--ink2);font-weight:700}
 .bk td:first-child,.bk th:first-child{text-align:left}
+.bk .lr td.rc,.bk .lr th:nth-child(2){text-align:left;white-space:normal}.bk .lr td.rc b{font-weight:700}.bk .lr td.rc span{white-space:nowrap}
 .bk td.sf{padding-left:10px;border-left:4px solid var(--rule)}.bk td.sf.dirt{border-left-color:var(--dirt)}.bk td.sf.turf{border-left-color:var(--turf)}.bk td.sf.poly{border-left-color:var(--poly)}
 .bk p{margin:8px 0 0;font-size:13px;color:var(--ink2);line-height:1.4}
 .hint{flex:none;display:flex;justify-content:space-between;gap:8px;padding:4px 20px 6px;font-size:13px;color:var(--mute);min-height:26px}
@@ -525,9 +529,13 @@ button.pc:active{background:#223861}
 /* ---- Round 5: Today (the tote, tonight's posts, Do this next) */
 #top.tday{min-height:64px;gap:6px;background:linear-gradient(180deg,#16264a,#0c1528)}
 #top.tday h1{font-size:30px;line-height:34px}
+@media (max-width:380px){#top.tday{flex-wrap:wrap;row-gap:2px}#top.tday .who{flex:1 1 0}#top.tday .wal{order:9;flex:1 0 100%;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:12px;min-height:44px;padding-left:4px}#top.tday .wal i{margin-top:0}#top.tday .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #top.tday .sub{font-size:13px}
 #top .wal{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:0;line-height:1}
 #top .wal b{font-family:var(--disp);font-weight:400;font-size:22px;line-height:24px;color:#ffc83d;white-space:nowrap}
+#top .wal{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;min-height:48px;justify-content:center}
+#top .wal i{font-style:normal;font-family:var(--text);font-size:13px;font-weight:800;letter-spacing:.06em;color:#0b1220;background:#e6d3a6;border-radius:999px;padding:2px 8px;margin-top:4px;white-space:nowrap}
+#top .wal.held b{color:#d9b54a}
 #top .wal b small{font-family:var(--text);font-size:13px;font-weight:800;color:#e6d3a6;margin-left:4px}
 #top.tday .age{min-width:40px;padding:0 4px}#top.tday .age span{display:none}
 .tote{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 4px}
@@ -567,7 +575,8 @@ button.pc:active{background:#223861}
 .dn-then i{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.08em;color:#e0bb62}.dn-then b{flex:1;min-width:0;font-family:var(--disp);font-weight:400;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dn-then span{flex:none;font-size:13px;font-weight:700;color:#c9d3e6}
 
 /* ---- Round 5: Find a race (ranked slips, the Enter bar) */
-#top .fset{flex:none;min-height:44px;margin-right:8px;padding:0 14px;border-radius:22px;font-size:14px}
+#top .fset{flex:none;min-height:44px;margin-right:8px;padding:0 12px;border-radius:22px;font-size:14px;position:relative}#top .fset.fed::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#ffc83d}
+.fmode{display:flex;gap:6px;padding:8px 12px 0}.fmode button{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--on);font:700 14px/1.1 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}.fmode button[aria-pressed=true]{background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05;border-color:#b8861f}.fmode button:disabled{opacity:.6}
 .fchips.f5{padding:10px 12px 6px}
 .fchips.f5 button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #33416a;background:#0c1528;color:#fff;font-size:14px;font-weight:700;gap:6px}
 .fchips.f5 button b{font-family:var(--disp);font-weight:400;font-size:19px;color:#ffc83d}
@@ -583,11 +592,12 @@ button.pc:active{background:#223861}
 .sl-l small{font-size:13px;font-weight:700}
 .sl-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 12px}
 .sl-h{display:flex;align-items:center;gap:8px}
-.sl-h b{flex:1;min-width:0;font-family:var(--disp);font-weight:400;font-size:22px;line-height:24px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-h b{flex:1;min-width:0;font-family:var(--disp);font-weight:400;font-size:22px;line-height:24px;letter-spacing:.02em;overflow-wrap:anywhere}
+.sl-h{align-items:flex-start}
 .sl-h em{flex:none;font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e1e6ef;color:#3a4660}
 .sl-h em.hot{background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05}.sl-h em.sl-e{background:#1d4fb0;color:#fff;font-weight:800;letter-spacing:.05em}
-.sl-s{display:flex;gap:14px}
-.sl-s span{display:flex;flex-direction:column}.sl-s small{font-size:13px;font-weight:800;letter-spacing:.04em;color:#3a4660;line-height:15px}
+.sl-s{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:4px}
+.sl-s span{flex:none;display:flex;flex-direction:column}.sl-s small{font-size:13px;font-weight:800;letter-spacing:.04em;color:#3a4660;line-height:15px}
 .sl-s b{font-family:var(--disp);font-weight:400;font-size:24px;line-height:26px}
 .sl-c{display:flex;flex-wrap:wrap;gap:6px}
 .fc{font-style:normal;font-size:13px;font-weight:700;padding:2px 8px;border-radius:5px;background:#e1e6ef;color:#3a4660}
@@ -597,6 +607,7 @@ button.pc:active{background:#223861}
 .fb-l b{flex:none;font-family:var(--disp);font-weight:400;font-size:24px;color:#ffc83d}.fb-l span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb-a{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
 .fb-a .btn{min-height:52px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.fb-a .btn{min-width:0}.fb-a .btn.do{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:20px}.fb-a .btn.do span,.fb-a .btn.do small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fb-a .btn.do small{font-size:13px;font-weight:700;line-height:16px}
 .fb-a .btn.do{background:linear-gradient(180deg,#f6e09a,#d9aa3a 55%,#b8861f);font-size:17px}
 
 /* ---- Round 5: the full card */
@@ -615,7 +626,7 @@ button.pc:active{background:#223861}
 .in.v5 .c-who>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .in.v5 .c-l5{flex:none;padding:0;min-height:0;gap:4px}.in.v5 .c-l5 .k{margin-right:2px}
 .in.v5 .c-l5 i{width:24px;height:24px;font-size:13px;border:1.5px solid #3a4660;background:#fff;color:#10141c}.in.v5 .c-l5 i.w{background:#10141c;color:#fff;border-color:#10141c}
-.c-tiles{flex:none;display:grid;grid-template-columns:1.2fr .8fr 1.1fr;gap:6px;padding:8px 10px 0}
+.c-tiles{flex:none;display:grid;grid-template-columns:minmax(min-content,.7fr) 1.2fr 1.2fr;gap:6px;padding:8px 10px 0}
 .c-tiles span{min-width:0;display:flex;flex-direction:column;padding:5px 8px;border-radius:8px;background:#e1e6ef}
 .c-tiles small{font-size:13px;font-weight:800;letter-spacing:.05em;color:#3a4660;line-height:15px}
 .c-tiles b{font-size:19px;font-weight:800;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.c-tiles b em{font-style:normal;font-size:13px;font-weight:600;color:#3a4660}
@@ -634,9 +645,12 @@ button.pc:active{background:#223861}
 .in.v5 .c-foot{margin-top:auto;padding:4px 12px 6px;border-top:0;min-height:8px}.in.v5 .c-foot span:empty{display:none}
 .in.v5.h1 .c-pic{min-height:90px}.in.v5.h1 .c-tiles{padding-top:6px}.in.v5.h1 .c-blood{padding-top:6px}
 .in.v5.h2 .bp.dam{display:none}.in.v5.h2 .c-fg b{font-size:36px;line-height:38px}
-.in.v5.h3 .c-pic{min-height:72px}.in.v5.h3 .c-cnd em{display:none}.in.v5.h3 .c-tiles small{display:none}
+.in.v5.h3 .c-pic{min-height:72px}.in.v5.h3 .c-cnd em{display:none}.in.v5.h3 .c-tiles span{padding:3px 8px}.in.v5.h3 .c-tiles small{line-height:14px}.in.v5.h3 .c-tiles b{font-size:17px;line-height:20px}
 .in.v5.h4 .c-foot{display:none}.in.v5.h4 .bp{min-height:30px;font-size:13px}
-.in.v5.h5 .c-pic{min-height:64px}.in.v5.h5 .c-who .c-l5{display:none}
+.in.v5.w1 .c-tiles{gap:4px;padding-left:8px;padding-right:8px}.in.v5.w1 .c-tiles span{padding-left:6px;padding-right:6px}.in.v5.w1 .c-l5:has(i) .k{display:none}.in.v5.w1 .c-cnd em{display:none}
+.in.v5.w2 .c-tiles b{font-size:17px}.in.v5.w2 .c-tiles small{letter-spacing:0}.in.v5.w2 .c-who{gap:6px;padding-left:10px;padding-right:10px}.in.v5.w2 .c-l5 i{width:22px;height:24px}
+.in.v5.w3 .c-tiles b{font-size:15px}.in.v5.w3 .c-l5 i:nth-of-type(n+4){display:none}
+.in.v5.h5 .c-pic{min-height:64px}.in.v5.h5 .c-tiles span{padding:2px 8px}.in.v5.h5 .c-tiles small{line-height:13px}.in.v5.h5 .c-who .c-l5{display:none}
 .in.v5.h6 .c-blood .bp:not(.s){display:none}
 
 /* ---- Round 5: the Stable yard and the Yard | Board bar */
@@ -657,8 +671,9 @@ button.pc:active{background:#223861}
 .ysh small{margin-left:auto;font-size:13px;font-weight:600;color:#c9d3e6}
 .ytag{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:5px;background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05;align-self:center}
 .yrow{display:flex;gap:10px;padding:0 12px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain}.yrow::-webkit-scrollbar{display:none}
-.ycard{flex:0 0 156px;scroll-snap-align:start;display:flex;flex-direction:column;padding:0;border:3px solid var(--cc,#5b6678);border-radius:14px;overflow:hidden;background:#f5f7fa;color:#10141c;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.ycard{flex:0 0 164px;scroll-snap-align:start;display:flex;flex-direction:column;padding:0;border:3px solid var(--cc,#5b6678);border-radius:14px;overflow:hidden;background:#f5f7fa;color:#10141c;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,.4)}
 .ycard.big{flex-basis:calc((min(100vw,480px) - 34px) / 2)}
+@media (max-width:380px){.ycard.big{flex-basis:calc(100vw - 72px)}}
 .ycard.foil-g1,.ycard.foil-g2{border-color:#d9aa3a}.ycard.foil-p{border-image:linear-gradient(120deg,#ff4d8d,#ffd24d,#4dff9d,#4dc9ff,#a64dff) 1}
 .yc-h{display:flex;align-items:center;gap:6px;padding:6px 8px 4px}
 .yc-f{flex:none;font-family:var(--disp);font-weight:400;font-size:24px;line-height:26px;padding:0 6px;border-radius:5px;background:#05070b;color:#fff}.yc-f i{font-style:normal;font-size:14px}
@@ -668,7 +683,7 @@ button.pc:active{background:#223861}
 .yc-p em{position:absolute;left:6px;bottom:6px;font-style:normal;font-family:var(--disp);font-size:15px;padding:1px 7px;border-radius:5px;background:#fff;color:#10141c}
 .yc-p em.fs{background:linear-gradient(180deg,#f6dc8a,#c99a2e);color:#2a1e05}
 .yc-p em.sl,.yc-p em.sk{left:auto;right:6px;top:6px;bottom:auto;font-family:var(--text);font-size:13px;font-weight:800;background:#16264a;color:#ffe9a8;border:1px solid #e0bb62}
-.yc-s{display:grid;grid-template-columns:.85fr .85fr 1.5fr;gap:2px;padding:6px 8px 4px}
+.yc-s{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;padding:6px 8px 4px}
 .yc-s span{min-width:0;display:flex;flex-direction:column}.yc-s small{font-size:13px;font-weight:800;color:#3a4660;line-height:15px}.yc-s b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yc-c{margin-top:auto;display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--cc,#5b6678);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
 .yc-c b{flex:none;font-weight:900;letter-spacing:.04em}.yc-c span{min-width:0;overflow:hidden;text-overflow:ellipsis}.yc-c.dull{background:#e5e7eb;color:#374151}
@@ -714,7 +729,7 @@ const HOSTED = '__BARN_HOSTED__' === '1';                 // a copy on the VPS, 
 // This page's own state. The stable, results, entries and card rows live in S (deck-core.js), as on the desktop table.
 const P = { tab: 'today', card: null, show: { work: false, trainup: false }, vis: new Set(), readAt: 0, busy: false };
 // Results: which opened result is showing (race:horse), its face, replays opened from here, and what each card held before its flip.
-P.res = { open: null, back: false, watched: {}, busy: '', msg: {}, before: {}, prev: {} };
+P.res = { open: null, back: false, watched: {}, busy: '', msg: {}, before: {}, prev: {}, all: '', allMsg: '' };
 // The Stable tab: what is typed in the search box, the status chip, the filters and the order. All of it works on the list already read: no site reads.
 P.st = { q: '', kind: '', age: '', sex: '', sort: 'name', lists: [], scroll: 0, items: [], tops: [], from: -1, to: -1, view: 'yard', day: '' };
 try { const t = JSON.parse(localStorage.getItem('bc_pstable') || '{}'); ['kind', 'age', 'sex', 'sort', 'view'].forEach(k => { if (typeof t[k] === 'string' && t[k].length < 12) P.st[k] = t[k]; }); if (Array.isArray(t.lists)) P.st.lists = t.lists.filter(x => typeof x === 'string' && /^(L\d{1,6}|none)$/.test(x)).slice(0, 21); } catch (e) {}
@@ -871,10 +886,9 @@ function rowHTML(x, gi, i) {
 const GROUPS = [['ready', 'READY TO RACE', 'Ready to race'], ['leave', 'CAN LEAVE FARM', 'Can leave farm'], ['work', 'NEEDS WORK', 'Needs work'], ['untr', 'UNTRAINED', 'Untrained']];
 function todayGroups() {
   const hl = handList();
-  const groups = GROUPS.map(([g, label, words]) => ({ g, label, words, items: hl.filter(x => x.needs && x.n.g === g && x.rank !== -1) }));
-  groups.unshift({ g: 'check', label: 'ENTERED BUT UNWELL', words: 'Entered but unwell', items: hl.filter(x => x.rank === -1) });   // Groggy, injured, sick or needing rest, and entered
+  const groups = GROUPS.map(([g, label, words]) => ({ g, label, words, items: hl.filter(x => x.needs && x.n.g === g) }));
   // horses with a training date still ahead: set aside on purpose, so they sit last and folded, soonest date first
-  groups.push({ g: 'trainup', label: 'IN TRAINING', words: 'In training', items: hl.filter(x => x.n.g === 'trainup').sort((a, b) => String(a.h.train_date) < String(b.h.train_date) ? -1 : 1) });
+  groups.push({ g: 'trainup', label: 'IN TRAINING', words: 'In training', items: hl.filter(x => x.n.g === 'trainup').sort((a, b) => trOrder(a.h) - trOrder(b.h) || (String(a.h.train_date) < String(b.h.train_date) ? -1 : String(a.h.train_date) > String(b.h.train_date) ? 1 : 0)) });
   return { groups: groups.filter(x => x.items.length) };
 }
 // Accepted entries that run today (Eastern), soonest first; when the site's page lists no run times, every accepted entry.
@@ -953,13 +967,18 @@ function wireToday(v) {
 function ageText() { if (!P.readAt) return ''; const m = Math.floor((Date.now() - P.readAt) / 60000); return m < 1 ? 'read just now' : 'read ' + m + ' min ago'; }
 function topToday() {
   const u = S.status && S.status.user, sm = S.horses && S.horses.summary || {}, n = S.horses ? S.horses.horses.length : null, wl = wallet(sm), now = etNow();
-  const when = [DOW[now.getDay()].slice(0, 3) + ' ' + MON[now.getMonth()] + ' ' + now.getDate(), clock(ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'))].filter(Boolean).join(' · ');
+  const when = [DOW[now.getDay()].slice(0, 3) + ' ' + MON[now.getMonth()] + ' ' + now.getDate(), clock(ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')) + ' ET'].filter(Boolean).join(' · ');
   const sub = [when, n != null ? n + (n === 1 ? ' horse' : ' horses') : ''].filter(Boolean).join(' · ');
   $('#top').className = 'tday';
   $('#top').innerHTML = `<div class="who"><h1>${u ? 'TODAY' : 'DERBY DECK'}</h1><div class="sub">${esc(u ? sub : 'Not logged in to the game')}</div></div>
-    ${wl.cr || wl.pt ? `<div class="wal" title="${esc(String(u || ''))}${wl.held ? ': these are held until results are flipped' : ''}">${wl.cr ? `<b>${esc(wl.cr)}<small>CR</small></b>` : ''}${wl.pt ? `<b>${esc(wl.pt)}<small>PTS</small></b>` : ''}</div>` : ''}
+    ${u && (wl.cr || wl.pt || wl.held) ? `<button type="button" class="wal${wl.held ? ' held' : ''}" id="walT" aria-label="${wl.held ? 'Balances held while a result is face down' : 'Credits and points'}"><b>${esc(wl.cr || '–')}<small>CR</small></b><b>${esc(wl.pt || '–')}<small>PTS</small></b>${wl.held ? `<i>HELD${wl.at ? ' · ' + esc(clock(wl.at)) : ''}</i>` : ''}</button>` : ''}
     <button type="button" class="age${P.busy ? ' busy' : ''}" id="again" aria-label="Read the stable again from the site">${P.busy ? '<i></i>reading…' : `<i></i><span id="ageT">${esc(ageText())}</span>`}</button>`;
   $('#again').onclick = () => { if (!P.busy) loadAll(true); };
+  const wb = $('#walT');
+  if (wb) wb.onclick = () => toast(wl.held
+    ? (wl.at ? `Your credits and points as of ${clock(wl.at)} ET, before your race went off, so a payout can't give the finish away. They catch up when every result is in and flipped.`
+             : 'Your credits and points are held while a result is face down, so a payout can\'t give the finish away. They show again when every result is in and flipped.')
+    : 'Your credits and points, read from the site with the stable.', 9000, 'WALLET');
 }
 function topPlain(title, sub) { $('#top').innerHTML = `<div class="who"><h1>${esc(title)}</h1><div class="sub">${esc(sub || '')}</div></div>`; }
 function tabsHTML() {
@@ -1152,7 +1171,7 @@ function renderStable() {
 // Built from the list already read: no site reads. The board is the full list with search, filters and A–Z.
 const PYG = [['ready', 'READY, NO ENTRY', 1], ['leave', 'CAN LEAVE FARM', 1], ['work', 'NEEDS WORK', 1], ['untr', 'UNTRAINED', 1], ['sealed', 'RESULT WAITING', 0], ['ent', 'ENTERED', 0],
   ['trainup', 'IN TRAINING', 0], ['rest', 'GROGGY', 0], ['farm', 'ON FARM', 0], ['auc', 'AT AUCTION', 0], ['other', 'OTHER', 0]];
-const PYG_SUB = { ready: 'longest wait first', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'soonest out first', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
+const PYG_SUB = { ready: 'longest wait first', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'sharp first, then soonest out', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
 const PYG_KIND = { ready: 'ready', leave: 'farm', work: 'work', untr: 'work', sealed: 'sealed', ent: 'ent', trainup: 'trainup', rest: 'rest', farm: 'farm', auc: 'auc', other: '' };
 function pEntDay(h) {
   const e = entryOf(h.id); if (!e) return '';
@@ -1164,7 +1183,8 @@ function pEntDay(h) {
   if (i >= 0 && r) { const d = new Date(now); d.setDate(d.getDate() + ((i - d.getDay() + 7) % 7)); return ymd(d); }
   return '';
 }
-const pDayWord = (d, today) => !d ? 'NO DATE' : d === today ? 'TONIGHT' : (DOW[new Date(d + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10))).toUpperCase();
+// No day known: a pending entry whose race day is on the site's pending list, read on a press (SHOW DAYS), or LATER once read.
+const pDayWord = (d, today) => !d ? (S.pending == null ? (P.pbusy ? 'READING…' : 'SHOW DAYS') : 'LATER') : d === today ? 'TONIGHT' : (DOW[new Date(d + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10))).toUpperCase();
 function yardGroupsP() {
   const T = P.st, ageOk = h => { if (!T.age) return true; const a = int(h.age); return a != null && (T.age === '4' ? a >= 4 : a === int(T.age)); };
   const sexOk = h => { if (!T.sex) return true; const k = sexOf(h); return T.sex === 'F' ? k === 'F' : k === 'M' || k === 'G'; };
@@ -1174,22 +1194,26 @@ function yardGroupsP() {
   kept.forEach(h => { const g = need(h).g; (G[g] || G.other).push(h); });
   const days = h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; }, byName = (a, b) => a.name.localeCompare(b.name);
   for (const g in G) {
-    if (g === 'trainup' || g === 'farm') G[g].sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
+    if (g === 'trainup') G[g].sort((a, b) => trOrder(a) - trOrder(b) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
+    else if (g === 'farm') G[g].sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
     else if (g === 'ent') G[g].sort((a, b) => (pEntDay(a) || '9') .localeCompare(pEntDay(b) || '9') || byName(a, b));
     else if (g === 'untr' || g === 'auc') G[g].sort(byName);
     else G[g].sort((a, b) => days(b) - days(a) || byName(a, b));
   }
   return { G, kept: kept.length, total: S.horses.horses.length };
 }
+// In training: how he feels first (sharp, ready, groggy, needs rest, sick, injured), then soonest out.
+const TR_ORDER = ['sharp', 'ready', 'groggy', 'rest', 'sick', 'injured'];
+const trOrder = h => { const i = TR_ORDER.indexOf(condOf(h).k); return i < 0 ? TR_ORDER.length : i; };
 function ycardHTML(h, big) {
   const f = face(h), n = need(h), p = pic(h), st = stripP(h, n), fig = f.fig != null ? f.fig.toFixed(1).split('.') : null;
   const lr = f.asof ? (+f.asof.slice(5, 7)) + '.' + (+f.asof.slice(8, 10)) : '', d = f.days != null && int(h.r) && !f.sealed ? f.days + 'd' : '–', rec = f.rec;
   const plan = n.g === 'trainup' && isDate(h.train_date) ? 'out ' + shortDate(h.train_date) : n.g === 'farm' && isDate(h.train_date) ? 'back ' + shortDate(h.train_date) : st.plan;
   const cc = st.c.color || condOf(h).color;
   return `<button type="button" class="ycard${big ? ' big' : ''}${f.foil ? ' foil-' + f.foil.tier : ''}" data-hid="${esc(h.id)}"${cc ? ` style="--cc:${cc}"` : ''} aria-label="${esc(h.name)}. Open the card.">
-    <span class="yc-h"><b class="yc-f">${fig ? `${fig[0]}<i>.${fig[1]}</i>` : '–'}</b><span class="yc-n"><b>${esc(h.name)}</b><small>${esc([[h.age || '', sexLetter(h) || ''].join(''), listsOf(h.id).length ? listsOf(h.id)[0].name : ''].filter(Boolean).join(' · '))}</small></span></span>
+    <span class="yc-h"><b class="yc-f">${fig ? `${fig[0]}<i>.${fig[1]}</i>` : '–'}</b><span class="yc-n"><b>${esc(h.name)}</b><small>${esc([[h.age || '', sexLetter(h) || ''].join(''), rec ? rec.r + (rec.r === 1 ? ' start' : ' starts') : '', listsOf(h.id).length ? listsOf(h.id)[0].name : ''].filter(Boolean).join(' · '))}</small></span></span>
     <span class="yc-p">${p.src ? `<img src="${p.src}" alt="" loading="lazy" decoding="async">` : SHOE}${f.cls ? `<em>${esc(f.cls.label)}</em>` : int(h.r) ? '' : '<em class="fs">FIRST START</em>'}${f.sealed ? '<em class="sl">RESULT WAITING</em>' : skipToday(h.id) ? '<em class="sk">SKIPPED TODAY</em>' : ''}</span>
-    <span class="yc-s"><span><small>LAST</small><b>${esc(lr || '–')}</b></span><span><small>SINCE</small><b>${esc(d)}</b></span><span><small>RECORD</small><b>${rec ? rec.r + '-' + rec.w + '-' + rec.p + '-' + rec.s : '–'}</b></span></span>
+    <span class="yc-s"><span><small>LAST</small><b>${esc(lr || '–')}</b></span><span><small>SINCE</small><b>${esc(d)}</b></span><span><small>W-P-S</small><b>${rec && rec.r ? rec.w + '-' + rec.p + '-' + rec.s : '–'}</b></span></span>
     <span class="yc-c${cc ? '' : ' dull'}"><b>${esc(st.word || tagOf(h, n)[1])}</b><span>${esc(plan || '')}</span></span></button>`;
 }
 const YMAX = 24;
@@ -1217,7 +1241,10 @@ function renderYard() {
   wireStBar(v);
   const c = $('#stClear'); if (c) c.onclick = () => { T.age = T.sex = ''; T.lists = []; stSave(); renderStable(); };
   $$('[data-yj]', v).forEach(b => b.onclick = () => { const sec = $('#ys-' + b.dataset.yj); if (sec) v.scrollTo({ top: sec.offsetTop - $('.sthead').offsetHeight - 4, behavior: 'smooth' }); });
-  $$('.yday', v).forEach(b => b.onclick = () => { T.day = T.day === b.dataset.yday ? '' : b.dataset.yday; keepScroll(renderYard); });
+  $$('.yday', v).forEach(b => b.onclick = () => {
+    // the pending entries carry the race day of every entry not drawn yet: one read, only when this is pressed
+    if (b.dataset.yday === '-' && S.pending == null) { if (!P.pbusy) { const p = loadPending(false); keepScroll(renderYard); p.then(() => { if (P.tab === 'stable' && !P.card && !P.find) { T.day = ''; keepScroll(renderYard); } }); } return; }
+    T.day = T.day === b.dataset.yday ? '' : b.dataset.yday; keepScroll(renderYard); });
   $$('[data-yall]', v).forEach(b => b.onclick = () => { T.view = 'board'; T.kind = PYG_KIND[b.dataset.yall] || ''; stSave(); v.scrollTop = 0; renderStable(); });
   $$('.yrow', v).forEach(r => { const g = r.dataset.yrow, l = g === 'ent' && r.dataset.yday ? G.ent.filter(h => pEntDay(h) === (r.dataset.yday === '-' ? '' : r.dataset.yday)) : G[g], ids = l.map(h => h.id), w = (PYG.find(x => x[0] === g) || ['', 'Stable'])[1];
     $$('.ycard', r).forEach((b, i) => b.onclick = () => { T.scroll = v.scrollTop; openCard(ids, i, w.charAt(0) + w.slice(1).toLowerCase()); }); });
@@ -1336,13 +1363,14 @@ function renderResults() {
   let html = '';
   if (open) html += `<div class="rcard"><div class="card${R.back ? ' flipped' : ''}" id="rc" role="button" tabindex="0" aria-label="${esc(open.horse)}, result. Tap to turn the card over."><div class="face front">${resFrontHTML(open, S.charts[open.raceid])}</div><div class="face back">${resBackHTML(open, S.charts[open.raceid])}</div></div></div>
     <div class="hint"><span>Tap the card to turn it over</span><button type="button" class="linkb" id="rcClose">Put it away</button></div>`;
-  if (FD.length) html += `<div class="lab">${open ? 'STILL FACE DOWN' : 'FACE DOWN'} · ${FD.length}${FD.length > 1 ? ' · OLDEST FIRST' : ''}</div><div class="fdgrid">${FD.map(fdHTML).join('')}</div>`;
+  if (FD.length) html += `<div class="lab fdl"><span>${open ? 'STILL FACE DOWN' : 'FACE DOWN'} · ${FD.length}${FD.length > 1 ? ' · OLDEST FIRST' : ''}</span>${FD.length > 1 ? `<button type="button" class="btn do fall" id="fAll"${R.all || R.busy ? ' disabled' : ''}>${R.all ? esc(R.all) : 'Flip all ' + FD.length}</button>` : ''}</div>${R.allMsg ? `<p class="fallmsg">${esc(R.allMsg)}</p>` : ''}<div class="fdgrid">${FD.map(fdHTML).join('')}</div>`;
   else if (!open) html += `<div class="note"><h2>NO CARDS FACE DOWN</h2><p>Every result is watched. New ones land here when your horses have run.</p></div>`;
   if (book.length) html += `<div class="gh"><span>WATCHED · ${book.length}</span><span class="ghn">newest first</span></div>${book.map(bookRowHTML).join('')}`;
   v.innerHTML = html;
   fitCards(v);
   $$('[data-replay]', v).forEach(b => b.onclick = () => replaySheet(b.dataset.replay));
   $$('[data-flip]', v).forEach(b => b.onclick = () => flipRes(b.dataset.flip));
+  const fa = $('#fAll', v); if (fa) fa.onclick = () => flipAll();
   $$('[data-res]', v).forEach(b => b.onclick = () => openRes(b.dataset.res));
   watchBook();
   const rc = $('#rc', v);
@@ -1376,6 +1404,32 @@ function replaySheet(k) {
 }
 const keepScroll = fn => { const v = $('#view'), y = v.scrollTop; fn(); v.scrollTop = y; };
 // The flip. The chart is read first; only when it is there does the cover come off, here and on the horse's own card.
+// Flip every face-down result at once, oldest first: one read of each race's chart, paced by the server. Asked once
+// first, since every finish shows and the phone cannot cover them again. A race the site has no chart for yet stays face down.
+function flipAll() {
+  const R = P.res, n = FD.length; if (n < 2 || R.all || R.busy) return;
+  sheet(`<h2>FLIP ALL ${n}?</h2><p>Every finish shows at once, oldest first. The phone cannot cover them again. Your held numbers (credits, points, Win and ITM) catch up when they are done.</p>
+    <div class="acts"><button type="button" class="btn" id="faNo" data-focus>Keep them face down</button><button type="button" class="btn do" id="faYes">Flip all ${n}</button></div>`, (v, close) => {
+    $('#faNo', v).onclick = close;
+    $('#faYes', v).onclick = async () => {
+      close();
+      const list = FD.slice(); let done = 0, left = 0;
+      R.open = null; R.allMsg = '';
+      for (let i = 0; i < list.length; i++) {
+        const r = list[i];
+        R.all = `Flipping ${i + 1} of ${list.length}…`; if (P.tab === 'results' && !P.card) keepScroll(renderResults);
+        let c;
+        try { c = S.charts[r.raceid] || await api('/api/chart?id=' + encodeURIComponent(r.raceid)); } catch (e) { c = null; }
+        if (!c || !c.ok || !Array.isArray(c.field) || !c.field.length) { left++; continue; }
+        S.charts[r.raceid] = c; markSeen(r.raceid); flipAdd(r); done++;
+      }
+      R.all = ''; R.allMsg = left ? `${done} flipped. ${left} ${left === 1 ? 'has' : 'have'} no finished chart on the site yet and stayed face down.` : '';
+      if (P.tab === 'results' && !P.card) { renderResults(); $('#view').scrollTop = 0; }
+      toast(done + (done === 1 ? ' result flipped.' : ' results flipped.'), 5000, 'RESULTS');
+      fillCards();
+    };
+  });
+}
 async function flipRes(k, sure) {
   const r = resBy(k), R = P.res; if (!r || R.busy || !FD.includes(r)) return;
   if (!R.watched[r.raceid] && !sure) {
@@ -1426,13 +1480,16 @@ P.find = null;                                              // { id, page, busy,
 // The site's Close/Run column in words, as two parts: when entries close, and when it runs.
 const closeRun = cr => { const p = String(cr || '').split('/'); if (p.length !== 2) return ['', '']; const w = (x, a) => !x.trim() ? '' : /^cl$/i.test(x.trim()) ? 'entries closed' : /^\d/.test(x) ? a + ' in ' + x.trim() : a + ' ' + x.trim();
   return [w(p[0], 'closes'), w(p[1], 'runs')]; };
-async function openFind(id) {
+// The three searches the desktop has: the Race Finder with his settings, any local race, any hot race. Each is one read.
+const FMODES = [['search', 'Find race'], ['local', 'Any local'], ['hot', 'Any hot']];
+async function openFind(id, mode) {
   const h = horseById(id); if (!h) return;
-  const F = P.find = { id, page: S.pages[id] || null, busy: true, err: '', races: null, note: '', sf: 'all' };
+  mode = FMODES.some(m => m[0] === mode) ? mode : 'search';
+  const F = P.find = { id, mode, page: S.pages[id] || null, busy: true, err: '', races: null, note: '', sf: 'all' };
   render();
   try {
     if (!F.page) { F.page = await api('/api/horse?id=' + encodeURIComponent(id)); S.pages[id] = F.page; S.cards[id] = cardFromPage(h, F.page); }
-    const out = await api('/api/search', { id, mode: 'search', settings: rfClean(S.rfs[id] || F.page.rafi) });     // a read: the site's Race Finder, with this horse's saved settings or the ones edited here
+    const out = await api('/api/search', { id, mode, settings: rfClean(S.rfs[id] || F.page.rafi) });     // a read: the site's Race Finder, with this horse's saved settings or the ones edited here
     F.races = out.races || []; F.note = out.note || ''; if (out.error) F.err = out.error;
   } catch (e) { F.err = e.message; }
   F.busy = false; if (P.find === F) render();
@@ -1449,7 +1506,8 @@ function findList(F, h) {
 const fType = r => TYPENAME[raceType(r.type)] || String(r.type || '').toUpperCase() || 'RACE';
 const stubDay = d => isDate(d) ? DOW[new Date(d.slice(0, 10) + 'T12:00:00').getDay()] + ' ' + (+d.slice(8, 10)) : String(d || '');
 const nameCut = (n, k) => { n = String(n || ''); return n.length > k ? n.slice(0, k - 1).trimEnd() + '…' : n; };
-const fShort = r => { const c = classOf(r.type, r.tag); return c ? c.label : fType(r); };
+// The race's title with its claim price and condition, as the desktop slip has it: CLM $10K NW2L, MCL $17.5K, ALLOWANCE NW1x.
+const fShort = r => raceTitle(r) || fType(r);
 function fToday(r) { const m = pCloseMins(r.close_run), n = etNow(); return m < Infinity && m <= 1440 - (n.getHours() * 60 + n.getMinutes()); }
 const fKeep = (x, sf) => !sf || sf === 'all' ? true : sf === 'today' ? fToday(x.r) : sf.startsWith('t:') ? fType(x.r) === sf.slice(2) : SURFKEY(x.r.surface) === sf;
 function raceRowHTML(x, rank, picked) {
@@ -1469,19 +1527,22 @@ function renderFind() {
   const f = face(h), all = F.races || [];
   $('#top').className = 'tight';
   $('#top').innerHTML = `<div class="hd" style="width:100%;justify-content:flex-start;gap:4px"><button type="button" class="icon" id="fBack" aria-label="Back to ${esc(h.name)}">${IC.back}</button>
-    <div class="who"><h1>RACES FOR ${esc(h.name)}</h1><div class="sub">${esc(F.busy ? 'reading the Race Finder…' : [all.length + (all.length === 1 ? ' race' : ' races'), all.length ? 'best fit first' : '', f.fig != null ? 'Fig ' + f.fig.toFixed(1) : ''].filter(Boolean).join(' · '))}</div></div>
-    ${F.page && !F.busy ? `<button type="button" class="btn fset" id="fSet">${rfEdited(F.id) ? 'Settings · edited' : 'Settings'}</button>` : ''}</div>`;
+    <div class="who"><h1>${esc(h.name)}</h1><div class="sub">${esc(F.busy ? 'reading the races…' : [f.fig != null ? 'Fig ' + f.fig.toFixed(1) : '', all.length + (all.length === 1 ? ' race' : ' races')].filter(Boolean).join(' · '))}</div></div>
+    ${F.page && !F.busy && F.mode === 'search' ? `<button type="button" class="btn fset${rfEdited(F.id) ? ' fed' : ''}" id="fSet" aria-label="${rfEdited(F.id) ? 'Race Finder settings, edited here' : 'Race Finder settings'}">Settings</button>` : ''}</div>`;
   $('#fBack').onclick = () => { P.find = null; render(); };
   const st = $('#fSet'); if (st) st.onclick = () => criteriaSheet();
-  if (F.busy) { v.innerHTML = `<div class="note"><p><span class="spin"></span> Reading ${esc(h.name)}'s page and the Race Finder…</p></div>`; return; }
-  if (F.err) { v.innerHTML = `<div class="note"><h2>COULD NOT READ THE RACES</h2><p class="bad">${esc(F.err)}</p><p><button type="button" class="btn do" id="fRetry">Try again</button></p></div>`; $('#fRetry').onclick = () => openFind(F.id); return; }
+  const modes = `<div class="fmode" role="group" aria-label="Which races">${FMODES.map(([k, w]) => `<button type="button" data-fmode="${k}" aria-pressed="${F.mode === k}"${F.busy ? ' disabled' : ''}>${w}</button>`).join('')}</div>`;
+  const wireModes = () => $$('[data-fmode]', v).forEach(b => b.onclick = () => { if (!F.busy && b.dataset.fmode !== F.mode) openFind(F.id, b.dataset.fmode); });
+  if (F.busy) { v.innerHTML = modes + `<div class="note"><p><span class="spin"></span> Reading ${esc(F.mode === 'local' ? 'local races' : F.mode === 'hot' ? 'hot races' : 'the Race Finder')} for ${esc(h.name)}…</p></div>`; return; }
+  if (F.err) { v.innerHTML = `<div class="note"><h2>COULD NOT READ THE RACES</h2><p class="bad">${esc(F.err)}</p><p><button type="button" class="btn do" id="fRetry">Try again</button></p></div>`; $('#fRetry').onclick = () => openFind(F.id, F.mode); return; }
   const ranked = findList(F, h), list = ranked.filter(x => fKeep(x, F.sf));
   if (F.pick == null || !list.some(x => x.i === F.pick)) F.pick = list.length ? list[0].i : null;
   const cnt = k => ranked.filter(x => fKeep(x, k)).length, types = [...new Set(ranked.map(x => fType(x.r)))];
   const pills = [['all', 'All'], ['today', 'Closes today'], ['dirt', 'Dirt'], ['turf', 'Turf'], ['poly', 'Poly']].concat(types.map(t => ['t:' + t, t.charAt(0) + t.slice(1).toLowerCase()])).map(([k, w]) => [k, w, cnt(k)]).filter(x => x[2] || x[0] === F.sf);
-  v.innerHTML = (all.length ? `<div class="fchips f5" role="group" aria-label="Narrow the races">${pills.map(x => `<button type="button" data-sf="${esc(x[0])}" aria-pressed="${F.sf === x[0]}">${esc(x[1])} <b>${x[2]}</b></button>`).join('')}</div>` : '')
-    + (list.length ? `<div class="slips">${list.map((x, k) => raceRowHTML(x, k + 1, x.i === F.pick)).join('')}</div>` : `<div class="note"><h2>NO RACES FOUND</h2><p>${esc(all.length ? 'None of these races fits that pill.' : F.note || 'The Race Finder found nothing with this horse\'s saved settings.')}</p></div>`)
-    + `<div class="more"><p>${rfEdited(F.id) ? `Searched with the settings you edited here. They are not saved to the site.` : `These are the races the site's Race Finder gives ${esc(h.name)} with ${hisHer(h)} own saved settings.`} Best fit first: the chips are his record on that surface and trip. Settings, top right, changes what is searched.</p></div>`;
+  v.innerHTML = modes + (all.length ? `<div class="fchips f5" role="group" aria-label="Narrow the races">${pills.map(x => `<button type="button" data-sf="${esc(x[0])}" aria-pressed="${F.sf === x[0]}">${esc(x[1])} <b>${x[2]}</b></button>`).join('')}</div>` : '')
+    + (list.length ? `<div class="slips">${list.map((x, k) => raceRowHTML(x, k + 1, x.i === F.pick)).join('')}</div>` : `<div class="note"><h2>NO RACES FOUND</h2><p>${esc(all.length ? 'None of these races fits that pill.' : F.note || (F.mode === 'local' ? 'No open local races fit this horse.' : F.mode === 'hot' ? 'No open hot races fit this horse.' : 'The Race Finder found nothing with this horse\'s saved settings.'))}</p></div>`)
+    + `<div class="more"><p>${F.mode === 'local' ? 'Any local: open local races this horse can run in.' : F.mode === 'hot' ? 'Any hot: open hot races this horse can run in.' : rfEdited(F.id) ? `Searched with the settings you edited here. They are not saved to the site.` : `These are the races the site's Race Finder gives ${esc(h.name)} with ${hisHer(h)} own saved settings.`} Best fit first: the chips are his record on that surface and trip. Settings, top right, changes what is searched.</p></div>`;
+  wireModes();
   $$('[data-sf]', v).forEach(b => b.onclick = () => { F.sf = b.dataset.sf; F.pick = null; keepScroll(renderFind); });
   $$('[data-race]', v).forEach(b => b.onclick = () => { F.pick = +b.dataset.race; $$('.slip', v).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); findBar(h, all, list); });
   findBar(h, all, list);
@@ -1493,7 +1554,7 @@ function findBar(h, all, list) {
   const k = list.findIndex(x => x.i === F.pick) + 1, en = entryOf(h.id), mine = en && String(en.raceid) === String(r.raceid);
   bar.hidden = false;
   bar.innerHTML = `<div class="fbar"><div class="fb-l"><b>${k}</b><span>${esc([r.track, fShort(r), r.dist ? r.dist + 'f ' + SURFKEY(r.surface) : '', 'runs ' + (dayName(r.date) || r.date)].filter(Boolean).join(' · '))}</span></div>
-    <div class="fb-a"><button type="button" class="btn" id="fbWho">Who is in it</button><button type="button" class="btn do" id="fbGo" ${r.can_enter && !mine ? '' : 'disabled'}>${mine ? 'Entered already' : r.can_enter ? 'Enter ' + esc(nameCut(h.name, 15)) + (h.name.length > 15 ? '' : '…') : 'Not open here'}</button></div></div>`;
+    <div class="fb-a"><button type="button" class="btn" id="fbWho">Who is in it</button><button type="button" class="btn do" id="fbGo" ${r.can_enter && !mine ? '' : 'disabled'}>${mine ? 'Entered already' : r.can_enter ? `<span>Enter…</span><small>${esc(h.name)}</small>` : 'Not open here'}</button></div></div>`;
   $('#fbWho').onclick = () => fieldSheet({ e: { raceid: r.raceid, track: r.track, id: h.id } });
   $('#fbGo').onclick = () => { if (r.can_enter && !mine) enterSheet(h, r); };
 }
@@ -2536,13 +2597,14 @@ function bloodPills(h) {
   const more = !B.read && B.b3.length < 3 ? `<button type="button" class="bp more" data-pline="1"><i>DAM SIRE · DDS</i><span>tap to read</span></button>` : '';
   return `<div class="c-blood">${pills}${more}${B.dam ? `<span class="bp dam"><i>DAM</i><span>${esc(B.dam)}</span></span>` : ''}</div>`;
 }
+// Earnings short enough for a card tile: $8,450, $43.5K, $435K, $1.50M.
+const moneyShort = v => { v = +v || 0; const a = Math.abs(v); return a < 10000 ? money(v) : a < 100000 ? '$' + (v / 1000).toFixed(1) + 'K' : a < 999500 ? '$' + Math.round(v / 1000) + 'K' : '$' + (v / 1e6).toFixed(2) + 'M'; };
 function frontHTML(h) {
   const f = face(h), n = need(h), p = pic(h), best = f.best ? SURFREC[f.best] : '';
   const who = [[h.age || '', sexLetter(h) || ''].join(''), f.color && p.kind !== 'coat' ? String(f.color).toLowerCase() : '', h.bred ? 'bred ' + h.bred : ''].filter(Boolean).join(' · ');
   const rec = f.rec, fig = f.fig != null ? f.fig.toFixed(1).split('.') : null;
   const l5 = f.last5.length ? f.last5.map(x => `<i class="${parseInt(x, 10) === 1 ? 'w' : ''}">${esc(String(x).slice(0, 2))}</i>`).join('')
     : `<span>${!int(h.r) ? 'No starts yet' : f.rows ? '–' : f.err ? 'not read' : 'reading…'}</span>`;
-  const itm = rec && rec.r ? Math.round(100 * (rec.w + rec.p + rec.s) / rec.r) + '%' : '–';
   const st = stripP(h, n), days = f.days != null && int(h.r) && !f.sealed ? f.days + (f.days === 1 ? ' day' : ' days') + ' since race' : '';
   const tag = f.sealed && condOf(h).k ? ['cnd' + (condOf(h).color ? '' : ' dull'), condOf(h).word, condOf(h).color] : tagOf(h, n);
   return `<div class="in v5"><div class="c-pic">${p.src ? `<img src="${p.src}" alt="" decoding="async">` : `${SHOE.replace('<svg ', '<svg class="shoe" ')}<span class="nopic">${int(h.r) && !f.rows && !f.err ? 'reading the coat…' : 'coat not read'}</span>`}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}
@@ -2552,7 +2614,7 @@ function frontHTML(h) {
     <div class="c-nm"><span class="c-name" style="--n:${nameSize(h.name)}px">${esc(h.name)}</span>${pill(tag)}</div>
     <div class="c-who"><span>${esc(who)}</span><span class="c-l5"><span class="k">LAST 5</span>${l5}</span></div>
     ${f.sealed ? '<div class="c-held">A result is waiting. These numbers stop at the last race you watched.</div>' : ''}
-    <div class="c-tiles"><span><small>RECORD</small><b>${rec ? rec.w + '-' + rec.p + '-' + rec.s + '<em> of ' + rec.r + '</em>' : '–'}</b></span><span><small>ITM</small><b>${itm}</b></span><span><small>EARNED</small><b>${rec && rec.usd != null ? money(rec.usd) : '–'}</b></span></div>
+    <div class="c-tiles"><span><small>STARTS</small><b>${rec ? rec.r : '–'}</b></span><span><small>W-P-S</small><b>${rec && rec.r ? rec.w + '-' + rec.p + '-' + rec.s : '–'}</b></span><span><small>EARNED</small><b title="${rec && rec.usd != null ? esc(money(rec.usd)) : ''}">${rec && rec.usd != null && rec.r ? moneyShort(rec.usd) : '–'}</b></span></div>
     ${bloodPills(h)}
     ${st.word && !f.sealed ? `<div class="c-cnd${st.c.color ? '' : ' dull'}"><b>${esc(st.word)}</b><span>${esc(st.plan)}</span>${st.clash ? `<i class="${st.clash.bad ? 'bad' : ''}">${esc(st.clash.flag)}</i>` : days ? `<em>${esc(days)}</em>` : ''}</div>` : ''}
     <div class="c-foot"><span>${h.homebred ? 'HOMEBRED' : ''}</span></div></div>`;
@@ -2577,8 +2639,8 @@ function backHTML(h) {
   else if (!f.rows) body = `<p>${f.err ? 'Could not read the last races: ' + esc(f.err) : '<span class="spin"></span> Reading the last races…'}</p>`;
   else {
     if (f.split) body += `<h4>BY SURFACE AND TRIP</h4><table><tr><th></th><th>Starts</th><th>1st</th><th>2nd</th><th>3rd</th></tr>${['Dirt', 'Turf', 'Poly', 'Sprint', 'Routes'].map(k => { const a = f.split[k]; return `<tr><td class="sf ${k.toLowerCase()}">${k}</td><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`; }).join('')}</table>`;
-    body += `<h4>LAST RACES</h4>${f.open.length ? `<table><tr><th>Date</th><th>Trk</th><th>Dist</th><th>Class</th><th>Fin</th><th>Fig</th></tr>${f.open.map(p => { const c = classOf(p.race, p.tag), s = SURFKEY(p.surf), sp = num(p.speed);
-      return `<tr><td class="sf ${s}">${esc(shortDate(p.date))}</td><td>${esc(p.track)}</td><td>${esc(p.dist)}</td><td>${esc(c ? c.label : '')}</td><td>${esc(p.fin)}${p.field ? '/' + esc(p.field) : ''}</td><td>${sp != null ? sp.toFixed(1) : ''}</td></tr>`; }).join('')}</table>` : '<p>None to show yet.</p>'}`;
+    body += `<h4>LAST RACES</h4>${f.open.length ? `<table class="lr"><tr><th>Date</th><th>Race</th><th>Fin</th><th>Fig</th></tr>${f.open.map(p => { const c = classOf(p.race, p.tag), s = SURFKEY(p.surf), sp = num(p.speed);
+      return `<tr><td class="sf ${s}">${esc(shortDate(p.date))}</td><td class="rc"><b>${esc(p.track)}</b> ${esc(p.dist)} <span>${esc(c ? c.label : '')}</span></td><td>${esc(p.fin)}${p.field ? '/' + esc(p.field) : ''}</td><td>${sp != null ? sp.toFixed(1) : ''}</td></tr>`; }).join('')}</table>` : '<p>None to show yet.</p>'}`;
     if (f.hidden) body += `<p>${f.hidden} race${f.hidden === 1 ? ' is' : 's are'} still face down and not shown here.</p>`;
   }
   return `<div class="in bk"><h3>${esc(h.name)}</h3>${body}</div>`;
@@ -2603,7 +2665,11 @@ function fitFront(inn) {
   if (!inn || !inn.isConnected || !inn.clientHeight) return;
   for (const a in FIT) for (let k = 1; k <= FIT[a]; k++) inn.classList.remove(a + k);
   const st = inn.querySelector('.c-stats,.r-stats');
-  const wide = () => { if (!st || !st.lastElementChild) return false; const r = st.getBoundingClientRect(); return st.lastElementChild.getBoundingClientRect().right > r.right - parseFloat(getComputedStyle(st).paddingRight) + .5; };   // the numbers grow sideways before they wrap
+  const cut = el => el && el.getClientRects().length && el.scrollWidth > el.clientWidth + 1;
+  const wide = () => inn.classList.contains('v5')
+    // the upright card: a tile's number, the age line or the strip's plan cut short means the card is too narrow
+    ? [...inn.querySelectorAll('.c-tiles b, .c-who>span:first-child')].some(cut) || (cut(inn.querySelector('.c-cnd span')) && !!inn.querySelector('.c-cnd em') && getComputedStyle(inn.querySelector('.c-cnd em')).display !== 'none')
+    : !!(st && st.lastElementChild) && st.lastElementChild.getBoundingClientRect().right > st.getBoundingClientRect().right - parseFloat(getComputedStyle(st).paddingRight) + .5;   // the numbers grow sideways before they wrap
   for (let k = 1; k <= FIT.w && wide(); k++) inn.classList.add('w' + k);
   for (let k = 1; k <= FIT.h && inn.scrollHeight > inn.clientHeight; k++) inn.classList.add('h' + k);
 }
@@ -2624,7 +2690,7 @@ function cardHead() {
   $('#cMore').onclick = cardMenu;
   cardBar();
   const nx = horseById(C.ids[C.i + 1]), hint = $('#hint'), cur = horseById(C.ids[C.i]), cn = cur && need(cur);
-  const canSkip = cur && cn && (cn.hand != null || (clashOf(cur, cn) || {}).bad);
+  const canSkip = cur && cn && cn.hand != null;
   if (hint) hint.innerHTML = `${canSkip ? `<button type="button" class="linkb skp" id="cSkip">${skipToday(cur.id) ? 'Skipped today · undo' : 'Skip for today'}</button>` : '<span>Tap the card for its back</span>'}${nx ? `<button type="button" class="linkb" id="cNext">Next: ${esc(nx.name)} ›</button>` : ''}`;
   const ck = $('#cSkip'); if (ck) ck.onclick = async () => { const on = !skipToday(cur.id); await skipSet(cur.id, on); toast(cur.name + (on ? ' is skipped for today.' : ' is back for today.'), 4000, on ? 'SKIPPED' : 'BACK'); if (on && nx) cardTo(C.i + 1); else cardHead(); };
   const cn2 = $('#cNext'); if (cn2) cn2.onclick = () => cardTo(C.i + 1);
@@ -3359,7 +3425,7 @@ function cardMenu() {
     ${au || mg ? '<hr>' : ''}${onFarm ? '' : farmBtn}${au ? `<button type="button" class="btn" id="smAuc"${auWhy ? ' disabled' : ''}>Enter in auction…</button>${auWhy ? `<p class="why" id="smAucWhy">${esc(auWhy)}</p>` : ''}` : ''}
     ${mg ? `<button type="button" class="btn" id="smRet"${reWhy ? ' disabled' : ''}>Retire…</button>${reWhy ? `<p class="why" id="smRetWhy">${esc(reWhy)}</p>` : ''}` : ''}
     ${mg && mg.sex === 'M' ? `<button type="button" class="btn" id="smGeld"${geWhy ? ' disabled' : ''}>Geld…</button>${geWhy ? `<p class="why" id="smGeldWhy">${esc(geWhy)}</p>` : ''}` : ''}<hr>
-    <a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://rc.derbyfever.com/" target="_blank" rel="noopener noreferrer">Open eHorseRacing</a>
+    <a class="btn" id="smSite" style="display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none" href="${esc(siteCardUrl(h.id))}" target="_blank" rel="noopener noreferrer">Site card ${IC.go}</a>
     <button type="button" class="btn" id="smNo">Close</button></div>`, (v, close) => {
     $('#smNo', v).onclick = close;
     const st = $('#smTrain', v); if (st) st.onclick = () => { close(); trainSheet(h); };

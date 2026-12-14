@@ -232,8 +232,9 @@ class App:
                 d['horses'].extend(more)
                 seen.update(h['id'] for h in more)
             d['pages'] = reads
+            self.wallet_note(d.get('summary'))
             return d
-        return self.cached('horses', 'horses', fresh, get)
+        return dict(self.cached('horses', 'horses', fresh, get), wallet_log=self.wallet_log())
 
     def horse(self, hid, fresh=False):
         def get():
@@ -405,6 +406,56 @@ class App:
                     json.dump(book, f)
                 os.replace(tmp, self._seenfile())
             return {'ok': True, 'marks': dict(book)}
+
+    # ---- balances over time. Each time My Horses is read, its credits, points and g-cards are noted with the site's
+    # clock, one line per change, in this copy's data folder (wallet.json). While a result is face down the page shows
+    # the balance from before that race went off, so a payout does not give the finish away. Ten days are kept.
+    WALLET_MAX, WALLET_DAYS = 400, 10
+
+    def _walletfile(self):
+        return os.path.join(self.folder, 'wallet.json')
+
+    def _wallet_load(self):
+        if not hasattr(self, 'walletlog'):
+            d = []
+            try:
+                with open(self._walletfile(), encoding='utf-8') as f:
+                    d = json.load(f)
+            except (OSError, ValueError):
+                d = []
+            self.walletlog = [r for r in (d if isinstance(d, list) else [])
+                              if isinstance(r, list) and len(r) == 4 and all(isinstance(x, str) for x in r)
+                              and re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d', r[0])]
+        return self.walletlog
+
+    def wallet_note(self, summary):
+        sm = summary if isinstance(summary, dict) else {}
+        val = [str(sm.get(k) or '')[:20] for k in ('Credits', 'Points', 'g-Cards')]
+        if not any(val):
+            return
+        now = et_now()
+        at = now.strftime('%Y-%m-%d %H:%M')
+        cut = (now - __import__('datetime').timedelta(days=self.WALLET_DAYS)).strftime('%Y-%m-%d %H:%M')
+        with self.clock:
+            log = self._wallet_load()
+            if log and log[-1][1:] == val:
+                return
+            log.append([at] + val)
+            older = [r for r in log if r[0] < cut]
+            keep = older[-1:] + [r for r in log if r[0] >= cut]       # the last line before the cut stays, so a long hold still has a figure
+            keep = keep[-self.WALLET_MAX:]
+            self.walletlog = keep
+            tmp = self._walletfile() + '.tmp'
+            try:
+                with open(tmp, 'w', encoding='utf-8') as f:
+                    json.dump(keep, f)
+                os.replace(tmp, self._walletfile())
+            except OSError:
+                pass
+
+    def wallet_log(self):
+        with self.clock:
+            return [list(r) for r in self._wallet_load()]
 
     # ---- Skip for today: horses the player passed over on the mat. Kept in this copy's data folder (skip.json) as one
     # day and the horse numbers skipped on it, so every window of the copy agrees. A newer day starts the list again.

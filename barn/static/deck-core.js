@@ -420,8 +420,8 @@ function handList() {
   return S.horses.horses.map(h => {
     const n = need(h);
     if (n.hand != null) { const g = grouped && HAND_GROUP[n.g]; return { h, n, rank: g ? g[0] : n.hand, grp: g ? g[1] : '', needs: true }; }
-    const cl = clashOf(h, n);
-    if (cl && cl.bad) { const e = entryOf(h.id), w = condOf(h).word; return { h, n: Object.assign({}, n, { tag: w + ' · ENTERED' + (e ? ' · ' + [e.track, e.close_run].filter(Boolean).join(' ').toUpperCase() : ''), short: w + ' · ENTERED' }), rank: -1, needs: true }; }
+    // An entered horse never needs you, however he feels: he is booked. A groggy or sick one keeps its '!' on the card
+    // and row (clashOf) so it shows, but it is not on the needs list or at the front of the hand (Dec 13).
     const r = HAND_REST[n.g] || HAND_REST.other, e = n.g === 'ent' ? entryOf(h.id) : null;
     const tag = n.g === 'ent' && e ? 'ENTERED · ' + [e.track, e.type, e.close_run].filter(Boolean).join(' ').toUpperCase()
       : n.g === 'farm' && isDate(h.train_date) ? 'ON FARM · UNTIL ' + shortDate(h.train_date).toUpperCase()
@@ -631,6 +631,18 @@ async function deckSignOut() {
 }
 
 // The Race Finder's conditions column: a claiming price comes as "75k", written "$75K" like a racing form.
+// The site's own page for a horse, opened in this browser (its own login to the site). Nothing is sent from Derby Deck.
+const SITE = 'https://rc.derbyfever.com';
+const siteCardUrl = id => SITE + '/python/_incFiles/horsepage/incFunctions_horsepage_will.py?' + new URLSearchParams({ bigboi: 'y', longid: id, masterstable: (S.status && S.status.user) || '' }).toString();
+// A claiming race's price goes in its title with any condition after it: MCL $75K, CLM $15K NW2L; any other race
+// takes its condition: ALLOWANCE NW1x. The site's conditions column carries the price as "15k", alone or
+// after the condition ("NW2L 15k"); the claim price input is used when the column has none.
+function raceTitle(r) {
+  const t = raceType(r.type), cnd = String(r.cond || '').trim(), pm = cnd.match(/(?:^|\s)(\d+(?:\.\d+)?)k(?=\s|$)/i), rest = (pm ? cnd.replace(pm[0], ' ') : cnd).replace(/\s+/g, ' ').trim();
+  const cp = pm ? pm[1] : Number(r.enter && r.enter.claimprice) > 0 ? String(Math.round(Number(r.enter.claimprice) / 1000)) : '';
+  const clm = (t === 'C' || t === 'MC') && cp ? `$${cp}K` : '';
+  return clm ? [(t === 'MC' ? 'MCL' : 'CLM'), clm, rest].filter(Boolean).join(' ') : [(TYPENAME[t] || t), pm ? condTxt(pm[1] + 'k') : '', rest].filter(Boolean).join(' ');
+}
 function condTxt(c) { const t = String(c || '').trim(), m = t.match(/^(\d+(?:\.\d+)?)k$/i); return m ? '$' + m[1] + 'K' : t; }
 
 /* Buying a race (table mat and phone sheet): the site's choices from horse_eligibility_get.py, and the price the way the
@@ -715,20 +727,38 @@ const WALLET_KEY = 'bc_wallet';
 // Held while results are face down, and also from a race's post time until its result shows up: the site pays
 // g-cards, credits and points when the race runs, before the result reaches My Entries, so a count that did or didn't
 // move in that gap gave the finish away. An entry whose post time has passed but is still on the entries list counts.
+const etStamp = v => { const m = /^(\d{4}-\d\d-\d\d)(?:\s+(\d\d?):(\d\d))?/.exec(v || ''); return m ? m[1] + ' ' + String(m[2] || '00').padStart(2, '0') + ':' + (m[3] || '00') : ''; };
+const etNowStamp = () => { const now = etNow(); return ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'); };
 function ranUnseen() {
-  const now = etNow(), p = ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-  return ((typeof S !== 'undefined' && S.entries) || []).some(e => { const m = /^(\d{4}-\d\d-\d\d)(?:\s+(\d\d?):(\d\d))?/.exec(e.run_at || ''); return m && (m[1] + ' ' + String(m[2] || '00').padStart(2, '0') + ':' + (m[3] || '00')) <= p; });
+  const p = etNowStamp();
+  return ((typeof S !== 'undefined' && S.entries) || []).some(e => { const t = etStamp(e.run_at); return t && t <= p; });
 }
 const walletHeld = () => (Array.isArray(FD) && FD.length > 0) || ranUnseen();
+// When the hold starts: the post time of the oldest face-down result, or of an entry that has gone off and not shown up yet.
+function holdFrom() {
+  const p = etNowStamp(), ts = [];
+  (Array.isArray(FD) ? FD : []).forEach(r => { const t = etStamp(r.run_at); if (t) ts.push(t); });
+  ((typeof S !== 'undefined' && S.entries) || []).forEach(e => { const t = etStamp(e.run_at); if (t && t <= p) ts.push(t); });
+  return ts.sort()[0] || '';
+}
 function wallet(sm) {
   sm = sm || (S.horses && S.horses.summary) || {};
   const live = { cr: sm['Credits'] || '', pt: sm['Points'] || '', gc: sm['g-Cards'] || '' };
   // Until results and entries have both loaded we can't tell whether a race ran, so a saved figure stays up (it was the
   // live count showing at the very start of a load, before the face-down results were known).
   const k = store.get(WALLET_KEY, null) || {}, ready = S.results != null && S.entries != null;
-  if (!ready && (k.cr || k.pt || k.gc)) return { cr: k.cr || '', pt: k.pt || '', gc: k.gc || '', held: true };
-  if (ready && !walletHeld()) { if (live.cr || live.pt || live.gc) store.set(WALLET_KEY, live); return Object.assign({}, live, { held: false }); }
-  return { cr: k.cr || '', pt: k.pt || '', gc: k.gc || '', held: true };
+  if (!ready && k.at && (k.cr || k.pt || k.gc)) return { cr: k.cr || '', pt: k.pt || '', gc: k.gc || '', held: true, at: k.at };
+  if (ready && !walletHeld()) { if (live.cr || live.pt || live.gc) store.set(WALLET_KEY, Object.assign({ at: etNowStamp() }, live)); return Object.assign({}, live, { held: false }); }
+  // Held: the copy notes the balance each time it reads My Horses (wallet_log, site clock). The last note made before
+  // the hold started is a real balance from before that race paid. A saved figure from this browser is the fallback.
+  const from = holdFrom(), log = (S.horses && S.horses.wallet_log) || [];
+  let hit = null;
+  if (from) for (const r of log) { if (Array.isArray(r) && r[0] < from) hit = r; else break; }
+  if (hit && !(k.at && k.at < from && k.at > hit[0])) return { cr: hit[1], pt: hit[2], gc: hit[3], held: true, at: hit[0] };
+  // A saved figure counts only when we know it was taken before the hold started; an older save with no time could be
+  // days out of date, so nothing is shown rather than a wrong number.
+  if (k.at && from && k.at < from) return { cr: k.cr || '', pt: k.pt || '', gc: k.gc || '', held: true, at: k.at };
+  return { cr: '', pt: '', gc: '', held: true, at: '' };
 }
 // A g-card or credit count from a site page (auction list, buy form), for showing: the held figure while results are face down.
 function shownHave(kind, n) {

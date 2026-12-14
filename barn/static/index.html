@@ -2922,7 +2922,7 @@ function rail() {
   const sm = S.horses && S.horses.summary || {};
   const wl = wallet(sm);
   $('#cCr').textContent = wl.cr || '–'; $('#cPt').textContent = wl.pt || '–'; $('#cGc').textContent = wl.gc || '–';
-  const wwhy = wl.held ? 'Held at what you had before your race ran, so a payout does not give a finish away. It moves when every result is in and flipped.' : '';
+  const wwhy = wl.held ? (wl.at ? 'Held at what you had at ' + clock(wl.at) + ' ET, before your race ran' : 'Held while a result is face down') + ', so a payout does not give a finish away. It moves when every result is in and flipped.' : '';
   ['#cCr', '#cPt', '#cGc'].forEach(k => { $(k).parentNode.title = wwhy; $(k).parentNode.classList.toggle('isheld', !!wl.held); });
   const hf = heldFigures();
   $('#cWin').textContent = hf.win; $('#cItm').textContent = hf.itm;
@@ -3163,8 +3163,6 @@ function renderOther() {
 // ---------- the site's own horse card in a pop-up window, the same address the site's ↗ arrow opens
 // (horsepage/incFunctions_horsepage_will.py with bigboi=y, the horse id and the stable name; window floatwin_<id>).
 // It opens in this browser, so it uses this browser's own login to rc.derbyfever.com. Nothing is sent from Derby Deck.
-const SITE = 'https://rc.derbyfever.com';
-const siteCardUrl = id => SITE + '/python/_incFiles/horsepage/incFunctions_horsepage_will.py?' + new URLSearchParams({ bigboi: 'y', longid: id, masterstable: (S.status && S.status.user) || '' }).toString();
 // A mare's own page on the site: her record, breeding state and foals. It is the page the horse page's
 // Mare tab loads, shown as a whole window (bigboi), and has the site's own Breed and Lease buttons.
 const mareCardUrl = id => SITE + '/python/_incFiles/breeding/mare_detail.py?' + new URLSearchParams({ bigboi: 'y', longid: id, masterstable: (S.status && S.status.user) || '' }).toString();
@@ -5431,15 +5429,6 @@ function matCardHTML(h, f, page, o) {
 }
 // One race of the spread, as a slip: where and when down the left, then what it is, the four numbers a race is
 // picked on, and how this horse fits it. The site's own warnings (claiming, password) stay on the slip.
-// A claiming race's price goes in its title with any condition after it: MCL $75K, CLM $15K NW2L; any other race
-// takes its condition: ALLOWANCE NW1x. The site's conditions column carries the price as "15k", alone or
-// after the condition ("NW2L 15k"); the claim price input is used when the column has none.
-function raceTitle(r) {
-  const t = raceType(r.type), cnd = String(r.cond || '').trim(), pm = cnd.match(/(?:^|\s)(\d+(?:\.\d+)?)k(?=\s|$)/i), rest = (pm ? cnd.replace(pm[0], ' ') : cnd).replace(/\s+/g, ' ').trim();
-  const cp = pm ? pm[1] : Number(r.enter && r.enter.claimprice) > 0 ? String(Math.round(Number(r.enter.claimprice) / 1000)) : '';
-  const clm = (t === 'C' || t === 'MC') && cp ? `$${cp}K` : '';
-  return clm ? [(t === 'MC' ? 'MCL' : 'CLM'), clm, rest].filter(Boolean).join(' ') : [(TYPENAME[t] || t), pm ? condTxt(pm[1] + 'k') : '', rest].filter(Boolean).join(' ');
-}
 const entAcc = rid => (S.entries || []).some(e => String(e.raceid) === String(rid));
 // his entry as a slip, from My Entries, when the Race Finder's list does not have that race (a race it no longer offers him, say)
 function entSlipHTML(e) {
