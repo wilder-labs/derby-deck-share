@@ -4513,7 +4513,7 @@ function scRedeem() {
 // on the shelves of horses waiting to run, so the one that has sat longest leads.
 const offDays = h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; };
 const byLongestOff = (a, b) => offDays(b) - offDays(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || a.name.localeCompare(b.name);
-const trainingHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'trainup').sort(byLongestOff);
+const trainingHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'trainup').sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byLongestOff(a, b));   // earliest training date first
 const readyHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'ready' || need(x).g === 'sharpr').sort(byLongestOff);
 function entryList() {                                      // accepted entries first, then pending; one line per horse and race
   const seen = new Set(), out = [];
@@ -4677,7 +4677,7 @@ function renderRaces() {
       ${rvSeg()}<button type="button" class="btn" id="enRefresh">Read again from the site</button></div>
     <p class="zone-sub" style="margin-top:8px">Your entries as slips. To find a race, press a horse in Ready to race, or put one on the mat.</p>
     ${S.horses ? (() => { const rd = readyHorses(); return `<div class="en-shelf"><h2>READY TO RACE<small>${rd.length ? rd.length + ' with no entry, longest since a race first. Press one for the mat, then Find race.' : 'No horse is waiting for an entry.'}</small></h2>${rd.length ? `<div class="en-ready">${rd.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}. Find a race.">${tcHTML(x)}</button>`).join('')}</div>` : ''}</div>`; })() : ''}
-    ${S.horses ? (() => { const tr = trainingHorses(); return tr.length ? `<div class="en-shelf"><h2>IN TRAINING<small>${tr.length} training to a date, longest since a race first. Press one for its card.</small></h2><div class="en-ready">${tr.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}, in training until ${esc(dayName(x.train_date) || x.train_date)}. Open the card.">${tcHTML(x)}</button>`).join('')}</div></div>` : ''; })() : ''}
+    ${S.horses ? (() => { const tr = trainingHorses(); return tr.length ? `<div class="en-shelf"><h2>IN TRAINING<small>${tr.length} training to a date, earliest date first. Press one for its card.</small></h2><div class="en-ready">${tr.map(x => `<button type="button" class="pick" data-find="${esc(x.id)}" aria-label="${esc(x.name)}, in training until ${esc(dayName(x.train_date) || x.train_date)}. Open the card.">${tcHTML(x)}</button>`).join('')}</div></div>` : ''; })() : ''}
     ${loading ? '<div class="en-empty"><span class="spin" style="width:20px;height:20px"></span></div>' : bad ? '' : (all.length ? enfHTML(all) : '') +
       shelf('ACCEPTED', 'drawn into the race', acc, enfOn() && nAcc ? `Your ${nAcc} accepted ${nAcc === 1 ? 'entry is' : 'entries are'} hidden by the pills above. <button type="button" class="btn" data-enfall>Show all</button>` : 'None of your horses has an accepted entry right now.') +
       (S.pending ? shelf('PENDING', 'entered, not accepted yet', pen, enfOn() && nPen ? `Your ${nPen} pending ${nPen === 1 ? 'entry is' : 'entries are'} hidden by the pills above. <button type="button" class="btn" data-enfall>Show all</button>` : 'Nothing is waiting to be accepted.') : '<div class="en-shelf"><h2>PENDING</h2><p class="en-empty"><span class="spin" style="width:16px;height:16px"></span> Reading&hellip;</p></div>')}`;
@@ -5715,7 +5715,7 @@ function rackList() {
     for (const g of GROUPS) {
       const l = hs.filter(h => need(h).g === g[0]); if (!l.length) continue;
       if (['ready', 'sharpr', 'work', 'rest'].includes(g[0])) l.sort((a, b) => days(b) - days(a) || byName(a, b));
-      else if (g[0] === 'trainup') l.sort((a, b) => days(b) - days(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));   // longest since a race first, as Ready
+      else if (g[0] === 'trainup') l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || days(b) - days(a) || byName(a, b));   // earliest training date first
       else if (g[0] === 'farm') l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
       else l.sort(byName);
       items.push({ plq: g[1] + ' ' + l.length }); l.forEach(h => items.push({ h }));
@@ -5766,7 +5766,7 @@ function yardSort(l, g) {
   if (o === 'cond') { const cl = h => clashOf(h) ? 0 : 1, ci = h => { const k = COND_ORDER.indexOf(condOf(h).k); return k < 0 ? 99 : k; }; return l.sort((a, b) => ci(a) - ci(b) || cl(a) - cl(b) || days(b) - days(a) || byName(a, b)); }
   if (g === 'ready') { const sh = h => h.health === 'sharp' ? 0 : 1; return l.sort((a, b) => sh(a) - sh(b) || days(b) - days(a) || byName(a, b)); }   // sharp first, then ready
   if (['sharpr', 'work', 'rest', 'leave', 'untr', 'other'].includes(g)) return l.sort((a, b) => days(b) - days(a) || byName(a, b));
-  if (g === 'trainup') return l.sort((a, b) => days(b) - days(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
+  if (g === 'trainup') return l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || days(b) - days(a) || byName(a, b));   // earliest training date first (Dec 14)
   if (g === 'farm') return l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
   return l.sort(byName);
 }
@@ -6004,7 +6004,7 @@ function renderRack() {
     const rk = G.trainup.length ? 'trainup' : YFRONT.find(g => g !== fk && G[g].length) || 'trainup', tk = rk === 'trainup' ? 't' : 't:' + rk;
     const tr = G[rk], tper = Math.max(1, Math.floor((inner - 28 + D.gap) / (D.fw + D.gap))), tp = yardPage(tk, tr.length, tper), tpage = tr.slice(tp * tper, tp * tper + tper);
     onScreen += tpage.length;
-    const training = `<section class="yz row${YNEED.has(rk) ? ' need' : ''}" style="height:${D.TR}px" aria-label="${rk === 'trainup' ? 'In training' : YG[rk]}" data-yz="${rk}"><div class="y-zh"><b class="y-c${YNEED.has(rk) ? ' need' : ''}">${tr.length}</b><h3>${YG[rk]}</h3>${YNEED.has(rk) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${rk === 'trainup' ? (tr.length ? 'longest since a race first &middot; the strip says when each comes out' : 'No horse is training to a date.') : 'Nobody is training to a date, so the next group sits here.'}</span><span class="sp"></span>${yPager(tk, tp, tper, tr.length)}</div>
+    const training = `<section class="yz row${YNEED.has(rk) ? ' need' : ''}" style="height:${D.TR}px" aria-label="${rk === 'trainup' ? 'In training' : YG[rk]}" data-yz="${rk}"><div class="y-zh"><b class="y-c${YNEED.has(rk) ? ' need' : ''}">${tr.length}</b><h3>${YG[rk]}</h3>${YNEED.has(rk) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${rk === 'trainup' ? (tr.length ? 'earliest training date first &middot; the strip says when each comes out' : 'No horse is training to a date.') : 'Nobody is training to a date, so the next group sits here.'}</span><span class="sp"></span>${yPager(tk, tp, tper, tr.length)}</div>
       <div class="y-cards">${tpage.map(h => yCard(h, D.fw)).join('')}</div></section>`;
     // ---- On farm and At auction, slim strips
     const sw = D.big ? 360 : 290, hw = D.big ? 290 : 262,   // a strip, and a group's head with its count, name and arrows
