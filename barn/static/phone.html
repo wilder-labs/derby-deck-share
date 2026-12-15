@@ -846,6 +846,7 @@ function tagOf(h, n) {
   if (s.c.k && n.g !== 'sealed') return ['cnd' + (s.c.color ? '' : ' dull'), s.word, s.c.color];
   switch (n.g) {
     case 'ready': return h.health === 'sharp' ? ['sharp', 'SHARP'] : ['go', 'READY'];
+    case 'sharpr': return ['sharp', 'SHARP'];
     case 'leave': return ['rest', 'FARM'];
     case 'work': return ['warn', 'NEEDS WORK'];
     case 'untr': return ['warn', 'UNTRAINED'];
@@ -884,7 +885,7 @@ function rowHTML(x, gi, i) {
 }
 
 // ---------- what is on today
-const GROUPS = [['ready', 'READY TO RACE', 'Ready to race'], ['leave', 'CAN LEAVE FARM', 'Can leave farm'], ['work', 'NEEDS WORK', 'Needs work'], ['untr', 'UNTRAINED', 'Untrained']];
+const GROUPS = [['ready', 'READY TO RACE', 'Ready to race'], ['sharpr', 'SHARP, NEEDS RACE', 'Sharp, needs race'], ['leave', 'CAN LEAVE FARM', 'Can leave farm'], ['work', 'NEEDS WORK', 'Needs work'], ['untr', 'UNTRAINED', 'Untrained']];
 function todayGroups() {
   const hl = handList();
   const groups = GROUPS.map(([g, label, words]) => ({ g, label, words, items: hl.filter(x => x.needs && x.n.g === g) }));
@@ -945,7 +946,7 @@ function nextHTML() {
   return `<section class="dnext" aria-label="Do this next"><div class="dn-h"><span>DO THIS NEXT</span><span>1 of ${nl.length}</span></div>
     <button type="button" class="dn-h2" data-dnopen="0" data-hid="${esc(h.id)}"><span class="dn-p">${p.src ? `<img src="${p.src}" alt="" decoding="async">` : SHOE}${fig ? `<b class="dn-f">${fig[0]}<i>.${fig[1]}</i></b>` : ''}</span>
       <span class="dn-t"><b>${esc(h.name)}</b><small>${esc(sub)}</small>${pill(tagOf(h, x.n))}</span></button>
-    <div class="dn-a"><button type="button" class="btn" id="dnSkip">Skip for today</button><button type="button" class="btn do" id="dnFind">${need(h).g === 'ready' || need(h).g === 'leave' ? 'Find a race' : 'Open the card'}</button></div>
+    <div class="dn-a"><button type="button" class="btn" id="dnSkip">Skip for today</button><button type="button" class="btn do" id="dnFind">${['ready', 'sharpr', 'leave'].includes(need(h).g) ? 'Find a race' : 'Open the card'}</button></div>
     ${y ? `<button type="button" class="dn-then" data-dnopen="1"><i>THEN</i><b>${esc(y.h.name)}</b><span>${face(y.h).fig != null ? face(y.h).fig.toFixed(1) + ' · ' : ''}${esc(tagOf(y.h, y.n)[1].toLowerCase())} &#9656;</span></button>` : ''}</section>`;
 }
 function wireToday(v) {
@@ -961,7 +962,7 @@ function wireToday(v) {
   const nl = needList(), ids = nl.map(x => x.h.id);
   $$('[data-dnopen]', v).forEach(b => b.onclick = () => openCard(ids, +b.dataset.dnopen, 'Needs you'));
   const sk = $('#dnSkip', v); if (sk) sk.onclick = async () => { const id = ids[0]; await skipSet(id, true); toast(horseById(id).name + ' is skipped for today. The lists below still show every horse.', 5000, 'SKIPPED'); keepScroll(renderToday); };
-  const fd = $('#dnFind', v); if (fd) fd.onclick = () => { const h = horseById(ids[0]), g = need(h).g; if (g === 'ready' || g === 'leave') openFind(h.id); else openCard(ids, 0, 'Needs you'); };
+  const fd = $('#dnFind', v); if (fd) fd.onclick = () => { const h = horseById(ids[0]), g = need(h).g; if (g === 'ready' || g === 'sharpr' || g === 'leave') openFind(h.id); else openCard(ids, 0, 'Needs you'); };
 }
 
 // ---------- screens
@@ -1057,7 +1058,7 @@ function renderMore() {
 function toDesktop() { try { localStorage.setItem('bc_view', 'desk'); } catch (e) {} location.href = '/'; }
 
 // ---------- the stable: every horse, searched and filtered on the phone from the list already read
-const ST_KINDS = [['ready', 'Ready'], ['work', 'Needs work'], ['ent', 'Entered'], ['sealed', 'Result waiting'], ['farm', 'Farm'], ['auc', 'At auction'], ['trainup', 'In training'], ['rest', 'Resting'], ['debut', 'First-timers'], ['foil', 'Foil']];
+const ST_KINDS = [['ready', 'Ready'], ['sharpr', 'Sharp, needs race'], ['work', 'Needs work'], ['ent', 'Entered'], ['sealed', 'Result waiting'], ['farm', 'Farm'], ['auc', 'At auction'], ['trainup', 'In training'], ['rest', 'Resting'], ['debut', 'First-timers'], ['foil', 'Foil']];
 const ST_SORTS = [['name', 'Name'], ['cond', 'Condition'], ['days', 'Days off, most first'], ['usd', 'Earned, most first'], ['young', 'Age, youngest first'], ['old', 'Age, oldest first']];
 const ST_AGES = [['2', '2yo'], ['3', '3yo'], ['4', '4yo & up']], ST_SEXES = [['F', 'Female'], ['M', 'Male']];
 const ST_ROW = 64, ST_HEAD = 36;
@@ -1170,10 +1171,10 @@ function renderStable() {
 // ---------- the yard: the stable by what each horse needs, the groups that need you in front on big cards. Each group is a
 // row you swipe; a big group shows its first 24 and sends the rest to the board. Entered horses fold into race days.
 // Built from the list already read: no site reads. The board is the full list with search, filters and A–Z.
-const PYG = [['ready', 'READY, NO ENTRY', 1], ['leave', 'CAN LEAVE FARM', 1], ['work', 'NEEDS WORK', 1], ['untr', 'UNTRAINED', 1], ['sealed', 'RESULT WAITING', 0], ['ent', 'ENTERED', 0],
+const PYG = [['ready', 'READY, NO ENTRY', 1], ['sharpr', 'SHARP, NEEDS RACE', 1], ['leave', 'CAN LEAVE FARM', 1], ['work', 'NEEDS WORK', 1], ['untr', 'UNTRAINED', 1], ['sealed', 'RESULT WAITING', 0], ['ent', 'ENTERED', 0],
   ['trainup', 'IN TRAINING', 0], ['rest', 'GROGGY', 0], ['farm', 'ON FARM', 0], ['auc', 'AT AUCTION', 0], ['other', 'OTHER', 0]];
-const PYG_SUB = { ready: 'longest wait first', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'sharp first, then soonest out', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
-const PYG_KIND = { ready: 'ready', leave: 'farm', work: 'work', untr: 'work', sealed: 'sealed', ent: 'ent', trainup: 'trainup', rest: 'rest', farm: 'farm', auc: 'auc', other: '' };
+const PYG_SUB = { ready: 'sharp first, longest wait first', sharpr: 'in training, but sharp: find a race', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'ready first, then soonest out', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
+const PYG_KIND = { ready: 'ready', sharpr: 'ready', leave: 'farm', work: 'work', untr: 'work', sealed: 'sealed', ent: 'ent', trainup: 'trainup', rest: 'rest', farm: 'farm', auc: 'auc', other: '' };
 const pEntDay = h => entDayOf(entryOf(h.id));
 // Read the races behind a rounded tile, one at a time (the server paces each read), and file their real days.
 async function readRunDays(key) {
@@ -1202,7 +1203,7 @@ function yardGroupsP() {
   return { G, kept: kept.length, total: S.horses.horses.length };
 }
 // In training: how he feels first (sharp, ready, groggy, needs rest, sick, injured), then soonest out.
-const TR_ORDER = ['sharp', 'ready', 'groggy', 'rest', 'sick', 'injured'];
+const TR_ORDER = ['ready', 'groggy', 'rest', 'sick', 'injured'];
 const trOrder = h => { const i = TR_ORDER.indexOf(condOf(h).k); return i < 0 ? TR_ORDER.length : i; };
 function ycardHTML(h, big) {
   const f = face(h), n = need(h), p = pic(h), st = stripP(h, n), fig = f.fig != null ? f.fig.toFixed(1).split('.') : null;

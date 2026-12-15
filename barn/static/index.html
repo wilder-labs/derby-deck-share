@@ -2115,6 +2115,7 @@ function planText(h, n) {
     case 'auc': return ['farm', 'AT AUCTION', 'waiting on bids'];
     case 'trainup': return ['farm', 'IN TRAINING', 'until ' + shortDate(h.train_date)];
     case 'ready': return ['ready', h.health === 'sharp' ? 'SHARP' : 'READY', 'no entry'];
+    case 'sharpr': return ['ready', 'SHARP', 'needs race'];
     case 'work': return ['work', 'NEEDS WORK', 'no entry'];
     case 'untr': return ['untr', 'UNTRAINED', 'no starts'];
     case 'rest': return ['farm', 'GROGGY', 'no entry'];
@@ -4513,7 +4514,7 @@ function scRedeem() {
 const offDays = h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; };
 const byLongestOff = (a, b) => offDays(b) - offDays(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || a.name.localeCompare(b.name);
 const trainingHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'trainup').sort(byLongestOff);
-const readyHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'ready').sort(byLongestOff);
+const readyHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'ready' || need(x).g === 'sharpr').sort(byLongestOff);
 function entryList() {                                      // accepted entries first, then pending; one line per horse and race
   const seen = new Set(), out = [];
   for (const [list, st] of [[S.entries, 'acc'], [S.pending, 'pen']]) for (const e of (list || [])) {
@@ -5036,9 +5037,9 @@ function layoutTable() {
   const fp = $('#focusplate'); fp.hidden = !plate;
   if (plate) {
     const h = horseById(S.stand), nd = need(h), m = (h.actions || {}).mgmt, p = pronoun(h);
-    fp.innerHTML = `<button type="button" class="btn pri big" data-do="mat">${nd.g === 'ready' ? `Find ${p} a race` : `Put ${p} on the mat`}</button>
+    fp.innerHTML = `<button type="button" class="btn pri big" data-do="mat">${nd.g === 'ready' || nd.g === 'sharpr' ? `Find ${p} a race` : `Put ${p} on the mat`}</button>
       ${nd.g === 'leave' && m ? `<button type="button" class="btn" data-do="unfarm">Bring ${p} back from the farm&hellip;</button>` : ''}
-      ${['ready', 'work', 'untr', 'rest', 'other'].includes(nd.g) && m ? `<button type="button" class="btn" data-do="farm">Send ${p} to the farm&hellip;</button>` : ''}
+      ${['ready', 'sharpr', 'work', 'untr', 'rest', 'other'].includes(nd.g) && m ? `<button type="button" class="btn" data-do="farm">Send ${p} to the farm&hellip;</button>` : ''}
       <div class="fp2"><button type="button" class="btn" data-do="lists">Add to list&hellip;</button></div>
       <button type="button" class="btn" data-do="site" title="The site's own card for ${esc(h.name)}, in a pop-up window">${SITEBTN}</button>
       <p>Click the card again to put ${p} on the mat.</p>`;
@@ -5690,7 +5691,7 @@ function renderMat() {
 }
 
 // ---------- the stable rack
-const GROUPS = [['sealed', 'RESULT WAITING'], ['ready', 'READY, NO ENTRY'], ['leave', 'CAN LEAVE FARM'], ['work', 'NEEDS WORK'], ['untr', 'UNTRAINED'], ['ent', 'ENTERED'], ['rest', 'GROGGY'], ['trainup', 'IN TRAINING'], ['farm', 'ON FARM'], ['auc', 'AT AUCTION'], ['other', 'OTHER']];
+const GROUPS = [['sealed', 'RESULT WAITING'], ['ready', 'READY, NO ENTRY'], ['sharpr', 'SHARP, NEEDS RACE'], ['leave', 'CAN LEAVE FARM'], ['work', 'NEEDS WORK'], ['untr', 'UNTRAINED'], ['ent', 'ENTERED'], ['rest', 'GROGGY'], ['trainup', 'IN TRAINING'], ['farm', 'ON FARM'], ['auc', 'AT AUCTION'], ['other', 'OTHER']];
 const ORDERS = [['need', 'Needs me first'], ['cond', 'Condition'], ['fig', 'Fig'], ['days', 'Days since race'], ['name', 'Name']];
 // Coat is no longer a rack filter; kept for the big-stable timing check
 const COATCHIPS = [['bay', 'Bay'], ['dk bay', 'Dark bay'], ['chestnut', 'Chestnut'], ['gray', 'Gray'], ['black', 'Black'], ['roan', 'Roan']];
@@ -5713,7 +5714,7 @@ function rackList() {
   if (S.rackOrder === 'need') {
     for (const g of GROUPS) {
       const l = hs.filter(h => need(h).g === g[0]); if (!l.length) continue;
-      if (['ready', 'work', 'rest'].includes(g[0])) l.sort((a, b) => days(b) - days(a) || byName(a, b));
+      if (['ready', 'sharpr', 'work', 'rest'].includes(g[0])) l.sort((a, b) => days(b) - days(a) || byName(a, b));
       else if (g[0] === 'trainup') l.sort((a, b) => days(b) - days(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));   // longest since a race first, as Ready
       else if (g[0] === 'farm') l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
       else l.sort(byName);
@@ -5739,11 +5740,11 @@ function rackList() {
 // ---------- the stable rack: the yard (round 4 board). One group in front on big cards, Entered folded into race days,
 // In training as one row, On farm and At auction as strips. Built only from what is already read; nothing here asks the site.
 const YARD = { front: '', pg: {}, per: {}, day: null, q: '', az: false, menu: '', view: ['board', 'classic'].includes(store.get('bc_rackview', 'yard')) ? store.get('bc_rackview', 'yard') : 'yard', bsort: '', bdir: 1, bpage: 0, fold: new Set(), bpages: [], bgpage: {}, bletter: '' };
-const YG = { sealed: 'RESULT WAITING', ready: 'READY, NO ENTRY', leave: 'CAN LEAVE FARM', work: 'NEEDS WORK', untr: 'UNTRAINED', ent: 'ENTERED', rest: 'GROGGY', trainup: 'IN TRAINING', farm: 'ON FARM', auc: 'AT AUCTION', other: 'OTHER' };
-const YNEED = new Set(['ready', 'leave', 'work', 'untr']);
+const YG = { sealed: 'RESULT WAITING', ready: 'READY, NO ENTRY', sharpr: 'SHARP, NEEDS RACE', leave: 'CAN LEAVE FARM', work: 'NEEDS WORK', untr: 'UNTRAINED', ent: 'ENTERED', rest: 'GROGGY', trainup: 'IN TRAINING', farm: 'ON FARM', auc: 'AT AUCTION', other: 'OTHER' };
+const YNEED = new Set(['ready', 'sharpr', 'leave', 'work', 'untr']);
 const YHOME = new Set(['ent', 'trainup', 'farm', 'auc']);              // groups with their own place in the yard
-const YFRONT = ['ready', 'leave', 'work', 'untr', 'sealed', 'rest', 'other'];
-const YSUB = { ready: 'longest since a race first', leave: 'their farm time is up', work: 'longest since a race first', untr: 'no starts yet', sealed: 'a result is face down: flip it in Results',
+const YFRONT = ['ready', 'sharpr', 'leave', 'work', 'untr', 'sealed', 'rest', 'other'];
+const YSUB = { ready: 'sharp first, longest since a race first', sharpr: 'in training, but sharp enough to race: find him a race', leave: 'their farm time is up', work: 'longest since a race first', untr: 'no starts yet', sealed: 'a result is face down: flip it in Results',
   rest: 'longest since a race first', other: '' };
 // the day an entered horse runs, as yyyy-mm-dd: the run time when the race is drawn, else the run half of the site's Close/Run column
 const entDay = h => entDayOf(entryOf(h.id));
@@ -5764,7 +5765,7 @@ function yardSort(l, g) {
   if (o === 'name') return l.sort(byName);
   if (o === 'cond') { const cl = h => clashOf(h) ? 0 : 1, ci = h => { const k = COND_ORDER.indexOf(condOf(h).k); return k < 0 ? 99 : k; }; return l.sort((a, b) => ci(a) - ci(b) || cl(a) - cl(b) || days(b) - days(a) || byName(a, b)); }
   if (g === 'ready') { const sh = h => h.health === 'sharp' ? 0 : 1; return l.sort((a, b) => sh(a) - sh(b) || days(b) - days(a) || byName(a, b)); }   // sharp first, then ready
-  if (['work', 'rest', 'leave', 'untr', 'other'].includes(g)) return l.sort((a, b) => days(b) - days(a) || byName(a, b));
+  if (['sharpr', 'work', 'rest', 'leave', 'untr', 'other'].includes(g)) return l.sort((a, b) => days(b) - days(a) || byName(a, b));
   if (g === 'trainup') return l.sort((a, b) => days(b) - days(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
   if (g === 'farm') return l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
   return l.sort(byName);
@@ -5810,7 +5811,7 @@ function yStrip(h, g) {
 // a heading sorts. A row lifts to the card at the right. Built from what is already read.
 const BCOLS = [['cond', 'Condition', null], ['fig', 'Fig', 'fig'], ['name', 'Horse', 'name'], ['last', 'Last race', 'last'], ['days', 'Days', 'days'], ['plan', 'Plan and next race', 'plan']];
 function boardItems(G) {
-  const order = ['sealed', 'ready', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc', 'other'], out = [];
+  const order = ['sealed', 'ready', 'sharpr', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc', 'other'], out = [];
   const key = YARD.bsort, dir = YARD.bdir || 1;
   const val = { fig: h => { const v = face(h).fig; return v == null ? -1 : v; }, name: h => h.name.toLowerCase(), last: h => { const f = face(h); return f.cls && isDate(f.asof) ? f.asof : ''; },
     days: h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; }, plan: h => { const e = entryOf(h.id); return e && isDate(e.run_at) ? e.run_at : isDate(h.train_date) ? h.train_date : 'z'; } };
@@ -5828,6 +5829,7 @@ function bPlan(h) {
   if (e) { const cl = classOf(e.type, e.tag), d = isDate(e.run_at) ? e.run_at.slice(0, 10) : entDay(h), pend = !(S.entries || []).some(x => x.id === h.id && x.raceid === e.raceid);
     return ['ENTERED', 'e', [e.track, cl ? cl.label : e.type, d === today && isDate(e.run_at) ? 'tonight ' + clock(e.run_at).replace(/ (am|pm)$/, '') : d ? dayWord(d, today).replace(/^(\w)(\w+)/, (z, a, b) => a + b.toLowerCase()) : runsWord(e.close_run), pend ? 'pending' : ''].filter(Boolean).join(' · ')]; }
   if (n.g === 'ready') return ['NO ENTRY', 'n', 'no race booked'];
+  if (n.g === 'sharpr') return ['NEEDS RACE', 'n', 'training to ' + shortDate(h.train_date)];
   if (n.g === 'trainup') return ['TRAINING', 't', isDate(h.train_date) ? 'out ' + shortDate(h.train_date) : 'in training'];
   if (n.g === 'farm') return ['FARM', 'f', isDate(h.train_date) ? 'back ' + shortDate(h.train_date) : 'on the farm'];
   if (n.g === 'leave') return ['FARM', 'f', 'can leave now'];
@@ -5856,10 +5858,10 @@ function boardHTML(D, G) {
   const page = pages[YARD.bpage] || [], horses = items.filter(x => x.h), first = horses.indexOf(page.find(x => x.h)), shown = page.filter(x => x.h).length;
   YARD.bpages = pages.map(p => p.filter(x => x.h).map(x => x.h.id)); YARD.bgpage = {}; pages.forEach((p, i) => p.forEach(x => { if (!x.h && !(x.g in YARD.bgpage)) YARD.bgpage[x.g] = i; }));
   const head = BCOLS.map(([k, lab, s]) => s ? `<button type="button" class="b-h${YARD.bsort === s ? ' on' : ''}" data-bsort="${s}" title="Sort each group by ${lab.toLowerCase()}">${lab}${YARD.bsort === s ? (YARD.bdir > 0 ? ' &#9660;' : ' &#9650;') : ' &#9662;'}</button>` : `<span class="b-h">${D.big ? '' : ''}</span>`).join('');
-  const rail = ['sealed', 'ready', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc'].concat(G.other.length ? ['other'] : []).map(g => { const c = G[g].length;
+  const rail = ['sealed', 'ready', 'sharpr', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc'].concat(G.other.length ? ['other'] : []).filter(g => g !== 'sharpr' || G.sharpr.length).map(g => { const c = G[g].length;
     return `<button type="button" class="b-ri${c && YNEED.has(g) ? ' need' : ''}${c ? '' : ' zero'}${page.some(x => x.g === g) && c ? ' here' : ''}" data-brail="${g}" ${c ? '' : 'disabled'}><b>${c}</b><span>${YG[g]}</span></button>`; }).join('');
   const az = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L => { const has = horses.some(x => x.h.name.toUpperCase().startsWith(L)); return `<button type="button" data-baz="${L}" ${has ? '' : 'disabled'}${YARD.bletter === L ? ' class="on"' : ''}>${L}</button>`; }).join('');
-  const rows = page.map(it => it.h ? bRow(it.h) : `<div class="b-g${YNEED.has(it.g) ? ' need' : ''}"><b>${it.n}</b><h4>${YG[it.g]}</h4>${YNEED.has(it.g) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${{ ready: 'longest since a race first', ent: 'by race day', trainup: 'by the day they come out', farm: 'by the day they are back' }[it.g] || ''}</span><button type="button" class="b-fold" data-bfold="${it.g}">${YARD.fold.has(it.g) ? 'open &#9660;' : 'fold &#9650;'}</button></div>`).join('');
+  const rows = page.map(it => it.h ? bRow(it.h) : `<div class="b-g${YNEED.has(it.g) ? ' need' : ''}"><b>${it.n}</b><h4>${YG[it.g]}</h4>${YNEED.has(it.g) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${{ ready: 'sharp first, longest since a race first', sharpr: 'in training, but sharp enough to race', ent: 'by race day', trainup: 'by the day they come out', farm: 'by the day they are back' }[it.g] || ''}</span><button type="button" class="b-fold" data-bfold="${it.g}">${YARD.fold.has(it.g) ? 'open &#9660;' : 'fold &#9650;'}</button></div>`).join('');
   const lift = S.lift && horseById(S.lift);
   return { html: `<div class="b-body" style="height:${bodyH}px">
     <nav class="b-rail" style="width:${railW}px" aria-label="Jump to a group"><small>JUMP TO A GROUP</small>${rail}</nav>
@@ -5953,8 +5955,8 @@ function renderRack() {
     <button type="button" class="y-mb" id="rackAgain" title="Read the stable list again from the site">Read again</button></div>`;
   // ---- the jump row, or the letters
   const jump = YARD.az ? `<div class="yjump az" style="height:${D.jump}px"><small>A&ndash;Z</small>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L => { const c = S.horses.horses.filter(rackKeep).filter(h => h.name.toUpperCase().startsWith(L)).length; return `<button type="button" data-yaz="${L}" class="${YARD.q === L ? 'on' : ''}" ${c ? '' : 'disabled'}>${L}</button>`; }).join('')}</div>`
-    : `<div class="yjump" style="height:${D.jump}px"><small>${D.big ? 'JUMP TO' : ''}</small>${['sealed', 'ready', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc'].concat(G.other.length ? ['other'] : []).map(g => { const c = G[g].length;
-        return `<button type="button" class="y-jc${c && (YNEED.has(g)) ? ' need' : ''}${c ? '' : ' zero'}${YARD.front === g && !YHOME.has(g) ? ' on' : ''}" data-yj="${g}" ${c ? '' : 'disabled'}><b>${c}</b>${D.big ? YG[g] : ({ sealed: 'RESULT', ready: 'READY', leave: 'LEAVE FARM', trainup: 'TRAINING', auc: 'AUCTION' }[g] || YG[g])}</button>`; }).join('')}</div>`;
+    : `<div class="yjump" style="height:${D.jump}px"><small>${D.big ? 'JUMP TO' : ''}</small>${['sealed', 'ready', 'sharpr', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc'].concat(G.other.length ? ['other'] : []).filter(g => g !== 'sharpr' || G.sharpr.length).map(g => { const c = G[g].length;
+        return `<button type="button" class="y-jc${c && (YNEED.has(g)) ? ' need' : ''}${c ? '' : ' zero'}${YARD.front === g && !YHOME.has(g) ? ' on' : ''}" data-yj="${g}" ${c ? '' : 'disabled'}><b>${c}</b>${g === 'sharpr' ? 'SHARP' : D.big ? YG[g] : ({ sealed: 'RESULT', ready: 'READY', leave: 'LEAVE FARM', trainup: 'TRAINING', auc: 'AUCTION' }[g] || YG[g])}</button>`; }).join('')}</div>`;
   let body = '', onScreen = 0;
   const inner = D.W - 2 * D.pad;
   if (YARD.view === 'board' && !YARD.q) { const bd = boardHTML(D, G); body = bd.html; onScreen = bd.onScreen; }

@@ -383,7 +383,7 @@ const UNWELL = { groggy: 1, rest: 1, injured: 1, sick: 1 };
 function clashOf(h, n) {
   n = n || need(h); const c = condOf(h);
   if (n.g === 'ent' && UNWELL[c.k]) return { flag: '!', bad: true, why: c.word.toLowerCase() + ' but entered' };
-  if (n.g === 'ready' && c.k === 'sharp') return { flag: 'HOT?', bad: false, why: 'sharp, no race booked: a hot race?' };
+  if ((n.g === 'ready' || n.g === 'sharpr') && c.k === 'sharp') return { flag: 'HOT?', bad: false, why: 'sharp, no race booked: a hot race?' };
   return null;
 }
 /* The bottom strip: the condition word, then the plan in a few words. */
@@ -397,6 +397,7 @@ function stripOf(h, n, e) {
     case 'leave': plan = 'farm · can leave'; break;
     case 'auc': plan = 'at auction'; break;
     case 'trainup': plan = 'training to ' + d(h.train_date); break;
+    case 'sharpr': plan = 'training to ' + d(h.train_date); break;
     case 'untr': plan = 'no starts yet'; break;
     case 'work': plan = isDate(h.train_date) ? 'trained to ' + d(h.train_date) : 'no date set'; break;
     default: plan = 'no race booked';
@@ -411,13 +412,14 @@ function need(h) {
   if (h.plan === 'farmb') return { g: 'leave', hand: 2, tag: 'CAN LEAVE FARM', short: 'CAN LEAVE FARM' };
   if (h.plan === 'farm') return { g: 'farm' };
   if (h.plan === 'auction') return { g: 'auc' };                                     // listed in the auction: nothing to do but wait
-  // A training date still ahead ("Horse is training" on the site). A sharp or ready horse can still race, so he needs
-  // you like any ready horse, with his training date on the strip (Dec 14). Anything else waits under In training.
-  const tr = isDate(h.train_date) && h.train_date > ymd(new Date()), tt = tr ? ' · TRAINING TO ' + shortDate(h.train_date).toUpperCase() : '';
-  if (tr && h.health !== 'sharp' && h.health !== 'ready') return { g: 'trainup' };
+  // A training date still ahead ("Horse is training" on the site). A sharp one can race now, so he has his own group
+  // that needs you: SHARP, NEEDS RACE, with his training date on the strip. Any other condition waits under In
+  // training, ready horses included (Dec 14: big stables have hundreds of those).
   const d = daysOff(h), ds = d == null ? '' : ' · ' + d + (d === 1 ? ' day' : ' days');
-  if (h.health === 'sharp') return { g: 'ready', hand: 0, tag: 'SHARP · NO ENTRY' + tt + (d == null ? '' : ds + ' since race'), short: 'SHARP' + ds, training: tr };
-  if (h.health === 'ready') return { g: 'ready', hand: 1, tag: 'READY · NO ENTRY' + tt + (d == null ? '' : ds + ' since race'), short: 'READY' + ds, training: tr };
+  if (isDate(h.train_date) && h.train_date > ymd(new Date()))
+    return h.health === 'sharp' ? { g: 'sharpr', hand: 1.5, tag: 'SHARP · NEEDS RACE · TRAINING TO ' + shortDate(h.train_date).toUpperCase(), short: 'SHARP' + ds } : { g: 'trainup' };
+  if (h.health === 'sharp') return { g: 'ready', hand: 0, tag: 'SHARP · NO ENTRY' + (d == null ? '' : ds + ' since race'), short: 'SHARP' + ds };
+  if (h.health === 'ready') return { g: 'ready', hand: 1, tag: 'READY · NO ENTRY' + (d == null ? '' : ds + ' since race'), short: 'READY' + ds };
   if (h.health === 'train') return h.r > 0 ? { g: 'work', hand: 3, tag: 'NEEDS WORK', short: 'NEEDS WORK' } : { g: 'untr', hand: 4, tag: 'UNTRAINED', short: 'UNTRAINED' };
   if (h.health === 'groggy') return { g: 'rest' };
   return { g: 'other' };
@@ -433,7 +435,7 @@ const HAND_REST = { sealed: [5, 'RESULT WAITING', 'RESULT WAITING'], ent: [6, 'E
 // The desktop wheel (HAND_GROUPED) sorts the cards that need you into three groups: ready with no entry (sharp and ready
 // together), needs training, can leave the farm. Inside a group the longest since a race comes first and a horse that
 // has never raced goes last. The phone keeps its own order.
-const HAND_GROUP = { ready: [0, 'READY, NO ENTRY'], work: [1, 'NEEDS TRAINING'], untr: [1, 'NEEDS TRAINING'], leave: [2, 'CAN LEAVE FARM'] };
+const HAND_GROUP = { ready: [0, 'READY, NO ENTRY'], sharpr: [0.8, 'SHARP, NEEDS RACE'], work: [1, 'NEEDS TRAINING'], untr: [1, 'NEEDS TRAINING'], leave: [2, 'CAN LEAVE FARM'] };
 function handList() {
   if (!S.horses || !S.results) return [];
   const skip = new Set(skipIds()), grouped = typeof HAND_GROUPED !== 'undefined' && HAND_GROUPED;
