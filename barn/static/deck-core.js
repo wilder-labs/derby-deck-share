@@ -444,6 +444,9 @@ function trainCmp(a, b) {
   const ci = h => { const i = TR_COND.indexOf(condOf(h).k); return i < 0 ? TR_COND.length : i; }, byCond = ci(a) - ci(b);
   return (trSortMode() === 'cond' ? byCond || byDate : byDate || byCond) || String(a.name || '').localeCompare(String(b.name || ''));
 }
+// On farm: all of them (the ones whose farm time is up as well, first), or only those still staying. Remembered.
+const farmAll = () => store.get('bc_farmall', 'all') !== 'staying';
+const farmList = G => farmAll() ? (G.leave || []).concat(G.farm || []) : (G.farm || []);
 const HAND_GROUP = { ready: [0, 'READY, NO ENTRY'], sharpr: [0.8, 'SHARP, NEEDS RACE'], work: [1, 'NEEDS TRAINING'], untr: [1, 'NEEDS TRAINING'], leave: [2, 'CAN LEAVE FARM'] };
 function handList() {
   if (!S.horses || !S.results) return [];

@@ -1219,14 +1219,14 @@ function ycardHTML(h, big) {
 }
 const YMAX = 24;
 function renderYard() {
-  const v = $('#view'), T = P.st, Y = yardGroupsP(), G = Y.G, today = ymd(etNow());
-  const order = PYG.filter(([g]) => G[g].length);
+  const v = $('#view'), T = P.st, Y = yardGroupsP(), G = Object.assign({}, Y.G, { farm: farmList(Y.G) }), nLeave = Y.G.leave.length, today = ymd(etNow());
+  const order = PYG.filter(([g]) => G[g].length || (g === 'farm' && nLeave));   // the farm switch stays reachable
   const jump = order.map(([g, w, nd]) => `<button type="button" class="yj${nd ? ' need' : ''}" data-yj="${g}"><b>${G[g].length}</b>${esc(w.split(',')[0].replace('CAN LEAVE FARM', 'LEAVE FARM'))}</button>`).join('');
   const row = (g, big) => { const l = G[g], ids = l.map(h => h.id); return `<div class="yrow" data-yrow="${g}">${l.slice(0, YMAX).map(h => ycardHTML(h, big)).join('')}${l.length > YMAX ? `<button type="button" class="ymore" data-yall="${g}"><b>+${l.length - YMAX}</b>See all ${l.length} on the board &#9656;</button>` : ''}</div>`; };
   let body = '';
   for (const [g, w, nd] of order) {
     const l = G[g];
-    body += `<section class="ysec" id="ys-${g}"><div class="ysh">${nd ? '<i class="ytag">NEEDS YOU</i>' : ''}<b>${l.length}</b><span>${esc(w)}</span><small>${esc(g === 'trainup' ? (trSortMode() === 'cond' ? 'by condition, then date' : 'earliest date first') : PYG_SUB[g] || '')}</small>${g === 'trainup' && l.length > 1 ? `<span class="trs" role="group" aria-label="Order In training by">${[['date', 'Date'], ['cond', 'Condition']].map(([k, w2]) => `<button type="button" data-trsort="${k}" aria-pressed="${trSortMode() === k}">${w2}</button>`).join('')}</span>` : ''}</div>`;
+    body += `<section class="ysec" id="ys-${g}"><div class="ysh">${nd ? '<i class="ytag">NEEDS YOU</i>' : ''}<b>${l.length}</b><span>${esc(w)}</span><small>${esc(g === 'trainup' ? (trSortMode() === 'cond' ? 'by condition, then date' : 'earliest date first') : g === 'farm' && nLeave && farmAll() ? 'can leave first, then soonest back' : PYG_SUB[g] || '')}</small>${g === 'farm' && nLeave ? `<span class="trs" role="group" aria-label="On farm: show">${[['all', 'All ' + (nLeave + Y.G.farm.length)], ['staying', 'Staying ' + Y.G.farm.length]].map(([k, w2]) => `<button type="button" data-farmall="${k}" aria-pressed="${(farmAll() ? 'all' : 'staying') === k}">${w2}</button>`).join('')}</span>` : ''}${g === 'trainup' && l.length > 1 ? `<span class="trs" role="group" aria-label="Order In training by">${[['date', 'Date'], ['cond', 'Condition']].map(([k, w2]) => `<button type="button" data-trsort="${k}" aria-pressed="${trSortMode() === k}">${w2}</button>`).join('')}</span>` : ''}</div>`;
     if (g === 'ent') {
       const by = new Map(); l.forEach(h => { const d = pEntDay(h); by.set(d, (by.get(d) || 0) + 1); });
       const ds = [...by.keys()].sort((a, b) => dayKey(a).localeCompare(dayKey(b)));
@@ -1242,6 +1242,7 @@ function renderYard() {
   wireStBar(v);
   const c = $('#stClear'); if (c) c.onclick = () => { T.age = T.sex = ''; T.lists = []; stSave(); renderStable(); };
   $$('[data-yj]', v).forEach(b => b.onclick = () => { const sec = $('#ys-' + b.dataset.yj); if (sec) v.scrollTo({ top: sec.offsetTop - $('.sthead').offsetHeight - 4, behavior: 'smooth' }); });
+  $$('[data-farmall]', v).forEach(b => b.onclick = () => { store.set('bc_farmall', b.dataset.farmall); keepScroll(renderYard); });
   $$('[data-trsort]', v).forEach(b => b.onclick = () => { store.set('bc_trsort', b.dataset.trsort); keepScroll(renderYard); });
   $$('.yday', v).forEach(b => b.onclick = () => {
     // the pending entries carry the race day of every entry not drawn yet: one read, only when this is pressed

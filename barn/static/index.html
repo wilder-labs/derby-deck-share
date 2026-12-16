@@ -1789,7 +1789,7 @@ button.pd{cursor:pointer}button.pd:hover{filter:brightness(1.25)}button.pd:focus
 .yz.need{box-shadow:inset 0 0 0 2px #e0bb62,0 0 30px rgba(255,200,61,.14);background:rgba(40,30,5,.35)}
 .yz.flash{animation:yflash 1.1s ease-out}
 @keyframes yflash{0%{box-shadow:inset 0 0 0 3px #ffd76a,0 0 40px rgba(255,200,61,.6)}100%{}}
-.y-zh .tsort{flex:none}.y-zh .tsort button{min-height:34px;padding:0 12px;font-size:14px}
+.y-sh .fsw{flex:none}.y-sh .fsw button{min-height:34px;padding:0 12px;font-size:14px}.y-zh .tsort{flex:none}.y-zh .tsort button{min-height:34px;padding:0 12px;font-size:14px}
 .y-zh{display:flex;align-items:center;gap:12px;height:44px;flex:none;white-space:nowrap;min-width:0}
 .y-zh h3{margin:0;font-family:var(--disp);font-weight:400;font-size:34px;letter-spacing:.06em;color:#fff}
 .y-zh>span{font-size:15px;font-weight:600;color:#c9d3e6;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -6009,13 +6009,14 @@ function renderRack() {
       <div class="y-cards">${tpage.map(h => yCard(h, D.fw)).join('')}</div></section>`;
     // ---- On farm and At auction, slim strips
     const sw = D.big ? 360 : 290, hw = D.big ? 290 : 262,   // a strip, and a group's head with its count, name and arrows
-      fa = G.farm, au = G.auc, both = fa.length && au.length;
-    const room = inner - (fa.length ? hw : 0) - (au.length ? hw : 0) - (both ? 24 : 0), nf = Math.max(0, Math.floor((room + 10) / (sw + 10)));
+      fa = farmList(G), au = G.auc, both = fa.length && au.length, fsw = G.leave.length ? (D.big ? 190 : 170) : 0;   // the All | Staying switch, when some can leave
+    const room = inner - (fa.length ? hw + fsw : 0) - (au.length ? hw : 0) - (both ? 24 : 0), nf = Math.max(0, Math.floor((room + 10) / (sw + 10)));
     let kf = Math.min(fa.length, both ? Math.max(1, nf - Math.min(au.length, Math.max(1, Math.floor(nf / 3)))) : nf), ka = Math.min(au.length, nf - kf);
     const fpg = yardPage('fa', fa.length, Math.max(1, kf)), apg = yardPage('au', au.length, Math.max(1, ka));
-    const stripSet = (k, g, l, kk, pg, lab) => !l.length ? '' : `<div class="y-sh"><b class="y-c sm">${l.length}</b><h4>${lab}</h4>${l.length > kk ? `<span class="y-pg sm"><button type="button" data-ypg="${k}" data-d="-1" ${pg ? '' : 'disabled'} aria-label="Back">&#9664;</button><button type="button" data-ypg="${k}" data-d="1" ${(pg + 1) * kk < l.length ? '' : 'disabled'} aria-label="More">&#9654;</button></span>` : ''}</div>${l.slice(pg * kk, pg * kk + kk).map(h => yStrip(h, g)).join('')}`;
+    const fSwitch = k => k !== 'fa' || !G.leave.length ? '' : `<span class="rv-seg y-seg fsw" role="group" aria-label="On farm: show">${[['all', 'All ' + (G.leave.length + G.farm.length)], ['staying', 'Staying ' + G.farm.length]].map(([v, w]) => `<button type="button" data-farmall="${v}" aria-pressed="${(farmAll() ? 'all' : 'staying') === v}">${w}</button>`).join('')}</span>`;
+    const stripSet = (k, g, l, kk, pg, lab) => !l.length && !fSwitch(k) ? '' : `<div class="y-sh"><b class="y-c sm">${l.length}</b><h4>${lab}</h4>${fSwitch(k)}${l.length > kk ? `<span class="y-pg sm"><button type="button" data-ypg="${k}" data-d="-1" ${pg ? '' : 'disabled'} aria-label="Back">&#9664;</button><button type="button" data-ypg="${k}" data-d="1" ${(pg + 1) * kk < l.length ? '' : 'disabled'} aria-label="More">&#9654;</button></span>` : ''}</div>${l.slice(pg * kk, pg * kk + kk).map(h => yStrip(h, g)).join('')}`;
     onScreen += Math.min(kf, fa.length) + Math.min(ka, au.length);
-    const strips = `<section class="y-strips${D.big ? '' : ' sm'}" style="height:${D.ST}px;--sw:${sw}px">${stripSet('fa', 'farm', fa, Math.max(1, kf), fpg, 'ON FARM')}${both ? '<i class="y-gap"></i>' : ''}${stripSet('au', 'auc', au, Math.max(1, ka), apg, 'AT AUCTION')}${!fa.length && !au.length ? '<span class="y-none">Nobody on the farm or at auction.</span>' : ''}</section>`;
+    const strips = `<section class="y-strips${D.big ? '' : ' sm'}" style="height:${D.ST}px;--sw:${sw}px">${stripSet('fa', 'farm', fa, Math.max(1, kf), fpg, 'ON FARM')}${both ? '<i class="y-gap"></i>' : ''}${stripSet('au', 'auc', au, Math.max(1, ka), apg, 'AT AUCTION')}${!fa.length && !au.length && !G.leave.length ? '<span class="y-none">Nobody on the farm or at auction.</span>' : ''}</section>`;
     body = `<div class="y-top" style="height:${D.TH}px">${front}${entered}${!front && !entered ? `<section class="yz" style="width:${inner}px;height:${D.TH}px"><p class="y-none">${kept ? 'Nothing needs you and nobody is entered.' : rackActive() ? 'No horses match these filters. The Best on filter only counts horses whose card has been read.' : 'No horses in the stable list.'}</p></section>` : ''}</div>${training}${strips}`;
   }
   const foot = `<div class="y-foot" style="height:${D.FT}px"><em>ON THIS SCREEN</em><span><b>${onScreen} horses</b> of ${kept}${rackActive() ? ' kept by the filters' : ''}. ${YARD.q ? '&#9664; &#9654; turns the page.' : YARD.view === 'board' ? 'The rest: Next turns the page, the rail jumps to a group, a letter jumps to a name.' : 'The rest: &#9664; &#9654; in a group, a day tile opens its horses, the jump row brings any group to the front.'}</span></div>`;
@@ -6047,6 +6048,7 @@ function wireYard() {
     const z = $(`#rack [data-yz="${g}"]`) || (g === 'farm' || g === 'auc' ? $('#rack .y-strips') : null); if (z) { z.classList.remove('flash'); void z.offsetWidth; z.classList.add('flash'); } });
   $$('#rack [data-ypg]').forEach(b => b.onclick = () => { const k = b.dataset.ypg; YARD.pg[k] = (YARD.pg[k] || 0) + +b.dataset.d; R(); });
   $$('#rack [data-rdread]').forEach(b => b.onclick = () => readDaysFor(yardGroups().ent));
+  $$('#rack [data-farmall]').forEach(b => b.onclick = () => { store.set('bc_farmall', b.dataset.farmall); YARD.pg = Object.assign({}, YARD.pg, { fa: 0 }); renderRack(); fillCards(); });
   $$('#rack [data-trsort]').forEach(b => b.onclick = () => { store.set('bc_trsort', b.dataset.trsort); renderRack(); });
   $$('#rack [data-yday]').forEach(b => b.onclick = () => { const d = b.dataset.yday; YARD.day = d === '' ? null : YARD.day === d && !yardDims().big ? null : d; R(); });
   $$('#rack [data-ygo]').forEach(b => b.onclick = () => go(b.dataset.ygo));
@@ -6062,7 +6064,7 @@ function yardReveal(hid) {
   let G = yardGroups(); const g = Object.keys(G).find(k => G[k].some(x => x.id === hid)); if (!g) return false;
   let list = G[g], key;
   if (g === 'ent') { const d = entDay(h); YARD.day = d; renderRack(); if (YARD.day !== d) { YARD.day = 'later'; renderRack(); } key = 'd:' + YARD.day; list = $$('#rack .y-day').length ? G.ent.filter(x => YARD.day === 'later' ? true : entDay(x) === d) : list; }
-  else if (g === 'farm' || g === 'auc') { renderRack(); key = g === 'farm' ? 'fa' : 'au'; }
+  else if (g === 'farm' || g === 'auc') { renderRack(); key = g === 'farm' ? 'fa' : 'au'; if (g === 'farm') list = farmList(G); }
   else if (g === 'trainup') { renderRack(); key = 't'; }
   else { renderRack(); if ($(`#rack .yz.row[data-yz="${g}"]`)) key = 't:' + g; else { YARD.front = g; renderRack(); key = 'f:' + g; } }
   const per = YARD.per[key] || 1, i = list.findIndex(x => x.id === hid);
