@@ -711,6 +711,18 @@ button:not(:disabled),a[href]{cursor:pointer}
 .bn-f .hc{box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .bn-sc{position:absolute;left:0;top:0;transform:scale(var(--s));transform-origin:0 0}
 .bn-ft{margin:10px 0 0;color:#c3cbda;font-size:14px;text-align:center}
+/* a card out of the binder: front and stat back side by side at reading size */
+.bn-pk.out .bn-fl{visibility:hidden}.bn-pk.out{box-shadow:inset 0 0 0 2px rgba(60,40,20,.28);background:rgba(255,255,255,.18)}
+.bn-out{position:fixed;inset:var(--rail-h) 0 0 0;z-index:28;background:rgba(4,7,14,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:boIn .18s ease}.bn-out[hidden]{display:none}
+.bn-out.going{background:rgba(4,7,14,0);backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s ease}
+@keyframes boIn{0%{background:rgba(4,7,14,0)}100%{background:rgba(4,7,14,.74)}}
+.bo-in{display:flex;align-items:center;justify-content:center;gap:20px;width:100%;height:100%;box-sizing:border-box;padding:14px;outline:0}
+.bo-st{display:flex;flex-direction:column;align-items:center;gap:14px}.bo-cards{display:flex;gap:24px}
+.bo-c{position:relative;flex:none;width:var(--ow);height:calc(var(--ow) * 1.4);will-change:transform}.bo-f{z-index:2}
+.bo-c .hc{box-shadow:0 22px 48px rgba(0,0,0,.62)}.bo-c .sb{box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.bo-ft{display:flex;align-items:center;gap:16px;margin:0;color:#c3cbda;font-size:15px}.bo-ft b{color:#f5e6c2;font-variant-numeric:tabular-nums}.bn-out.going .bo-ft,.bn-out.going .bo-ar{opacity:0}
+.bo-ar{flex:none}
+@media (prefers-reduced-motion:reduce){.bn-out{animation:none}}
 .sb{position:relative;width:340px;height:476px;box-sizing:border-box;border-radius:18px;padding:11px;background:var(--frame);box-shadow:0 6px 14px rgba(0,0,0,.45);overflow:hidden;text-align:left;font-family:var(--ui,Inter),system-ui,sans-serif}
 .sb-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.1) 52%,transparent 62%);background-size:300% 100%;animation:sbSheen 4.5s ease-in-out infinite;mix-blend-mode:overlay;z-index:2}
 @keyframes sbSheen{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
@@ -2034,7 +2046,7 @@ button.pd{cursor:pointer}button.pd:hover{filter:brightness(1.25)}button.pd:focus
   <section id="races" aria-label="Races and entries" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="en" id="en"></div></div></section>
   <section id="sires" aria-label="The breeding shed" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="bd" id="bd"></div></div></section>
   <section id="auctions" aria-label="Auction block" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="bd" id="ab"></div></div></section>
-  <section id="binder" aria-label="The card binder" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="bn" id="bn"></div></div></section>
+  <section id="binder" aria-label="The card binder" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="bn" id="bn"></div><div class="bn-out" id="bnOut" hidden></div></div></section>
   <section id="top10" aria-label="Top 10" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="tt" id="tt"></div></div></section>
   <section id="account" aria-label="My account" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="bd" id="acb"></div></div></section>
   <section id="player" aria-label="Rival board" hidden><div class="scene"><div class="bg clothfill" style="position:fixed;top:var(--rail-h)"></div><div class="bd" id="pbb"></div></div></section>
@@ -2207,9 +2219,9 @@ function rfHTML(r, chart, o) {
 
 // ---------- reading from the app
 // ---------- the card binder: every horse (one book) and every mare (the other), nine to a page, two pages open.
-// Click a card to turn it over: the back is the stat back (blood, last 5, record by surface, wins within, ITM),
-// in the same foil as the front. Nothing here writes to the site; Site card opens the site's own page.
-const BN = { book: 'horses', page: 0, on: new Set(), dir: 0, reading: false, sort: 'name', age: '' };
+// Click a card to take it out of its pocket: it comes forward to reading size, front and stat back side by side
+// (blood, last 5, record by surface, wins within, ITM), in the same foil. It never turns over inside the binder. Nothing here writes to the site; Site card opens the site's own page.
+const BN = { book: 'horses', page: 0, on: new Set(), out: null, dir: 0, reading: false, sort: 'name', age: '' };
 // The Horses book's order and age filter, remembered: Name (racing, then the farm), Foil first (prism, gold, silver,
 // bronze, then plain, each by Fig best first) or Fig (the average of the last five watched races, best first).
 const BN_SORTS = [['name', 'Name'], ['foil', 'Foil first, then Fig'], ['fig', 'Fig']];
@@ -2428,14 +2440,78 @@ function bnMareFront(m) {                                    // a mare's card fr
     <div class="mf-st"><div><small>FOALS</small><b>${esc(m.foals)}</b></div><div><small>DRT</small><b>${esc(m.drt)}</b></div><div><small>BREEDING</small><b>${m.can_breed ? 'open' : 'not now'}</b></div></div>
   </div></div>`;
 }
-function bnPocket(x, cw, mare) {
+function bnPocket(x, cw, mare, flip) {
   if (mare == null) mare = BN.book === 'mares';
   const id = x.id, on = BN.on.has(id);
   const front = mare ? `<div class="bn-sc" style="--s:${(cw / 200).toFixed(4)}">${bnMareFront(x)}</div>` : hcHTML(x, { w: cw });
+  // in the binder a click takes the card out to reading size (bnPull); it only turns over in the one-card box
+  if (!flip) return `<div class="bn-pk${BN.out === id ? ' out' : ''}" data-bk="${esc(id)}"><div class="bn-fl" role="button" tabindex="0" data-bpull="${esc(id)}" aria-haspopup="dialog" aria-label="${esc(x.name)}: take the card out to read it">
+    <span class="bn-f">${front}</span></div></div>`;
   const back = `<div class="bn-sc" style="--s:${(cw / 340).toFixed(4)}">${bnBackHTML(mare ? bnMareBack(x) : bnHorseBack(x))}</div>`;
   // a div with role=button: the back holds its own Site card button, and a button may not sit inside another
   return `<div class="bn-pk" data-bk="${esc(id)}"><div class="bn-fl${on ? ' on' : ''}" role="button" tabindex="0" data-bflip="${esc(id)}" aria-pressed="${on}" aria-label="${esc(x.name)}: turn the card over">
     <span class="bn-f">${front}</span><span class="bn-b">${back}</span></div></div>`;
+}
+// ---------- a card out of the binder: the front and its stat back side by side, big enough to read. ◀ ▶ (or the arrow
+// keys, or the wheel) go to the next card in the book and turn the page behind it; Esc, Close or a click outside puts it back.
+const bnOutItem = () => BN.out == null ? null : bnList().find(x => x.id === BN.out) || null;
+function bnOutDraw(fly) {
+  const box = $('#bnOut'); if (!box) return;
+  const x = bnOutItem();
+  if (!x) { BN.out = null; box.hidden = true; box.innerHTML = ''; $$('#bn .bn-pk.out').forEach(e => e.classList.remove('out')); return; }
+  const mare = BN.book === 'mares', list = bnList(), i = list.indexOf(x);
+  const vw = innerWidth, vh = innerHeight - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--rail-h')) || 64);
+  const W = Math.round(clamp(240, Math.min((vh - 150) / 1.4, (vw - 230) / 2), 540));
+  const front = mare ? `<div class="bn-sc" style="--s:${(W / 200).toFixed(4)}">${bnMareFront(x)}</div>` : hcHTML(x, { w: W });
+  const back = `<div class="bn-sc" style="--s:${(W / 340).toFixed(4)}">${bnBackHTML(mare ? bnMareBack(x) : bnHorseBack(x))}</div>`;
+  const had = !box.hidden && box.contains(document.activeElement) ? (document.activeElement.id || '') : '';
+  box.hidden = false; box.style.setProperty('--ow', W + 'px');
+  box.innerHTML = `<div class="bo-in" role="dialog" aria-modal="true" aria-label="${esc(x.name)}: the card, out of the binder" tabindex="-1">
+    <button type="button" class="bn-ar bo-ar" id="boPrev" aria-label="Previous card" ${i > 0 ? '' : 'disabled'}>&#9664;</button>
+    <div class="bo-st"><div class="bo-cards"><div class="bo-c bo-f">${front}</div><div class="bo-c bo-b">${back}</div></div>
+      <p class="bo-ft"><b>${i + 1} of ${list.length}</b><span>&#9664; &#9654; next card &middot; Esc puts it back</span><button type="button" class="btn" id="boClose">Put it back</button></p></div>
+    <button type="button" class="bn-ar bo-ar" id="boNext" aria-label="Next card" ${i < list.length - 1 ? '' : 'disabled'}>&#9654;</button></div>`;
+  $$('#bn .bn-pk').forEach(e => e.classList.toggle('out', e.dataset.bk === x.id));
+  const close = () => bnPutBack(), inn = $('.bo-in', box);
+  box.onclick = e => { if (e.target === box || e.target === inn) close(); };
+  $('#boClose', box).onclick = close; $('#boPrev', box).onclick = () => bnOutStep(-1); $('#boNext', box).onclick = () => bnOutStep(1);
+  let acc = 0; box.onwheel = e => { e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) >= 80) { const d = Math.sign(acc); acc = 0; bnOutStep(d); } };
+  wireBinderCards(box);
+  const still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const pk = $(`#bn [data-bk="${CSS.escape(x.id)}"]`), f = $('.bo-f', box), b = $('.bo-b', box);
+  if (fly && pk && !still) {                                 // the card travels from its pocket; the back slides out from behind it
+    const a = pk.getBoundingClientRect(), z = f.getBoundingClientRect(), k = a.width / z.width;
+    f.style.transition = b.style.transition = 'none'; f.style.transformOrigin = '0 0';
+    f.style.transform = `translate(${a.left - z.left}px,${a.top - z.top}px) scale(${k})`;
+    b.style.opacity = 0; b.style.transform = 'translateX(-55%) scale(.94)'; box.classList.add('in');
+    void f.offsetWidth;
+    f.style.transition = 'transform .34s cubic-bezier(.2,.8,.2,1)'; b.style.transition = 'transform .3s ease .16s, opacity .22s ease .16s';
+    f.style.transform = ''; b.style.opacity = ''; b.style.transform = '';
+    setTimeout(() => box.classList.remove('in'), 420);
+  }
+  const keep = had && $('#' + had, box); (keep && !keep.disabled ? keep : inn).focus({ preventScroll: true });
+}
+function bnPull(id) {
+  if (BN.out === id) return; BN.out = id; bnOutDraw(true);
+  if (!bnBlood(id)) bnReadBlood(id);
+}
+function bnPutBack() {
+  const box = $('#bnOut'), id = BN.out; if (id == null || !box) return;
+  const pk = $(`#bn [data-bk="${CSS.escape(id)}"]`), f = $('.bo-f', box), b = $('.bo-b', box);
+  const done = () => { if (BN.out !== id) return; BN.out = null; box.hidden = true; box.innerHTML = ''; box.classList.remove('going'); $$('#bn .bn-pk.out').forEach(e => e.classList.remove('out'));
+    const t = pk && pk.isConnected ? $('[data-bpull]', pk) : null; if (t) t.focus({ preventScroll: true }); };
+  const still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (!pk || !f || still || box.classList.contains('going')) { done(); return; }
+  const a = pk.getBoundingClientRect(), z = f.getBoundingClientRect();
+  box.classList.add('going'); f.style.transformOrigin = '0 0'; f.style.transition = 'transform .2s ease-in'; if (b) { b.style.transition = 'opacity .12s ease'; b.style.opacity = 0; }
+  f.style.transform = `translate(${a.left - z.left}px,${a.top - z.top}px) scale(${a.width / z.width})`;
+  setTimeout(done, 210);
+}
+function bnOutStep(d) {                                      // the next card in the book; the binder turns to its page behind
+  const list = bnList(), i = list.findIndex(x => x.id === BN.out), j = i + d; if (i < 0 || j < 0 || j >= list.length) return;
+  BN.out = list[j].id; const pg = Math.floor(j / BN_PER);
+  if (pg !== BN.page) { BN.page = pg; BN.dir = d; renderBinder(); fillCards(); fillMares(); fillHall(); fillWatch(); } else bnOutDraw(false);
+  if (!bnBlood(BN.out)) bnReadBlood(BN.out);
 }
 function renderBinder() {
   const box = $('#bn'); if (!box) return;
@@ -2451,7 +2527,7 @@ function renderBinder() {
       <button type="button" role="tab" data-book="mares" aria-selected="${mare}">Mares <span>${BR.mares ? BR.mares.length : ''}</span></button>
       <button type="button" role="tab" data-book="hall" aria-selected="${hall}">Hall of Fame <span>${HALL.list ? HALL.list.length : ''}</span></button>
       <button type="button" role="tab" data-book="watch" aria-selected="${watch}">Watchlist <span>${WATCH.list ? WATCH.list.length : ''}</span></button></div>
-      <span class="zone-sub">${loading ? (mare && BR.merr ? esc(BR.merr) : hall && HALL.err ? esc(HALL.err) : watch && WATCH.err ? esc(WATCH.err) : 'Reading&hellip;') : hall && !list.length ? 'No cards saved yet' : watch && !list.length ? 'No horses watched yet' : `${list.length} cards · click a card to turn it over · pages ${BN.page * 2 + 1}&ndash;${BN.page * 2 + 2} of ${n * 2}`}</span>
+      <span class="zone-sub">${loading ? (mare && BR.merr ? esc(BR.merr) : hall && HALL.err ? esc(HALL.err) : watch && WATCH.err ? esc(WATCH.err) : 'Reading&hellip;') : hall && !list.length ? 'No cards saved yet' : watch && !list.length ? 'No horses watched yet' : `${list.length} cards · click a card to take it out · pages ${BN.page * 2 + 1}&ndash;${BN.page * 2 + 2} of ${n * 2}`}</span>
       ${watch ? `<div class="bn-ctl"><button type="button" class="chip" id="bnTrainers" title="Trainers whose auction listings the Deck watches">Watched trainers: ${esc(WATCH.sellers.join(', ') || 'none')}&hellip;</button></div>` : ''}
       ${mare ? `<div class="bn-ctl" role="group" aria-label="Order and which mares"><span class="lab">Order</span>${BN_MSORTS.map(x => `<button type="button" class="chip" data-bnmsort="${x[0]}" aria-pressed="${(BN.msort || 'name') === x[0]}">${x[1]}</button>`).join('')}
         <span class="lab">Show</span>${MSTATUS.map(r => `<button type="button" class="chip" data-bnmstat="${r[0]}" aria-pressed="${BR.mstatus === r[0]}">${r[1]}</button>`).join('')}
@@ -2461,7 +2537,7 @@ function renderBinder() {
     <div class="bn-row"><button type="button" class="bn-ar" id="bnPrev" aria-label="Previous pages" ${BN.page ? '' : 'disabled'}>&#9664;</button>
       <div class="bn-book" id="bnBook">${loading ? '' : page(0) + page(1)}</div>
       <button type="button" class="bn-ar" id="bnNext" aria-label="Next pages" ${BN.page < n - 1 ? '' : 'disabled'}>&#9654;</button></div>
-    <p class="bn-ft">${watch ? 'Horses you are watching, newest first, each as it is now on the site (read a few at a time as you turn pages). To add one: put it on the mat (Find a horse, or On mat on an auction lot), then Watch. Taking it off is done from the same place.' : hall ? 'Cards you saved, newest first. To save one: Find a horse, open the horse, then Save card to the Hall of Fame. A saved card is kept in this copy of Derby Deck as it was that day; taking it out is done from the same place.' : mare ? (BR.mstar ? (bnMares().length ? 'Starred mares only. ' : 'No starred mares here yet: turn a card over and press Star, or click Starred again. ') : '') + 'Mares in ' + ({ name: 'name order', young: 'age order, youngest first', old: 'age order, oldest first', rating: 'rating order (the HPOT letter, best first)', foals: 'foal count, most first' }[BN.msort || 'name']) + '. Turn a card over for Hide, Unhide or Disassociate. A mare\'s picture and blood come from her page, read once the first time her page of the book opens, then kept.' : (BN.sort === 'foil' ? 'Prism cards first, then gold, silver and bronze foil, then plain cards, each with the best Fig first.' : BN.sort === 'fig' ? 'Best Fig first (the average of the last five races you have watched); a horse with no Fig yet goes last.' : 'Racing horses in name order, then the farm.') + (BN.age ? ' ' + (BN.age === '4' ? '4-year-olds and up' : BN.age + '-year-olds') + ' only.' : '')} The arrow keys or the mouse wheel turn the pages.</p>`;
+    <p class="bn-ft">${watch ? 'Horses you are watching, newest first, each as it is now on the site (read a few at a time as you turn pages). To add one: put it on the mat (Find a horse, or On mat on an auction lot), then Watch. Taking it off is done from the same place.' : hall ? 'Cards you saved, newest first. To save one: Find a horse, open the horse, then Save card to the Hall of Fame. A saved card is kept in this copy of Derby Deck as it was that day; taking it out is done from the same place.' : mare ? (BR.mstar ? (bnMares().length ? 'Starred mares only. ' : 'No starred mares here yet: click a mare to take her card out and press Star, or click Starred again. ') : '') + 'Mares in ' + ({ name: 'name order', young: 'age order, youngest first', old: 'age order, oldest first', rating: 'rating order (the HPOT letter, best first)', foals: 'foal count, most first' }[BN.msort || 'name']) + '. Click a card to take it out for Star, Hide, Unhide or Disassociate. A mare\'s picture and blood come from her page, read once the first time her page of the book opens, then kept.' : (BN.sort === 'foil' ? 'Prism cards first, then gold, silver and bronze foil, then plain cards, each with the best Fig first.' : BN.sort === 'fig' ? 'Best Fig first (the average of the last five races you have watched); a horse with no Fig yet goes last.' : 'Racing horses in name order, then the farm.') + (BN.age ? ' ' + (BN.age === '4' ? '4-year-olds and up' : BN.age + '-year-olds') + ' only.' : '')} Click a card to take it out and read it. The arrow keys or the mouse wheel turn the pages.</p>`;
   BN.dir = 0;
   $$('#bn [data-bnsort]').forEach(b => b.onclick = () => { BN.sort = b.dataset.bnsort; BN.page = 0; BN.dir = 0; bnSave(); renderBinder(); fillCards(); });
   $$('#bn [data-bnmstar]').forEach(b => b.onclick = () => { setMstar(!BR.mstar); BN.page = 0; BN.dir = 0; renderBinder(); fillMares(); });
@@ -2475,8 +2551,10 @@ function renderBinder() {
   const bk = $('#bnBook'); let acc = 0;
   bk.onwheel = e => { e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) >= 80) { const d = Math.sign(acc); acc = 0; bnTurn(d); } };
   wireBinderCards(box);
+  if (BN.out != null) bnOutDraw(false);
 }
 function wireBinderCards(root) {
+  $$('[data-bpull]', root).forEach(b => { b.onclick = () => bnPull(b.dataset.bpull); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bnPull(b.dataset.bpull); } }; });
   $$('[data-bflip]', root).forEach(b => b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('[data-bsite]')) { e.preventDefault(); b.click(); } });
   $$('[data-bflip]', root).forEach(b => b.onclick = e => {
     if (e.target.closest('[data-bsite], [data-bmhide], [data-bmdrop], [data-bmstar], [data-blist]')) return;
@@ -2498,11 +2576,13 @@ function bnRefresh(id) {                                      // redraw one pock
   const x = BN.book === 'mares' ? bnMares().find(m => m.id === id) : BN.book === 'hall' ? bnHall().find(h => h.id === id) : horseById(id); if (!x) return;
   const cw = parseInt(getComputedStyle($('#bn')).getPropertyValue('--cw')) || 160;
   const t = document.createElement('div'); t.innerHTML = bnPocket(x, cw); const nw = t.firstElementChild; pk.replaceWith(nw); wireBinderCards(nw);
+  if (BN.out === id) bnOutDraw(false);
 }
 async function bnReadBlood(id) {                              // a horse whose kept card row is older than the blood field: read its page once
   if (BN.reading) return; BN.reading = id; bnRefresh(id);
   try { const p = await api('/api/horse?id=' + encodeURIComponent(id)); S.pages[id] = p; } catch (e) { toast(e.message); }
   BN.reading = false; bnRefresh(id);
+  if (S.place === 'binder' && BN.out != null && BN.out !== id && !bnBlood(BN.out) && !S.pages[BN.out]) bnReadBlood(BN.out);   // he moved on while this was read
 }
 async function fillMares() {                                 // the open pages of the Mares book: each mare's card row, once, kept on disk
   if (S.place !== 'binder' || BN.book !== 'mares' || BN.mareBusy) return; BN.mareBusy = true;
@@ -2547,7 +2627,7 @@ async function barnCardBox(id, name) {
   const b = $('#bcBody', m.v); if (!b || !m.v.isConnected) return;
   const cw = Math.round(clamp(220, (innerHeight - 260) / 1.4, 320));
   $('h2', m.v).textContent = h.name;
-  b.innerHTML = `<div style="--cw:${cw}px" class="bc-card">${bnPocket(h, cw, false)}</div><p class="sub">${h.foreign ? 'Not one of yours. ' : ''}Click the card to turn it over.</p>`;
+  b.innerHTML = `<div style="--cw:${cw}px" class="bc-card">${bnPocket(h, cw, false, true)}</div><p class="sub">${h.foreign ? 'Not one of yours. ' : ''}Click the card to turn it over.</p>`;
   wireBinderCards(b);
 }
 // ---------- Find a horse: the site's Horse Search (any horse, by the start of its name or its number). Yours open on your
@@ -3129,6 +3209,7 @@ async function ttCoats() {
 // ---------- places
 function go(place) {
   S.place = place; S.mat = null; S.lift = null; S.stand = null; closeMenu();
+  if (BN.out != null) { BN.out = null; const bo = $('#bnOut'); if (bo) { bo.hidden = true; bo.innerHTML = ''; } }   // a card left out goes back in its pocket
   if (place === 'stable') { S.rackSeen = true; loadPending(); }
   if (place === 'races') { loadPending(); if (!S.entries) loadEntries(false); }
   if (place === 'sires') { if (!BD.list && !BD.busy) loadSires(); if (!BD.shares && !BD.sbusy) loadShares(false); if (!BR.mares && !BR.mbusy) loadMares(false); if (!BR.form && !BR.fbusy) loadBreedForm(); }
@@ -6381,7 +6462,7 @@ document.addEventListener('keydown', e => {                 // the Top 10 countd
 });
 document.addEventListener('keydown', e => {                 // the binder: arrows turn the pages
   if (S.place !== 'binder' || S.mat || MODALS.length || !['ArrowLeft', 'ArrowRight'].includes(e.key) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
-  e.preventDefault(); bnTurn(e.key === 'ArrowRight' ? 1 : -1);
+  e.preventDefault(); if (BN.out != null) bnOutStep(e.key === 'ArrowRight' ? 1 : -1); else bnTurn(e.key === 'ArrowRight' ? 1 : -1);   // a card that is out: the next card
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -6389,6 +6470,7 @@ document.addEventListener('keydown', e => {
   if (MODALS.length) { const top = MODALS[MODALS.length - 1]; if (!top.lock) top.close(); return; }
   if (!$('#menu').hidden) { closeMenu(); $('#menuBtn').focus(); return; }
   if (S.mat) { closeMat(); return; }
+  if (S.place === 'binder' && BN.out != null) { bnPutBack(); return; }
   if (S.lift) { S.lift = null; renderLift(); return; }
   if (S.stand) { S.stand = null; layoutTable(); }
 });
