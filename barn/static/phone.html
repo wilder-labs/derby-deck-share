@@ -668,6 +668,7 @@ button.pc:active{background:#223861}
 .ysec{padding:10px 0 4px}
 .ysh{display:flex;align-items:baseline;gap:8px;padding:0 14px 8px;flex-wrap:wrap}
 .ysh b{font-family:var(--disp);font-weight:400;font-size:26px;line-height:28px;color:#fff}.ysh span{font-size:14px;font-weight:800;letter-spacing:.06em;color:#e0bb62}
+.ysh .trs{display:flex;gap:4px;flex-basis:100%;margin-top:6px}.ysh .trs button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #33416a;background:#141e35;color:#e8edf7;font:700 14px/1 var(--text)}.ysh .trs button[aria-pressed=true]{background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05;border-color:#b8861f}
 .ysh small{margin-left:auto;font-size:13px;font-weight:600;color:#c9d3e6}
 .ytag{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:5px;background:linear-gradient(180deg,#f6e09a,#d9aa3a);color:#2a1e05;align-self:center}
 .yrow{display:flex;gap:10px;padding:0 12px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain}.yrow::-webkit-scrollbar{display:none}
@@ -890,7 +891,7 @@ function todayGroups() {
   const hl = handList();
   const groups = GROUPS.map(([g, label, words]) => ({ g, label, words, items: hl.filter(x => x.needs && x.n.g === g) }));
   // horses with a training date still ahead: set aside on purpose, so they sit last and folded, soonest date first
-  groups.push({ g: 'trainup', label: 'IN TRAINING', words: 'In training', items: hl.filter(x => x.n.g === 'trainup').sort((a, b) => trOrder(a.h) - trOrder(b.h) || (String(a.h.train_date) < String(b.h.train_date) ? -1 : String(a.h.train_date) > String(b.h.train_date) ? 1 : 0)) });
+  groups.push({ g: 'trainup', label: 'IN TRAINING', words: 'In training', items: hl.filter(x => x.n.g === 'trainup').sort((a, b) => trainCmp(a.h, b.h)) });
   return { groups: groups.filter(x => x.items.length) };
 }
 // Accepted entries that run today (Eastern), soonest first; when the site's page lists no run times, every accepted entry.
@@ -1173,7 +1174,7 @@ function renderStable() {
 // Built from the list already read: no site reads. The board is the full list with search, filters and A–Z.
 const PYG = [['ready', 'READY, NO ENTRY', 1], ['sharpr', 'SHARP, NEEDS RACE', 1], ['leave', 'CAN LEAVE FARM', 1], ['work', 'NEEDS WORK', 1], ['untr', 'UNTRAINED', 1], ['sealed', 'RESULT WAITING', 0], ['ent', 'ENTERED', 0],
   ['trainup', 'IN TRAINING', 0], ['rest', 'GROGGY', 0], ['farm', 'ON FARM', 0], ['auc', 'AT AUCTION', 0], ['other', 'OTHER', 0]];
-const PYG_SUB = { ready: 'sharp first, longest wait first', sharpr: 'in training, but sharp: find a race', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'ready first, then soonest out', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
+const PYG_SUB = { ready: 'sharp first, longest wait first', sharpr: 'in training, but sharp: find a race', leave: 'farm time is up', work: 'longest wait first', untr: 'no starts yet', sealed: 'flip it in Results', ent: 'press a day', trainup: 'earliest training date first', rest: 'longest wait first', farm: 'soonest back first', auc: '', other: '' };
 const PYG_KIND = { ready: 'ready', sharpr: 'ready', leave: 'farm', work: 'work', untr: 'work', sealed: 'sealed', ent: 'ent', trainup: 'trainup', rest: 'rest', farm: 'farm', auc: 'auc', other: '' };
 const pEntDay = h => entDayOf(entryOf(h.id));
 // Read the races behind a rounded tile, one at a time (the server paces each read), and file their real days.
@@ -1193,7 +1194,7 @@ function yardGroupsP() {
   kept.forEach(h => { const g = need(h).g; (G[g] || G.other).push(h); });
   const days = h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; }, byName = (a, b) => a.name.localeCompare(b.name);
   for (const g in G) {
-    if (g === 'trainup') G[g].sort((a, b) => trOrder(a) - trOrder(b) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
+    if (g === 'trainup') G[g].sort(trainCmp);   // date (default) or condition, the toggle on the group
     else if (g === 'farm') G[g].sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
     else if (g === 'ent') G[g].sort((a, b) => (pEntDay(a) || '9') .localeCompare(pEntDay(b) || '9') || byName(a, b));
     else if (g === 'untr' || g === 'auc') G[g].sort(byName);
@@ -1202,7 +1203,7 @@ function yardGroupsP() {
   }
   return { G, kept: kept.length, total: S.horses.horses.length };
 }
-// In training: how he feels first (sharp, ready, groggy, needs rest, sick, injured), then soonest out.
+// In training: earliest training date first; on the same date, ready before groggy, needs rest, sick, injured.
 const TR_ORDER = ['ready', 'groggy', 'rest', 'sick', 'injured'];
 const trOrder = h => { const i = TR_ORDER.indexOf(condOf(h).k); return i < 0 ? TR_ORDER.length : i; };
 function ycardHTML(h, big) {
@@ -1225,7 +1226,7 @@ function renderYard() {
   let body = '';
   for (const [g, w, nd] of order) {
     const l = G[g];
-    body += `<section class="ysec" id="ys-${g}"><div class="ysh">${nd ? '<i class="ytag">NEEDS YOU</i>' : ''}<b>${l.length}</b><span>${esc(w)}</span><small>${esc(PYG_SUB[g] || '')}</small></div>`;
+    body += `<section class="ysec" id="ys-${g}"><div class="ysh">${nd ? '<i class="ytag">NEEDS YOU</i>' : ''}<b>${l.length}</b><span>${esc(w)}</span><small>${esc(g === 'trainup' ? (trSortMode() === 'cond' ? 'by condition, then date' : 'earliest date first') : PYG_SUB[g] || '')}</small>${g === 'trainup' && l.length > 1 ? `<span class="trs" role="group" aria-label="Order In training by">${[['date', 'Date'], ['cond', 'Condition']].map(([k, w2]) => `<button type="button" data-trsort="${k}" aria-pressed="${trSortMode() === k}">${w2}</button>`).join('')}</span>` : ''}</div>`;
     if (g === 'ent') {
       const by = new Map(); l.forEach(h => { const d = pEntDay(h); by.set(d, (by.get(d) || 0) + 1); });
       const ds = [...by.keys()].sort((a, b) => dayKey(a).localeCompare(dayKey(b)));
@@ -1241,6 +1242,7 @@ function renderYard() {
   wireStBar(v);
   const c = $('#stClear'); if (c) c.onclick = () => { T.age = T.sex = ''; T.lists = []; stSave(); renderStable(); };
   $$('[data-yj]', v).forEach(b => b.onclick = () => { const sec = $('#ys-' + b.dataset.yj); if (sec) v.scrollTo({ top: sec.offsetTop - $('.sthead').offsetHeight - 4, behavior: 'smooth' }); });
+  $$('[data-trsort]', v).forEach(b => b.onclick = () => { store.set('bc_trsort', b.dataset.trsort); keepScroll(renderYard); });
   $$('.yday', v).forEach(b => b.onclick = () => {
     // the pending entries carry the race day of every entry not drawn yet: one read, only when this is pressed
     if (b.dataset.yday[0] === '~') { readRunDays(b.dataset.yday); return; }

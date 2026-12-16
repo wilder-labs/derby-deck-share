@@ -435,6 +435,15 @@ const HAND_REST = { sealed: [5, 'RESULT WAITING', 'RESULT WAITING'], ent: [6, 'E
 // The desktop wheel (HAND_GROUPED) sorts the cards that need you into three groups: ready with no entry (sharp and ready
 // together), needs training, can leave the farm. Inside a group the longest since a race comes first and a horse that
 // has never raced goes last. The phone keeps its own order.
+// In training: earliest training date first (the default), or by condition (ready, groggy, needs rest, sick, injured,
+// then date). The choice is kept in bc_trsort on each screen (Dec 15).
+const TR_COND = ['sharp', 'ready', 'groggy', 'rest', 'sick', 'injured'];
+const trSortMode = () => store.get('bc_trsort', 'date') === 'cond' ? 'cond' : 'date';
+function trainCmp(a, b) {
+  const byDate = String(a.train_date || '').localeCompare(String(b.train_date || ''));
+  const ci = h => { const i = TR_COND.indexOf(condOf(h).k); return i < 0 ? TR_COND.length : i; }, byCond = ci(a) - ci(b);
+  return (trSortMode() === 'cond' ? byCond || byDate : byDate || byCond) || String(a.name || '').localeCompare(String(b.name || ''));
+}
 const HAND_GROUP = { ready: [0, 'READY, NO ENTRY'], sharpr: [0.8, 'SHARP, NEEDS RACE'], work: [1, 'NEEDS TRAINING'], untr: [1, 'NEEDS TRAINING'], leave: [2, 'CAN LEAVE FARM'] };
 function handList() {
   if (!S.horses || !S.results) return [];

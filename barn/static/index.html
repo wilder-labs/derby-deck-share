@@ -1789,6 +1789,7 @@ button.pd{cursor:pointer}button.pd:hover{filter:brightness(1.25)}button.pd:focus
 .yz.need{box-shadow:inset 0 0 0 2px #e0bb62,0 0 30px rgba(255,200,61,.14);background:rgba(40,30,5,.35)}
 .yz.flash{animation:yflash 1.1s ease-out}
 @keyframes yflash{0%{box-shadow:inset 0 0 0 3px #ffd76a,0 0 40px rgba(255,200,61,.6)}100%{}}
+.y-zh .tsort{flex:none}.y-zh .tsort button{min-height:34px;padding:0 12px;font-size:14px}
 .y-zh{display:flex;align-items:center;gap:12px;height:44px;flex:none;white-space:nowrap;min-width:0}
 .y-zh h3{margin:0;font-family:var(--disp);font-weight:400;font-size:34px;letter-spacing:.06em;color:#fff}
 .y-zh>span{font-size:15px;font-weight:600;color:#c9d3e6;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -4513,7 +4514,7 @@ function scRedeem() {
 // on the shelves of horses waiting to run, so the one that has sat longest leads.
 const offDays = h => { const d = coveredSince(h.id) === '' ? daysOff(h) : null; return d == null ? -1 : d; };
 const byLongestOff = (a, b) => offDays(b) - offDays(a) || String(a.train_date || '').localeCompare(String(b.train_date || '')) || a.name.localeCompare(b.name);
-const trainingHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'trainup').sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byLongestOff(a, b));   // earliest training date first
+const trainingHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'trainup').sort(trainCmp);   // date or condition, as chosen on the yard
 const readyHorses = () => (S.horses ? S.horses.horses : []).filter(x => need(x).g === 'ready' || need(x).g === 'sharpr').sort(byLongestOff);
 function entryList() {                                      // accepted entries first, then pending; one line per horse and race
   const seen = new Set(), out = [];
@@ -5715,7 +5716,7 @@ function rackList() {
     for (const g of GROUPS) {
       const l = hs.filter(h => need(h).g === g[0]); if (!l.length) continue;
       if (['ready', 'sharpr', 'work', 'rest'].includes(g[0])) l.sort((a, b) => days(b) - days(a) || byName(a, b));
-      else if (g[0] === 'trainup') l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || days(b) - days(a) || byName(a, b));   // earliest training date first
+      else if (g[0] === 'trainup') l.sort(trainCmp);   // date or condition, as chosen on the yard
       else if (g[0] === 'farm') l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
       else l.sort(byName);
       items.push({ plq: g[1] + ' ' + l.length }); l.forEach(h => items.push({ h }));
@@ -5766,7 +5767,7 @@ function yardSort(l, g) {
   if (o === 'cond') { const cl = h => clashOf(h) ? 0 : 1, ci = h => { const k = COND_ORDER.indexOf(condOf(h).k); return k < 0 ? 99 : k; }; return l.sort((a, b) => ci(a) - ci(b) || cl(a) - cl(b) || days(b) - days(a) || byName(a, b)); }
   if (g === 'ready') { const sh = h => h.health === 'sharp' ? 0 : 1; return l.sort((a, b) => sh(a) - sh(b) || days(b) - days(a) || byName(a, b)); }   // sharp first, then ready
   if (['sharpr', 'work', 'rest', 'leave', 'untr', 'other'].includes(g)) return l.sort((a, b) => days(b) - days(a) || byName(a, b));
-  if (g === 'trainup') return l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || days(b) - days(a) || byName(a, b));   // earliest training date first (Dec 14)
+  if (g === 'trainup') return l.sort(trainCmp);   // date (default) or condition, the switch on the In training heading
   if (g === 'farm') return l.sort((a, b) => String(a.train_date || '').localeCompare(String(b.train_date || '')) || byName(a, b));
   return l.sort(byName);
 }
@@ -6004,7 +6005,7 @@ function renderRack() {
     const rk = G.trainup.length ? 'trainup' : YFRONT.find(g => g !== fk && G[g].length) || 'trainup', tk = rk === 'trainup' ? 't' : 't:' + rk;
     const tr = G[rk], tper = Math.max(1, Math.floor((inner - 28 + D.gap) / (D.fw + D.gap))), tp = yardPage(tk, tr.length, tper), tpage = tr.slice(tp * tper, tp * tper + tper);
     onScreen += tpage.length;
-    const training = `<section class="yz row${YNEED.has(rk) ? ' need' : ''}" style="height:${D.TR}px" aria-label="${rk === 'trainup' ? 'In training' : YG[rk]}" data-yz="${rk}"><div class="y-zh"><b class="y-c${YNEED.has(rk) ? ' need' : ''}">${tr.length}</b><h3>${YG[rk]}</h3>${YNEED.has(rk) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${rk === 'trainup' ? (tr.length ? 'earliest training date first &middot; the strip says when each comes out' : 'No horse is training to a date.') : 'Nobody is training to a date, so the next group sits here.'}</span><span class="sp"></span>${yPager(tk, tp, tper, tr.length)}</div>
+    const training = `<section class="yz row${YNEED.has(rk) ? ' need' : ''}" style="height:${D.TR}px" aria-label="${rk === 'trainup' ? 'In training' : YG[rk]}" data-yz="${rk}"><div class="y-zh"><b class="y-c${YNEED.has(rk) ? ' need' : ''}">${tr.length}</b><h3>${YG[rk]}</h3>${YNEED.has(rk) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${rk === 'trainup' ? (tr.length ? (trSortMode() === 'cond' ? 'by condition, then date' : 'earliest training date first') + ' &middot; the strip says when each comes out' : 'No horse is training to a date.') : 'Nobody is training to a date, so the next group sits here.'}</span>${rk === 'trainup' && tr.length > 1 ? `<span class="rv-seg y-seg tsort" role="group" aria-label="Order In training by">${[['date', 'Date'], ['cond', 'Condition']].map(([k, w]) => `<button type="button" data-trsort="${k}" aria-pressed="${trSortMode() === k}">${w}</button>`).join('')}</span>` : ''}<span class="sp"></span>${yPager(tk, tp, tper, tr.length)}</div>
       <div class="y-cards">${tpage.map(h => yCard(h, D.fw)).join('')}</div></section>`;
     // ---- On farm and At auction, slim strips
     const sw = D.big ? 360 : 290, hw = D.big ? 290 : 262,   // a strip, and a group's head with its count, name and arrows
@@ -6046,6 +6047,7 @@ function wireYard() {
     const z = $(`#rack [data-yz="${g}"]`) || (g === 'farm' || g === 'auc' ? $('#rack .y-strips') : null); if (z) { z.classList.remove('flash'); void z.offsetWidth; z.classList.add('flash'); } });
   $$('#rack [data-ypg]').forEach(b => b.onclick = () => { const k = b.dataset.ypg; YARD.pg[k] = (YARD.pg[k] || 0) + +b.dataset.d; R(); });
   $$('#rack [data-rdread]').forEach(b => b.onclick = () => readDaysFor(yardGroups().ent));
+  $$('#rack [data-trsort]').forEach(b => b.onclick = () => { store.set('bc_trsort', b.dataset.trsort); renderRack(); });
   $$('#rack [data-yday]').forEach(b => b.onclick = () => { const d = b.dataset.yday; YARD.day = d === '' ? null : YARD.day === d && !yardDims().big ? null : d; R(); });
   $$('#rack [data-ygo]').forEach(b => b.onclick = () => go(b.dataset.ygo));
 }
