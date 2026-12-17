@@ -19,6 +19,24 @@ If it doesn't open, double-click `start-barn-cards (show errors).bat` instead: i
 
 **Updating:** download the ZIP again and copy it over the old folder. The `data` folder is not in the ZIP, so nothing of yours is lost.
 
+## Using it on your phone (home Wi-Fi)
+
+Derby Deck has a phone version. It is off until you turn it on, and it runs from your PC, so the PC has to be on with Derby Deck running.
+
+1. Double-click **`set-phone-password.bat`** and choose a phone password of 16 characters or more. A few words in a row is fine. What you type isn't shown.
+2. Start Derby Deck (close it first if it was open) and log in to the game on the PC. The game login can't be typed on the phone.
+3. In Derby Deck, open **Menu**. It shows the address for your phone, something like `http://192.168.1.25:8040`.
+4. On a phone on the same Wi-Fi, open that address in the browser and type the phone password.
+
+The port is **8040**. Nothing needs setting.
+
+- **Windows Firewall.** If Windows asks about Python the first time, allow it on private networks, or the phone can't connect.
+- **Port in use.** If something else on the PC already uses 8040, Menu says so and phone access stays off. To use another port, change the `PHONE_PORT = 8040` line near the top of `run_local.py`.
+- **Away from home.** If Tailscale is running on the PC, the same address works on its Tailscale name or 100.x address, for a phone signed in to the same tailnet.
+- **Turning it off.** Run `set-phone-password.bat` again, leave the password empty and press Enter, then start Derby Deck again.
+
+With phone access on, Derby Deck keeps running while a phone page is open, and for up to 2 hours after the last page closes. `stop-derby-deck.bat` stops it sooner.
+
 ## What it does
 
 - **The table.** Results lie face down until the player watches the replay and flips the card, so nothing is spoiled. Horses with accepted entries sit on the track. The hand holds the whole stable, with the horses that need a decision first (sharp or ready with no entry, can leave the farm, needs work).
@@ -46,7 +64,7 @@ If it doesn't open, double-click `start-barn-cards (show errors).bat` instead: i
 
 Double-click `Derby Deck.pyw`. It starts the app on 127.0.0.1 port 8793 and opens it in its own Chrome window (Edge if there is no Chrome). It stops by itself about 3 minutes after the window is closed. `start-barn-cards.bat` does the same with a console window, for seeing errors as they happen. `stop-derby-deck.bat` stops a running copy.
 
-Optional phone access on a home network: run `set-phone-password.bat` once. From then on the app also opens a password-locked door on port 8040 on the PC's network address (and on its Tailscale address, if Tailscale is running). The app behind the door stays on 127.0.0.1, and the game password is never taken through the door.
+Phone access on a home network (steps above): after `set-phone-password.bat` has been run once, the app also opens a password-locked door on port 8040 on the PC's network address (and on its Tailscale address, if Tailscale is running). The app behind the door stays on 127.0.0.1, and the game password is never taken through the door.
 
 Small helpers for diagnosing a connection or login problem: `check-connection.bat`, `check-login.bat`. Neither prints or saves a password.
 
