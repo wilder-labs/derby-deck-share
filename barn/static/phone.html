@@ -1771,7 +1771,7 @@ function scratchSheet(x) {
 // the confirm button on its own sheet, after the server has read the lot again; the site has the final say.
 const AUC = { tab: 'open', sort: 'close', afford: false, lists: {}, busy: false, more: false, err: '', seq: 0, reading: false, scroll: 0 };
 const AUC_TABS = [['open', 'Open lots'], ['bids', 'My bids'], ['mine', 'My listings'], ['trainers', 'Watched trainers'], ['closed', 'Just closed']];
-const AUC_SORTS = [['close', 'Closing soonest'], ['bid', 'Lowest bid'], ['wins', 'Most wins'], ['starts', 'Fewest starts'], ['fig', 'Best Fig']];
+const AUC_SORTS = [['close', 'Closing soonest'], ['bid', 'Lowest bid'], ['bidhi', 'Highest bid'], ['wins', 'Most wins'], ['starts', 'Fewest starts'], ['fig', 'Best Fig']];
 const AUC_Q = { open: '', bids: '?view=B', mine: '?view=L', closed: '?closed=1' };
 const LOTC = {};                                            // horse id -> { color, fig, pps } read from the horse's page, kept 3 days (the same keys the table uses)
 function lotCard(id) {
@@ -1854,7 +1854,7 @@ function aucList() {
   let l = L.auctions.slice();
   if (AUC.afford && AUC.tab === 'open' && L.cards != null) l = l.filter(a => !a.can_bid || a.minnext <= L.cards || (a.high || '').toLowerCase() === meName());
   const fig = a => { const c = lotCard(a.horse_id); return c && c.fig != null ? c.fig : -1; }, cl = a => { const m = closesIn(a.closes); return m == null ? 1e9 : m; };
-  const by = { close: (a, b) => cl(a) - cl(b), bid: (a, b) => a.bid - b.bid, wins: (a, b) => b.w - a.w || a.r - b.r, starts: (a, b) => a.r - b.r || b.w - a.w || cl(a) - cl(b), fig: (a, b) => fig(b) - fig(a) }[AUC.sort];
+  const by = { close: (a, b) => cl(a) - cl(b), bid: (a, b) => a.bid - b.bid, bidhi: (a, b) => b.bid - a.bid || cl(a) - cl(b), wins: (a, b) => b.w - a.w || a.r - b.r, starts: (a, b) => a.r - b.r || b.w - a.w || cl(a) - cl(b), fig: (a, b) => fig(b) - fig(a) }[AUC.sort];
   return l.sort((a, b) => by(a, b) || a.horse.localeCompare(b.horse));
 }
 function lotRowHTML(a) {

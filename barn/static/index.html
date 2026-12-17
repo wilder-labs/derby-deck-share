@@ -4223,7 +4223,7 @@ function openSire(id, line, of) {
 // ---------- the auction block. Looking is free; a bid goes only from the plain confirm box, after the server re-reads the lot.
 const AU = { tab: 'open', sort: 'close', afford: false, lists: {}, busy: false, more: false, err: '', seq: 0, reading: false };
 const AUTABS = [['open', 'Open lots'], ['bids', 'My bids'], ['mine', 'My listings'], ['trainers', 'Watched trainers'], ['closed', 'Just closed']];
-const AUSORTS = [['close', 'Closing soonest'], ['bid', 'Lowest bid'], ['wins', 'Most wins'], ['starts', 'Fewest starts'], ['fig', 'Best Fig']];
+const AUSORTS = [['close', 'Closing soonest'], ['bid', 'Lowest bid'], ['bidhi', 'Highest bid'], ['wins', 'Most wins'], ['starts', 'Fewest starts'], ['fig', 'Best Fig']];
 const AUQ = { open: '', bids: '?view=B', mine: '?view=L', closed: '?closed=1' };
 const LOTC = {};                                            // horse id -> { color, fig, pps } read from his horse page, kept 3 days
 const lotKey = id => 'bc_lot_' + id;
@@ -4326,7 +4326,7 @@ function auList() {
   let l = L.auctions.slice();
   if (AU.afford && L.cards != null) l = l.filter(a => !a.can_bid || a.minnext <= L.cards || (a.high || '').toLowerCase() === me());
   const fig = a => { const c = lotCard(a.horse_id); return c && c.fig != null ? c.fig : -1; }, cl = a => { const m = closesIn(a.closes); return m == null ? 1e9 : m; };
-  const by = { close: (a, b) => cl(a) - cl(b), bid: (a, b) => a.bid - b.bid, wins: (a, b) => b.w - a.w || a.r - b.r, starts: (a, b) => a.r - b.r || b.w - a.w || cl(a) - cl(b), fig: (a, b) => fig(b) - fig(a) }[AU.sort];
+  const by = { close: (a, b) => cl(a) - cl(b), bid: (a, b) => a.bid - b.bid, bidhi: (a, b) => b.bid - a.bid || cl(a) - cl(b), wins: (a, b) => b.w - a.w || a.r - b.r, starts: (a, b) => a.r - b.r || b.w - a.w || cl(a) - cl(b), fig: (a, b) => fig(b) - fig(a) }[AU.sort];
   return l.sort((a, b) => by(a, b) || a.horse.localeCompare(b.horse));
 }
 function renderAuctions() {
@@ -4711,7 +4711,7 @@ function renderWeek(box) {
   if (!tray[RV.tab].length && tray[RV.tab === 'ready' ? 'leave' : 'ready'].length) RV.tab = RV.tab === 'ready' ? 'leave' : 'ready';
   const tl = tray[RV.tab]; if (!tl.some(h => h.id === RV.sel)) RV.sel = tl.length ? tl[0].id : '';
   const sel = RV.sel && horseById(RV.sel), MAXC = 5;
-  const col = d => { const l = on[d] || [], open = RV.open === d, show = open ? l : l.slice(0, MAXC), dt = new Date(d + 'T12:00:00');
+  const col = d => { const l = on[d] || [], open = !!RV.open, show = open ? l : l.slice(0, MAXC), dt = new Date(d + 'T12:00:00');
     return `<section class="wk-d${d === today ? ' today' : ''}" aria-label="${esc(dayName(d))}"><header><b>${DOW[dt.getDay()].toUpperCase()} ${dt.getDate()}</b>${d === today ? '<small>TONIGHT</small>' : ''}<i>${l.length}</i></header>
       <div class="wk-l">${show.map(([h, k]) => wkChip(h, k, k === 'aim' ? `<span class="wk-aimb"><button type="button" class="btn pri" data-wkmat="${esc(h.id)}">Find race on the mat &#9656;</button><button type="button" class="btn" data-wkun="${esc(h.id)}" aria-label="Drop the aim for ${esc(h.name)}">&times;</button></span>` : '')).join('')}
       ${l.length > MAXC ? `<button type="button" class="wk-more" data-wkopen="${d}">${open ? 'Fold &#9650;' : `+${l.length - MAXC} more on ${DOW[dt.getDay()]} ${dt.getDate()} &#9656;`}</button>` : ''}
@@ -4740,7 +4740,7 @@ function wireWeek() {
   $$('#en [data-wksel]').forEach(b => b.onclick = () => { const h = horseById(b.dataset.wksel); if (h && need(h).g === 'leave') RV.tab = 'leave'; else RV.tab = 'ready'; RV.sel = b.dataset.wksel; W(); });
   $$('#en [data-wkaim]').forEach(b => b.onclick = () => { if (RV.sel) aimSet(RV.sel, b.dataset.wkaim); W(); });
   $$('#en [data-wkun]').forEach(b => b.onclick = () => { aimSet(b.dataset.wkun, ''); W(); });
-  $$('#en [data-wkopen]').forEach(b => b.onclick = () => { RV.open = RV.open === b.dataset.wkopen ? '' : b.dataset.wkopen; W(); });
+  $$('#en [data-wkopen]').forEach(b => b.onclick = () => { RV.open = RV.open ? '' : 'all'; W(); });   // open one busy day and every day opens; Fold on any of them folds them all
   $$('#en [data-wkmat], #en [data-wkh]').forEach(b => b.onclick = () => openMat(b.dataset.wkmat || b.dataset.wkh, 'races'));
   $$('#en [data-rdread]').forEach(b => b.onclick = () => readDaysFor(yardGroups().ent));
   const rk = $('#wkRack'); if (rk) rk.onclick = () => go('stable');
