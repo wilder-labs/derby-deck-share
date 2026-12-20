@@ -277,7 +277,7 @@ button:not(:disabled),a[href]{cursor:pointer}
 @keyframes prismframe{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 @keyframes prismglint{0%{opacity:.55}100%{opacity:1}}
 /* ---------- races and entries ---------- */
-#races .scene,#sires .scene,#auctions .scene,#account .scene{overflow-y:auto}   /* the breeding shed and auction block scroll too (they were stuck on the first screenful) */
+#races .scene,#sires .scene,#auctions .scene,#player .scene,#account .scene{overflow-y:auto}   /* the breeding shed and auction block scroll too (they were stuck on the first screenful) */
 .en{position:relative;padding:26px clamp(18px,3vw,56px) 60px;max-width:1700px;margin:0 auto}
 .en-h{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 .en-h h1{font-family:var(--disp);font-weight:400;font-size:44px;letter-spacing:.1em;color:var(--on)}
@@ -4033,7 +4033,7 @@ function confirmMare(m, what) {
     : `<p>${hide ? 'Moves her to My Hidden Mares on the site. She can still be bred, and you can unhide her again.' : 'Shows her under My Unhidden Mares on the site again.'}</p>`;
   const label = drop ? `Disassociate from ${name}, for good` : (hide ? 'Hide ' : 'Unhide ') + name;
   modal(`<h2>${esc(head)}</h2>${body}
-    ${drop ? `<label class="fld">Type the mare's name to confirm<input type="text" id="aName" autocomplete="off" spellcheck="false"></label>` : ''}
+    ${drop ? `<label class="fld">Mare (filled in for you)<input type="text" id="aName" value="${esc(name)}" readonly></label>` : ''}
     <div class="out" id="aMsg" role="status"></div>
     <div class="row"><button type="button" data-focus id="aNo">Cancel</button><button type="button" class="do" id="aYes" disabled>${esc(label)}</button></div>`, (v, close, me) => {
     const yes = $('#aYes', v), no = $('#aNo', v), nm = $('#aName', v), out = $('#aMsg', v);
@@ -4041,7 +4041,7 @@ function confirmMare(m, what) {
     let armed = false, done = false;
     const ready = () => armed && !done && (!nm || (norm(name) !== '' && norm(nm.value) === norm(name)));
     const sync = () => { yes.disabled = !ready(); };
-    if (nm) { nm.oninput = sync; nm.onpaste = e => e.preventDefault(); nm.ondrop = e => e.preventDefault(); }
+    if (nm) { nm.oninput = sync; nm.onpaste = e => e.preventDefault(); nm.ondrop = e => e.preventDefault(); }   // her name is filled in (nothing to type); the button is the confirm
     setTimeout(() => { armed = true; if (yes.isConnected) sync(); }, 1200);       // a second before it can be pressed, so a double click on the card cannot send it
     no.onclick = close;
     yes.onclick = async () => {

@@ -2571,7 +2571,7 @@ function mareAct(m, what) {
   const gone = () => { BRD.mares = (BRD.mares || []).filter(x => x.id !== m.id); BRD.mtotal = Math.max(0, (BRD.mtotal || 1) - 1); };
   const base = { head: tile, url: '/api/breed/mare-action', rows: [], body: () => ({ action: what, status: BRD.mstatus, page: m.pg || 0 }) };
   if (what === 'drop') return sureSheet(m, Object.assign(base, { title: `DISASSOCIATE FROM ${m.name}?`, sub: 'What the site says about it:',
-    warn: m.dropText || 'You give up your claim on her. The site calls this permanent.', nameLabel: 'Type the mare\'s name to confirm',
+    warn: m.dropText || 'You give up your claim on her. The site calls this permanent.', prefill: true, fillLabel: 'Mare (filled in for you)',
     label: () => 'Disassociate from ' + m.name + ', for good', okText: 'Disassociated.',
     after: () => { gone(); brdDraw(); toast('You no longer hold a claim on ' + m.name + '.'); } }));
   const hide = what === 'hide';
@@ -3323,7 +3323,7 @@ function sureSheet(h, o) {
   sheet(`<div class="eh">${o.head || thumb(h)}<div><h2>${esc(o.title)}</h2><div class="es">${esc(o.sub)}</div></div></div>
     ${o.top || ''}${o.rows.length ? `<dl class="ed">${o.rows.map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('')}</dl>` : ''}
     ${o.warn ? `<div class="caution">${esc(o.warn)}</div>` : ''}
-    ${typed ? `<label class="fld" for="zName">${esc(o.prefill ? 'Horse (filled in for you)' : o.nameLabel || 'Type the horse\'s name to confirm')}<input type="text" id="zName" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"${o.prefill ? ` value="${esc(h.name)}" readonly` : ''}></label>` : ''}
+    ${typed ? `<label class="fld" for="zName">${esc(o.prefill ? (o.fillLabel || 'Horse (filled in for you)') : o.nameLabel || 'Type the horse\'s name to confirm')}<input type="text" id="zName" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"${o.prefill ? ` value="${esc(h.name)}" readonly` : ''}></label>` : ''}
     <div class="out" id="zMsg" role="status"></div>
     <div class="erow"><button type="button" class="btn" id="zNo" data-focus>Cancel</button><button type="button" class="btn do arming" id="zYes" disabled>${esc(o.label())}<i aria-hidden="true"></i></button></div>`, (v, close, opt) => {
     const yes = $('#zYes', v), no = $('#zNo', v), nm = $('#zName', v), out = $('#zMsg', v), bar = '<i aria-hidden="true"></i>';
