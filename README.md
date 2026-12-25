@@ -4,7 +4,21 @@ Derby Deck is a stable manager for eHorseRacing (rc.derbyfever.com). It reads a 
 
 Python 3.10 or newer, standard library only. One HTML page for the desktop, one for the phone, no frameworks, no build step, nothing loaded from outside the app.
 
-## Quick start (Windows)
+## Quick start (Windows, nothing to install)
+
+1. On this repo's GitHub page, open **Releases** (on the right) and download `Derby-Deck-windows.zip` from the newest one. (`version.txt` in the folder says which version you have.)
+2. Unzip it anywhere: right-click the zip and choose **Extract All**. Don't run it from inside the zip.
+3. Open the `Derby Deck` folder and double-click **`Derby Deck.exe`**. Derby Deck opens in its own Chrome window (Edge if there is no Chrome).
+4. Log in with your own eHorseRacing name and password. Tick **Remember** to keep the login on this PC, encrypted for your Windows user.
+
+- **The blue box.** The exe is not signed, so the first time Windows shows "Windows protected your PC". Press **More info**, then **Run anyway**. It asks once per download. Some antivirus programs stop programs packed this way; if yours does, use the Python way below. It is the same app.
+- **Where your things are kept.** In `%LOCALAPPDATA%\Derby Deck\data` (paste that into File Explorer's address bar): your cards, notes, picture locks, the remembered login and `derby-deck.log`. Nothing of yours is in the program folder.
+- **Updating.** Download the newer zip, unzip it and delete the old folder.
+- **Coming from the Python copy.** Close Derby Deck, then copy what is in the Python copy's `data` folder into the folder above, once.
+- **Phone.** The exe can't set the phone password yet. Phone on your home Wi-Fi needs the Python copy for now.
+- **What is in the exe.** GitHub builds it from this repo's code each time a release is published (`.github/workflows/windows-release.yml`): this code and its own Python, nothing else. To build it yourself: `pip install pyinstaller`, then `pyinstaller derby-deck.spec`; the result is `dist/Derby Deck`.
+
+## Quick start (Windows, with Python)
 
 1. Install Python from [python.org/downloads](https://www.python.org/downloads/) (3.10 or newer). On the first installer screen, tick **Add python.exe to PATH**. Nothing else needs installing.
 2. On this repo's GitHub page, press **Code**, then **Download ZIP**, and unzip it anywhere. (Or clone it with GitHub Desktop.)

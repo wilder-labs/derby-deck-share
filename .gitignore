@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 barn_login.dat
 tests/shots/
+build/
+dist/

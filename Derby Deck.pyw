@@ -5,12 +5,28 @@ start-barn-cards.bat starts this file.
 What the app would have printed goes to data\\derby-deck.log, written afresh at every start: a few plain lines, never
 a password, a cookie or a key. If Derby Deck cannot start, a small box says so and points at that file.
 To see errors as they happen, use start-barn-cards (show errors).bat instead.
+
+The Windows release (Derby Deck.exe) is this file packed with its own Python. There the data folder, and so the log, is
+Derby Deck\\data in the Windows user's own app-data folder: the same rule as data_folder() in run_local.py.
 """
 import os, sys, traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 sys.path.insert(0, HERE)
-LOG = os.path.join(HERE, 'data', 'derby-deck.log')
+FROZEN = bool(getattr(sys, 'frozen', False))
+
+
+def data_dir():
+    if not FROZEN:
+        return os.path.join(HERE, 'data')
+    base = os.environ.get('LOCALAPPDATA') or ''
+    if base and os.path.isdir(base):
+        return os.path.join(base, 'Derby Deck', 'data')
+    return os.path.join(os.path.dirname(os.path.abspath(sys.executable)), 'data')
+
+
+DATA = data_dir()
+LOG = os.path.join(DATA, 'derby-deck.log')
 
 
 def box(text):
@@ -33,10 +49,14 @@ def short_trace():
 
 def main():
     try:
-        os.makedirs(os.path.join(HERE, 'data'), exist_ok=True)
+        os.makedirs(DATA, exist_ok=True)
         sys.stdout = sys.stderr = open(LOG, 'w', encoding='utf-8', buffering=1)   # pythonw has nowhere to print
     except OSError:
-        pass
+        if sys.stdout is None or sys.stderr is None:         # no log and no console: give print somewhere to go
+            try:
+                sys.stdout = sys.stderr = open(os.devnull, 'w')
+            except OSError:
+                pass
     try:
         import run_local
         run_local.main()
@@ -45,7 +65,10 @@ def main():
             print('Derby Deck could not start.\n' + short_trace(), flush=True)
         except Exception:
             pass
-        box('Derby Deck could not start.\n\nThe reason is in data\\derby-deck.log in the Derby Deck folder.\nOr run start-barn-cards (show errors).bat to see it.')
+        if FROZEN:
+            box('Derby Deck could not start.\n\nThe reason is in derby-deck.log in this folder:\n' + DATA)
+        else:
+            box('Derby Deck could not start.\n\nThe reason is in data\\derby-deck.log in the Derby Deck folder.\nOr run start-barn-cards (show errors).bat to see it.')
 
 
 if __name__ == '__main__':

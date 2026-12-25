@@ -1,0 +1,99 @@
+name: Windows release
+
+# Packs Derby Deck as Derby Deck.exe on a Windows machine at GitHub, checks that it starts, and attaches
+# the zip to the release. Runs when a release is published. "Run workflow" on the Actions page makes a
+# test build instead: the zip is kept with that run for 14 days and no release is touched.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write          # only to attach the zip to the release
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the packer
+        run: python -m pip install pyinstaller==6.22.3
+
+      - name: Pack
+        run: pyinstaller --noconfirm derby-deck.spec
+
+      # Starts the exe with no browser window and asks it for its own pages on 127.0.0.1. Nothing here logs in
+      # or reads the game site.
+      - name: Check that it starts
+        shell: pwsh
+        env:
+          DERBY_DECK_NO_WINDOW: '1'
+        run: |
+          $exe = Join-Path $PWD 'dist\Derby Deck\Derby Deck.exe'
+          if (-not (Test-Path $exe)) { throw 'Derby Deck.exe was not built.' }
+          $jpg = (Get-ChildItem 'barn\static\body-*.jpg' | Select-Object -First 1).Name
+          $made = (Get-ChildItem 'dist\Derby Deck\_internal\barn\static\body-*.jpg').Count
+          $have = (Get-ChildItem 'barn\static\body-*.jpg').Count
+          if ($made -ne $have) { throw "Pictures packed: $made of $have." }
+          $log = Join-Path $env:LOCALAPPDATA 'Derby Deck\data\derby-deck.log'
+          $p = Start-Process -FilePath $exe -PassThru
+          try {
+            $up = $false
+            foreach ($i in 1..40) {
+              Start-Sleep -Seconds 1
+              try {
+                if ((Invoke-WebRequest 'http://127.0.0.1:8793/api/ping' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $up = $true; break }
+              } catch { }
+            }
+            if (Test-Path $log) { Get-Content $log }
+            if (-not $up) { throw 'Derby Deck.exe did not answer on 127.0.0.1:8793 within 40 seconds.' }
+            foreach ($path in '/', '/m', '/guide', '/static/deck-core.js', '/static/barn.ico', "/static/$jpg") {
+              $r = Invoke-WebRequest ('http://127.0.0.1:8793' + $path) -UseBasicParsing -TimeoutSec 15
+              if ($r.StatusCode -ne 200 -or $r.Content.Length -lt 1000) { throw "$path did not come back whole." }
+              Write-Host "ok $path $($r.Content.Length)"
+            }
+            if (-not (Test-Path $log)) { throw 'The data folder is not in the app-data folder.' }
+            if (Test-Path 'dist\Derby Deck\_internal\data') { throw 'Data was written inside the program folder.' }
+            if (Test-Path 'dist\Derby Deck\data') { throw 'Data was written beside the exe.' }
+          } finally {
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+
+      - name: Zip
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $tag = if ($env:TAG) { $env:TAG -replace '[^A-Za-z0-9._-]', '-' } else { 'test-build' }
+          Copy-Item 'windows-read-me-first.txt' 'dist\Derby Deck\read-me-first.txt'
+          "Derby Deck $tag" | Set-Content 'dist\Derby Deck\version.txt'
+          # One fixed name, so a download page can always link to releases/latest/download/Derby-Deck-windows.zip
+          $zip = 'Derby-Deck-windows.zip'
+          Compress-Archive -Path 'dist\Derby Deck' -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          Write-Host "$zip  $tag  $([math]::Round((Get-Item $zip).Length / 1MB)) MB  sha256 $hash"
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - name: Keep the zip with this run
+        uses: actions/upload-artifact@v7
+        with:
+          name: derby-deck-windows
+          path: ${{ env.ZIP }}
+          retention-days: 14
+
+      - name: Attach the zip to the release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload $env:TAG $env:ZIP --clobber --repo $env:GITHUB_REPOSITORY

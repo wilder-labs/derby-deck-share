@@ -110,7 +110,7 @@ function coatKey(color) {
 }
 // Real photos by coat. Each coat has a pool of pictures so the stable does not all look like one horse; a horse always
 // gets the same one (picked from its id), so its card does not change between visits. File names: horse-<coat>-NN.jpg.
-const PHOTO = { bay: 66, 'dk bay': 65, chestnut: 69, gray: 46, black: 46, roan: 49 };   // full-body pictures, body-<coat>-NN.jpg
+const PHOTO = { bay: 106, 'dk bay': 105, chestnut: 109, gray: 74, black: 72, roan: 75 };   // full-body pictures, body-<coat>-NN.jpg
 const PHOTOFILE = { bay: 'bay', 'dk bay': 'dark-bay', chestnut: 'chestnut', gray: 'grey', black: 'black', roan: 'roan' };
 // Picture locks: the picture a horse is first shown with is saved on this PC (pics.json) and kept for good, so adding
 // pictures to a coat's pool only changes what new horses get. Horses whose coat was known before the pool grew are

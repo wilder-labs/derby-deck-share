@@ -4,6 +4,9 @@ The app itself listens on 127.0.0.1 only, so nothing else on the network can rea
 last window closes (each page says goodbye as it closes), or 3 minutes after the last ping if a window vanished without one. Your eHorseRacing login stays in memory, or, if you tick Remember, in barn_login.dat in
 Derby Deck's own data folder (next to this file), encrypted for your Windows user.
 
+The Windows release (Derby Deck.exe) is this same program packed with its own Python. It keeps the data folder in the
+Windows user's own app-data folder instead (see data_folder), so a newer release unzipped anywhere finds the same login.
+
 Phone on your home network (off until you turn it on): run set-phone-password.bat once and choose a password. From then
 on, starting Derby Deck also opens a password door on this PC's home-network address, port 8040, the same front door the
 hosted copies use. A phone on the same Wi-Fi opens http://<this PC's address>:8040 and types that password. The door is
@@ -26,6 +29,19 @@ PHONE_PORT = 8040           # the phone door on the home network
 PHONE_IDLE = 2 * 3600       # with the phone door on: seconds after the last ping from any page, PC or phone
 PHONE_FILE = 'phone_door.dat'   # the phone password, encrypted for this Windows user; empty means the door is off
 STOP_FILE = 'stop.flag'     # stop-derby-deck.bat makes it; Derby Deck sees it within 5 seconds and stops
+FROZEN = bool(getattr(sys, 'frozen', False))    # True inside Derby Deck.exe (the Windows release), False from source
+
+
+def data_folder():
+    """Where Derby Deck keeps what it saves. From source: the data folder next to this file, as always.
+    As Derby Deck.exe: Derby Deck\\data in this Windows user's own app-data folder; next to the exe if Windows names none.
+    Derby Deck.pyw works out the same folder for its log: change both together."""
+    if not FROZEN:
+        return os.path.join(HERE, 'data')
+    base = os.environ.get('LOCALAPPDATA') or ''
+    if base and os.path.isdir(base):
+        return os.path.join(base, 'Derby Deck', 'data')
+    return os.path.join(os.path.dirname(os.path.abspath(sys.executable)), 'data')
 
 
 def find_browser():
@@ -52,7 +68,10 @@ WIN_CLASS = 'Chrome_WidgetWin_1'    # Chrome and Edge windows
 
 
 def relaunch_command():
-    """What the pin runs: pythonw with Derby Deck.pyw (no command box). '' when there is no pythonw to run it with."""
+    """What the pin runs: pythonw with Derby Deck.pyw (no command box), or Derby Deck.exe itself in the Windows release.
+    '' when there is no pythonw to run it with."""
+    if FROZEN:
+        return '"%s"' % os.path.abspath(sys.executable)
     for exe in (os.path.join(os.path.dirname(sys.executable), 'pythonw.exe'), shutil.which('pythonw'), shutil.which('pyw')):
         if exe and os.path.isfile(exe):
             return '"%s" "%s"' % (exe, os.path.join(HERE, 'Derby Deck.pyw'))
@@ -269,6 +288,8 @@ def start_phone_door(app, folder, ip=None, port=PHONE_PORT, names_extra=(), wher
     """Opens the password door on the home network (or, with ip and names_extra, on the Tailscale address) if a phone password
     is set. Returns (gate server or None, what to tell the PC's Menu)."""
     off = {'url': '', 'note': 'Phone on your home network is off. To turn it on, run set-phone-password.bat in the Derby Deck folder, then start Derby Deck again.'}
+    if FROZEN:                                           # Derby Deck.exe has no set-phone-password.bat beside it
+        off['note'] = 'Phone on your home network is off. Derby Deck.exe has no way to set the phone password yet: the README says how the Python copy does it.'
     pw = phone_password(folder)
     if not pw:
         return None, off
@@ -317,7 +338,7 @@ def desktop_extras(app, folder):
 
 
 def main():
-    folder = os.path.join(HERE, 'data')
+    folder = data_folder()
     os.makedirs(folder, exist_ok=True)
     stop = os.path.join(folder, STOP_FILE)
     if already_running():                                    # started twice: show the one that is running, start nothing new
@@ -352,7 +373,10 @@ def main():
             app.phone['more'] = xnote                    # the Menu shows it beside the phone lines
         print(xnote, flush=True)
     idle = PHONE_IDLE if door else IDLE_EXIT
-    open_window(url)
+    if os.environ.get('DERBY_DECK_NO_WINDOW') == '1':    # the release check starts it this way: no browser window
+        print('No window opened (DERBY_DECK_NO_WINDOW is set).', flush=True)
+    else:
+        open_window(url)
     print('Derby Deck stops a few seconds after its last window closes.', flush=True)
     why = 'idle'
     try:

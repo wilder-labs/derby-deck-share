@@ -1,0 +1,23 @@
+Derby Deck for Windows
+======================
+
+To start: double-click "Derby Deck.exe". Keep it in this folder, next to "_internal".
+It opens in its own Chrome window (Edge if there is no Chrome). Log in with your own eHorseRacing name and password.
+
+The first time, Windows may show a blue box: "Windows protected your PC".
+That is because the program is not signed. Press "More info", then "Run anyway". It asks once.
+
+It runs only on this PC and talks only to rc.derbyfever.com. It closes itself a few seconds after you close its window.
+
+Where your things are kept
+  Your cards, notes, picture locks and (if you tick Remember) your login, encrypted for your Windows user, are in
+      %LOCALAPPDATA%\Derby Deck\data
+  Paste that line into the address bar of File Explorer to open it. They are not in this folder.
+
+To update
+  Download the newer zip, unzip it, and delete this folder. Nothing of yours is in it.
+
+If it does not start
+  Look at derby-deck.log in the folder above. It holds a few plain lines, never a password.
+
+The guide is the ? button on any screen.
