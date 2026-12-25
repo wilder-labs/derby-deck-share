@@ -20,17 +20,23 @@ try { if (matchMedia('(max-width: 640px)').matches) { BC_NARROW = true;
 // A window on its side gets the tall deck: at least 900 wide and 1.4 times as tall as it is wide, unless
 // "Wide layout on this screen" was pressed (bc_layout = wide). The tall deck is drawn 1080 wide: --tz scales the
 // page down for a narrower window (900 to 1079) and up for a much wider one. Returns true when the answer changed.
-var BC_TZ = 1, BC_WIDE = null;
+// A window 2560 or wider (and not tall) gets the ultrawide deck, unless "Regular layout on this screen" was pressed (bc_ultra = off).
+var BC_TZ = 1, BC_WIDE = null, BC_ULTRA = null, BC_DOCK = 960;   // BC_DOCK: how wide the docked mat is
+function bcUltraFits() { return !BC_NARROW && innerWidth >= 2560; }
 function bcTallFits() { return !BC_NARROW && innerWidth >= 900 && innerHeight >= 1.4 * innerWidth; }   // a phone on Desktop view (laid out 1280 wide) stays as it was
 function bcTallSet() {
-  var w = innerWidth, h = innerHeight, de = document.documentElement, was = de.classList.contains('tall'), wide = false;
+  var w = innerWidth, h = innerHeight, de = document.documentElement, was = de.classList.contains('tall'), wasU = de.classList.contains('ultra'), wide = false, off = false;
   if (BC_WIDE != null) wide = BC_WIDE; else try { wide = localStorage.getItem('bc_layout') === 'wide'; } catch (e) {}
   var on = bcTallFits() && !wide;
-  de.classList.toggle('ultra', !on && !BC_NARROW && w >= 2560);   // a very wide window: only Breeding lays itself out for it
+  if (BC_ULTRA != null) off = !BC_ULTRA; else try { off = localStorage.getItem('bc_ultra') === 'off'; } catch (e) {}
+  var ul = !on && !off && bcUltraFits();
+  de.classList.toggle('ultra', ul);
+  BC_DOCK = Math.round(Math.max(960, Math.min(w * .315, 1180)));
+  if (ul) de.style.setProperty('--dock', BC_DOCK + 'px'); else de.style.removeProperty('--dock');
   BC_TZ = !on ? 1 : w < 1080 ? w / 1080 : w > 1300 ? Math.max(1, Math.min(w / 1080, h / 1840)) : 1;
   de.classList.toggle('tall', on);
   if (on) de.style.setProperty('--tz', BC_TZ.toFixed(4)); else de.style.removeProperty('--tz');
-  return on !== was;
+  return on !== was || ul !== wasU;
 }
 bcTallSet();
 </script>
@@ -2900,6 +2906,447 @@ html.tall .gg-mh .ag{display:none}html.tall .gg-mh .y-find{flex:1 1 0;width:auto
 html.tall .gg-mini{flex:1 1 0;min-height:196px;padding:0;display:flex;flex-direction:column}html.tall .gg-mini .gg-foals{flex:1 1 0;min-height:0;height:auto;max-height:230px;gap:11px}html.tall .gg-mini .gg-foal .in>b{font-size:22px;-webkit-line-clamp:1}html.tall .gg-mini .gg-foal em span{font-size:18px}html.tall .gg-w.scr .gg-mini{flex:0 0 234px}
 html.tall .gg-barn .gg-foals{grid-template-columns:repeat(3,minmax(0,1fr))}html.tall .t-mine .gg-mh .ag{display:block}
 @media (prefers-reduced-motion:reduce){.gg-foal.turn,.rows.deal .gg-mr{animation:none}}
+/* ===== The ultrawide deck (2560 and wider) ===== */
+/* Every rule is scoped html.ultra and nothing above is changed for it. .ul-t is on the Table while it is drawn for this width,
+   .ul-w while its wheel has room for whole cards, .ul-dock on the mat while it is docked, .ul-docked on <html> with it.
+   The first part of each section is the tall deck's drawing of the same thing, re-scoped; what differs here comes after. */
+
+/* ----- the frame: the docked mat takes the right of the window (--dock, set by the head script), the place has the rest ----- */
+html.ultra.ul-docked #stage>section{right:var(--dock)}
+html.ultra #mat.ul-dock{left:auto;width:var(--dock);background:#0a101e;animation:ulIn .18s ease-out}
+@keyframes ulIn{from{transform:translateX(48px);opacity:0}}
+@media (prefers-reduced-motion:reduce){html.ultra #mat.ul-dock{animation:none}}
+html.ultra #mat.ul-dock>.bg,html.ultra #mat.ul-dock>.vig{display:none}
+
+/* ----- the rail: tonight's posts and the next card to flip in the middle ----- */
+html.ultra .rail{padding:0 22px}
+html.ultra .brand b{display:none}
+html.ultra .plate{display:block}
+html.ultra .place{font-size:15px}html.ultra .place .n{font-size:18px}
+html.ultra .counter small{font-size:13px;font-weight:700}html.ultra .counter b{font-size:22px}
+@media (max-width:2999px){html.ultra .rail{gap:10px;padding:0 16px}html.ultra .place{padding:0 10px}html.ultra .tog{padding:0 10px}html.ultra .ul-tn{padding-left:12px}html.ultra .ul-tn>small{display:none}}
+@media (min-width:3000px){html.ultra .counter{margin-left:6px}}
+html.ultra .tog{font-size:14px}html.ultra #helpBtn{font-size:16px}html.ultra .tog .ycount{font-size:13px;min-width:20px;height:20px;line-height:20px;border-radius:10px}
+html.ultra .rail>.sp{flex:0 0 0}
+html.ultra .ul-tn{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding-left:20px;border-left:1px solid rgba(241,226,192,.3)}
+html.ultra .ul-tn[hidden]~.sp{flex:1 1 0}                         /* nothing to say: the spacer holds the counters to the right */
+html.ultra .ul-tn>small{flex:none;font-size:13px;font-weight:800;letter-spacing:.12em;color:#e3d2a8}
+html.ultra .ul-tn .l{position:relative;flex:0 1 auto;min-width:0;height:44px;padding:2px;margin:-2px 0;display:flex;flex-wrap:wrap;gap:8px;overflow:hidden}   /* a post that does not fit wraps out of sight */
+html.ultra .ul-tn button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 13px 0 4px;border-radius:8px;border:1px solid rgba(241,226,192,.35);background:rgba(0,0,0,.34);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+html.ultra .ul-tn button:hover{border-color:#ffc83d}html.ultra .ul-tn button:focus-visible{outline:2px solid #ffd76a;outline-offset:-2px}
+html.ultra .ul-tn b{font-family:var(--disp);font-weight:400;font-size:18px;letter-spacing:.03em;background:#10141c;color:#ffc83d;border-radius:5px;padding:2px 8px}
+html.ultra .ul-tn button span{text-transform:uppercase}html.ultra .ul-tn i{font-style:normal;color:#e3d2a8}
+html.ultra .ul-tn button[hidden]{display:none}
+html.ultra .ul-tn .nx{border-color:#ffc83d}html.ultra .ul-tn .nx b{background:linear-gradient(180deg,#f6e09a,#c99a2e);color:#2a1e05}
+html.ultra .ul-tn .fl{background:linear-gradient(180deg,#f6e09a,#d2a83f);color:#2a1e05;border-color:#7d5f16;padding:0 14px;gap:5px}html.ultra .ul-tn .fl u{text-decoration:none}
+
+/* ----- the Table: one row of tote, desk and the week, then Results, tonight into tomorrow, Closes soon ----- */
+html.ultra #table.ul-t .vig{display:none}
+html.ultra .ul-t .tw{perspective:none}
+html.ultra .ul-t .tq-dk img{width:112px}
+html.ultra .ul-t .tq-line i{width:15px;height:15px}
+html.ultra .ul-t .tq-slot{width:188px}
+html.ultra .ul-t .tq-rt{width:188px;height:258px}
+html.ultra .ul-t .tq-rt .art{height:98px}
+html.ultra .ul-t .tq-rt .nm{height:50px}
+html.ultra .ul-t .tq-ml{max-width:188px}
+html.ultra .ul-t .tq-pile{flex:none;height:282px}
+html.ultra .ul-t .tl-rc{position:absolute;left:216px;top:8px;width:182px;display:flex;flex-direction:column;gap:10px}
+html.ultra .ul-t .tl-lab{font-size:13px;font-weight:800;letter-spacing:.1em;color:#d5ddec;line-height:1.4;white-space:nowrap}
+html.ultra .ul-t .tl-lab em{font-style:normal;color:#f3d98b}
+html.ultra .ul-t .tl-lab.lo{color:#b3bfd4;margin-top:6px}
+html.ultra .ul-t .tl-rc .tq-flip{font-size:20px;padding:13px 10px}
+html.ultra .ul-t .tl-note{font-size:14px;font-weight:600;color:#d5ddec;line-height:1.35}
+html.ultra .ul-t .tl-note.sm{font-size:13px;font-weight:700}
+html.ultra .ul-t .tl-lf{display:flex;border-radius:9px;padding:5px;background:linear-gradient(135deg,#f7e3a0,#b98a22 45%,#fbeab0 62%,#9c7116);box-shadow:0 6px 14px rgba(0,0,0,.5);color:#10141c}
+html.ultra .ul-t .tl-lf div{flex:1;min-width:0;border-radius:6px;background:#f5f7fa;padding:6px 10px;display:flex;align-items:center;gap:10px}
+html.ultra .ul-t .tl-lf b{flex:none;font-family:var(--disp);font-weight:400;font-size:34px;line-height:1;color:#8a5200;text-transform:uppercase}
+html.ultra .ul-t .tl-lf span{min-width:0;font-size:13px;font-weight:800;line-height:1.3;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ultra .ul-t .tl-lf i{font-style:normal;color:#465064}
+html.ultra .ul-t .tl-fdn{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;max-height:70px;overflow:hidden}
+html.ultra .ul-t .tl-chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;height:32px;line-height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(10,14,24,.55);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.ultra .ul-t .tl-chip:hover{border-color:#e0bb62}
+html.ultra .ul-t .tl-chip:focus-visible{outline:2px solid #ffd76a}
+html.ultra .ul-t .tq-cl{gap:10px;margin-top:8px}
+html.ultra .ul-t .tq-cs .cd{width:118px}
+html.ultra .ul-t .tq-cs .cd b{font-size:30px}
+html.ultra .ul-t .tq-cs .cx b{font-size:22px}
+html.ultra .ul-t .tq-cs .cx span{font-size:14px}
+html.ultra .ul-t .tq-cs .stt{font-size:13px}
+html.ultra .ul-t .tl-ph{position:relative;width:128px;flex:none;overflow:hidden;background:#1a2233}
+html.ultra .ul-t .tl-ph>img,html.ultra .ul-t .tl-ph>div{position:absolute;inset:0;width:100%;height:100%}
+html.ultra .ul-t .tl-ph img{object-fit:cover;object-position:50% 55%;display:block;width:100%;height:100%}
+html.ultra .ul-t .tl-ph .ph-none span,html.ultra .ul-t .tl-ph .fs-tag{display:none}
+html.ultra .ul-t .tl-ph>b{position:absolute;left:0;top:0;z-index:2;background:#10141c;color:#fff;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.15;padding:1px 8px 2px;border-radius:0 0 8px 0}
+html.ultra .ul-t .focusplate{padding:12px;border-radius:12px;background:#101a31;border:1px solid #e0bb62;box-shadow:0 14px 34px rgba(0,0,0,.7)}
+html.ultra .ul-t .focusplate .fp2 .btn{padding:0 18px}
+html.ultra .ul-t .focusplate p{background:none;padding:2px 2px 0;color:#d5ddec}
+html.ultra #table.ul-t .scene{background:radial-gradient(ellipse at 50% 0%,#1b2f52,#0c1528 60%,#06080c)}
+html.ultra .ul-t .tq-dk,html.ultra .ul-t .tq-dk img{height:102px}
+html.ultra .ul-t .tq-dk.sm img{width:52px}
+html.ultra .ul-t .tq-t4 .v span{font-size:15px}
+html.ultra .ul-t .ul-nopic .tl-ph{display:none}
+html.ultra .ul-t .onmat{box-shadow:0 0 0 3px #ffd76a,0 0 0 6px rgba(255,215,106,.35),0 10px 22px rgba(0,0,0,.45)}
+html.ultra .ul-wk{position:absolute;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+html.ultra .ul-wk button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;height:102px;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:10px;border:1px solid #33416a;background:#141e35;color:#fff;white-space:nowrap}
+html.ultra .ul-wk button:hover{border-color:#e0bb62}html.ultra .ul-wk button:focus-visible{outline:2px solid #ffd76a}
+html.ultra .ul-wk b{font-family:var(--disp);font-weight:400;font-size:32px;line-height:1.1}
+html.ultra .ul-wk span{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+html.ultra .ul-wk small{font-size:13px;font-weight:800;letter-spacing:.08em;color:#e0bb62}
+html.ultra .ul-wk i{font-style:normal;font-size:13px;font-weight:700;color:#c9d3e6;overflow:hidden;text-overflow:ellipsis}
+html.ultra .ul-wk.sm button{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:6px 10px}html.ultra .ul-wk.sm span{flex-direction:column;max-width:100%}
+html.ultra .ul-days{flex:1;min-height:0;display:flex}
+html.ultra .ul-days>div{flex:none;min-width:0;display:flex;flex-direction:column}
+html.ultra .ul-rule{flex:none;width:2px;margin:0 22px;background:linear-gradient(180deg,transparent,#e0bb62 20%,#e0bb62 80%,transparent)}
+html.ultra .ul-days .tm h3{color:#c9d3e6}
+
+/* ----- the Table's wheel: the head row, then whole cards on a flat arc ----- */
+html.ultra .ul-w .lap{background:linear-gradient(180deg,#10141e,#06080c 70%)}
+html.ultra .ul-w .handlbl{left:0;right:0;max-width:none}
+html.ultra .ul-w .tl-wh{height:76px;display:flex;align-items:center;gap:10px;padding:0 16px 0 22px}
+html.ultra .ul-w .handlbl .tl-wh>b{display:block;flex:none;font-size:62px;line-height:1;margin:0;color:#fff}
+html.ultra .ul-w .tl-wh>em{flex:none;font-style:normal;font-family:var(--disp);font-size:24px;letter-spacing:.08em;color:#e0bb62;white-space:nowrap;margin:16px 8px 0 0}
+html.ultra .ul-w .handlbl .hg{width:auto;height:36px;margin:0;padding:0 14px 0 5px;font-size:15px;flex:0 1 auto;min-width:0}
+html.ultra .ul-w .handlbl .hg u{min-width:30px;height:26px;font-size:17px}
+html.ultra .ul-w .handlbl .hg i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.ultra .ul-w .tl-wh .sp{flex:1 1 0;min-width:0}
+html.ultra .ul-w .handlbl .tl-pg{flex:none;margin:0 52px 0 52px;font-size:15px;font-weight:700;color:#eef2f9;white-space:nowrap;line-height:40px}
+html.ultra .ul-w .handlbl .tl-pg:empty{display:none}
+html.ultra .ul-w .handarrow{width:44px;height:40px;border-radius:8px;border:1px solid #3a4868;background:#151d30;color:#f3d98b;font-size:17px}
+html.ultra .ul-w .hand .slot{transform-origin:50% 0}
+html.ultra .ul-w .hand:not(.kbm) .slot:hover:not(.up),html.ultra .ul-w .hand .slot.kb:not(.up){translate:0 -14px}
+html.ultra .ul-w .slot .sdays{font-size:14px;top:-25px}
+html.ultra .ul-w .hand .hc .fig small,html.ultra .ul-w .hand .hc .form .lbl,html.ultra .ul-w .hand .hc .stats small,html.ultra .ul-w .hand .hc .splits,html.ultra .ul-w .hand .hc .art .surf,html.ultra .ul-w .hand .hc .plan.cnd i,html.ultra .ul-w .hand .hc .ph-none,html.ultra .ul-w .hand .hc .aucst{font-size:13px}
+html.ultra .ul-w .hand .hc .art{height:12.4em}
+html.ultra .ul-w .hand .hc .fig small{letter-spacing:.04em}
+html.ultra .ul-w .hand .hc .splits{letter-spacing:-.03em}
+html.ultra .ul-w .hand .hc .splits .sf{font-size:13px;width:1.3em;height:1.3em}
+html.ultra .ul-w .hand .hc .art .ph-first .fs-tag{font-size:13px}
+html.ultra .ul-w .hand .hc .ldots b{font-size:13px}
+html.ultra .ul-w .slot.gfirst::before{left:-50px;top:4px;width:46px;height:calc(var(--card-w,296px)*1.34);padding:12px 0;border-radius:8px 8px 0 0;font-size:19px;line-height:46px;text-align:end;
+  background:linear-gradient(90deg,#c99a2e,#f6e09a 45%,#d9ae45);box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 1px #7d5f16;text-transform:uppercase}
+html.ultra .ul-w .tl-wf{display:none}
+html.ultra .ul-w .handlbl .ul-say{display:block;flex:0 1000 auto;min-width:0;margin-left:14px;font-size:14px;font-weight:600;color:#b3bfd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ultra .ul-w .handlbl .ul-say b{display:inline;margin:0;font:inherit;font-weight:800;color:#f3d98b}
+html.ultra .hand .slot.onmat:not(.up){translate:0 -16px}
+html.ultra .hand .slot.onmat .hc{outline:3px solid #ffd76a;outline-offset:3px}
+
+/* ----- the docked mat: her card, a bar of tabs, then what the tab holds, all in one column ----- */
+html.ultra .ul-dock .mat{left:8px;right:8px;top:6px;bottom:6px;padding:12px 14px 10px;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#6a3a30,#4a2620 50%,#371c18);box-shadow:inset 0 0 0 2px #2a1410,inset 0 0 60px rgba(0,0,0,.45)}
+html.ultra .ul-dock .mat::before{inset:9px;border-radius:13px;border-color:rgba(241,226,192,.4)}
+html.ultra .ul-dock .matgrid.r2{display:flex;flex-direction:column;gap:0;margin-top:10px;position:relative}
+html.ultra .ul-dock .crumb{flex-wrap:wrap;gap:4px 10px;font-size:15px}
+html.ultra .ul-dock .crumb .btn{height:46px;font-size:15px;padding:0 16px;background:#0e1422}
+html.ultra .ul-dock .crumb .btn[aria-pressed=true]{background:#f1e2c0}
+html.ultra .ul-dock .crumb .btn.nx{font-size:17px;font-weight:800;padding:0 20px;background:linear-gradient(180deg,#fbfcfe,#d3d9e2 46%,#b4bdca 54%,#e4e8ef)}
+html.ultra .ul-dock .crumb>b{font-size:27px;letter-spacing:.08em;color:#f1e2c0;margin:0 6px 0 8px}
+html.ultra .ul-dock .crumb .cr-n{font-family:var(--text);font-size:17px;font-weight:800;letter-spacing:0;color:#fff;line-height:1.1}
+html.ultra .ul-dock .crumb .cr-n small{font-size:13px;letter-spacing:.1em;color:#e0bb62}
+html.ultra .ul-dock .matgrid.r2>.s-card{flex:none;position:relative;z-index:3}
+html.ultra #mat.ul-dock .big .hc.wide{height:320px;padding:8px;border-radius:16px;box-shadow:0 3px 4px rgba(0,0,0,.4),0 14px 28px rgba(0,0,0,.5)}
+html.ultra #mat.ul-dock .hc.wide .hc-in{height:100%;border-radius:10px;grid-template-columns:300px minmax(0,1fr) 304px;grid-template-rows:minmax(0,1fr) auto auto}
+html.ultra #mat.ul-dock .hc.wide.cnd .hc-in{box-shadow:inset 0 0 0 3px var(--cc),inset 0 0 0 4px rgba(255,255,255,.7)}
+html.ultra #mat.ul-dock .hc.wide .art{min-height:0;margin:3px 0 0 3px;border-radius:8px 0 0 0}
+html.ultra #mat.ul-dock .hc.wide .art .fig{padding:6px 14px 8px 12px;border-radius:8px 0 12px 0;font-size:14px;justify-content:start}
+html.ultra #mat.ul-dock .hc.wide .fig b{font-size:58px}
+html.ultra #mat.ul-dock .hc.wide .fig i{font-size:28px;padding-bottom:5px}
+html.ultra #mat.ul-dock .hc.wide .fig small{font-size:13px;font-weight:800;text-align:start;margin-top:3px}
+html.ultra #mat.ul-dock .hc.wide .art .surf{right:10px;bottom:14px;font-size:13px;letter-spacing:.05em;background:rgba(0,0,0,.7);padding:3px 9px;border-radius:5px}
+html.ultra #mat.ul-dock .hc.wide .art .clsplate{font-size:24px;left:10px;bottom:14px;padding:2px 12px;border-radius:5px;line-height:1.35}
+html.ultra #mat.ul-dock .hc.wide .art .sw{font-size:13px}
+html.ultra #mat.ul-dock .hc.wide .art .ldots b,html.ultra #mat.ul-dock .hc.wide .art .aucst,html.ultra #mat.ul-dock .hc.wide .ph-none,html.ultra #mat.ul-dock .hc.wide .art .ph-first .fs-tag{font-size:13px}
+html.ultra #mat.ul-dock .hc.wide .cloth-clip{left:22px;top:112px;right:auto;bottom:auto}
+html.ultra .ul-dock .mc-id{padding:9px 16px 9px 18px}
+html.ultra .ul-dock .mc-id .nm h3{font-size:38px;line-height:1.08;letter-spacing:.02em}
+html.ultra .ul-dock .mc-id .nm h3.long{font-size:27px;line-height:1.12;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.ultra .ul-dock .mc-id .nm h3.xlong{font-size:23px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.ultra .ul-dock .mc-id .nm p{font-size:16px;font-weight:700;gap:4px 8px;margin-top:3px;flex-wrap:wrap;max-height:48px}
+html.ultra .ul-dock .mc-id .nm p em{font-size:13px;letter-spacing:.05em;padding:2px 9px;border-radius:5px}
+html.ultra .ul-dock .mc-id .nm p.mc-own{font-size:13px;line-height:1.35;margin-top:2px}
+html.ultra .ul-dock .mc-id .form{padding:0;gap:6px;font-size:15px}
+html.ultra .ul-dock .mc-id .form .lbl{font-size:13px;font-weight:800;letter-spacing:.07em;margin-right:4px}
+html.ultra .ul-dock .mc-id .form .pip{width:32px;height:32px;font-size:18px;border-width:2px;border-radius:6px;font-family:var(--disp);font-weight:400}
+html.ultra .ul-dock .mc-id .form .dsr{font-size:15px;margin-left:6px}
+html.ultra .ul-dock .mc-id .stats{gap:16px;margin:0;padding:0;border:0}
+html.ultra .ul-dock .mc-id .stats small{font-size:13px;font-weight:800;letter-spacing:.05em;white-space:nowrap}
+html.ultra .ul-dock .mc-id .stats b{font-size:27px;line-height:1.1}
+html.ultra .ul-dock .mc-id .splits{margin:0;gap:8px;font-size:15px;letter-spacing:0}
+html.ultra .ul-dock .mc-id .splits span{height:28px;padding:0 9px 0 0;gap:8px;border-radius:6px;overflow:hidden;font-weight:800}
+html.ultra .ul-dock .mc-id .splits .sf{width:26px;height:100%;border-radius:0;font-size:15px}
+html.ultra .ul-dock .mc-blood{justify-content:flex-start;gap:6px;padding:10px 17px 8px 18px;border-left:1px solid #cfd5df}
+html.ultra .ul-dock .mc-blood h5{font-size:13px;letter-spacing:.09em}
+html.ultra .ul-dock .mc-blood h5 small{font-size:13px;margin-left:8px}
+html.ultra .ul-dock .mc-blood .brc-p{height:35px;padding:0 7px 0 5px;gap:7px;font-size:15px;border-width:1.5px}
+html.ultra .ul-dock .mc-blood .brc-p i{font-size:13px;font-weight:800;letter-spacing:.06em;height:24px;line-height:24px;padding:0 8px}
+html.ultra .ul-dock .mc-blood .brc-p.dam i{background:#dfe5ee;color:#263044}
+html.ultra .ul-dock .mc-blood .brc-p u{width:22px;height:22px;font-size:17px}
+html.ultra .ul-dock .mc-l{font-size:14px;line-height:1.35}
+html.ultra .ul-dock .mc-l:first-of-type{margin-top:auto}
+html.ultra #mat.ul-dock .hc.wide .plan{height:46px;margin:3px;padding:0 6px 0 14px;gap:10px;border-radius:7px;font-size:16px}
+html.ultra #mat.ul-dock .hc.wide .plan b{font-size:24px;letter-spacing:.05em}
+html.ultra #mat.ul-dock .hc.wide .plan span{font-size:16px;font-weight:700}
+html.ultra #mat.ul-dock .hc.wide .plan i{font-size:13px}
+html.ultra #mat.ul-dock .hc.wide .seal{margin:3px 3px 0;height:24px;font-size:14px}
+html.ultra #mat.ul-dock .hc.wide.sealed .mc-id .nm h3{font-size:30px}
+html.ultra #mat.ul-dock .hc.wide.sealed .mc-blood{gap:4px;padding-top:7px}
+html.ultra .ul-dock .tl-job,html.ultra .ul-dock .mc-site{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:34px;line-height:32px;padding:0 13px;margin:0;border-radius:7px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+html.ultra .ul-dock .tl-job:hover,html.ultra .ul-dock .mc-site:hover{background:rgba(0,0,0,.55);border-color:#fff}
+html.ultra .ul-dock .tl-job:focus-visible,html.ultra .ul-dock .mc-site:focus-visible{outline:2px solid #fff;outline-offset:1px}
+html.ultra .ul-dock .tl-job[aria-expanded=true]{background:#fff;color:#10141c}
+html.ultra .ul-dock .plan.cnd.dull .tl-job,html.ultra .ul-dock .plan.cnd.dull .mc-site{background:#10141c}
+html.ultra .ul-dock .s-card>.hw-more{top:304px;right:20px}
+html.ultra .ul-dock .matgrid.r2>.s-lines{flex:1 1 0;min-height:230px;margin-top:8px}
+html.ultra .ul-dock .hw{--card:#0f1728;--card2:#070b15;--ink:#eef2f9;--ink2:#b3bfd4;--rule:#27345a;padding:0;border-radius:14px;background:none;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+html.ultra .ul-dock .hw-in{border-radius:14px;box-shadow:inset 0 0 0 1px #2a3654}
+html.ultra .ul-dock .hw-strip{height:50px;min-height:50px;border:0;background:linear-gradient(180deg,#fbfcfe,#d3d9e2 46%,#b4bdca 54%,#e4e8ef);box-shadow:inset 0 -2px 0 #e0bb62;border-radius:14px 14px 0 0;position:relative}
+html.ultra .ul-dock .hw-strip .hw-tabs button{height:38px;padding:0 12px;font-size:15px;font-weight:700;color:#1c2536}
+html.ultra .ul-dock .hw-strip .hw-tabs button[aria-pressed=true]{font-weight:700;color:#fff;box-shadow:inset 0 -3px 0 #e0bb62}
+html.ultra .ul-dock .jb.go{height:38px;padding:0 20px;font-size:16px;font-weight:800;border-radius:8px}
+html.ultra .ul-dock .hw .scroll{padding:14px;scrollbar-color:#4a5a80 transparent}
+html.ultra .ul-dock .hw-note{font-size:14px}
+html.ultra .ul-dock .hw .msg.bad{color:#ffd9d4}
+html.ultra .ul-dock .hw-chart,html.ultra .ul-dock .hw-box{background:#141e35;border-color:#27345a}
+html.ultra .ul-dock .hw-ch,html.ultra .ul-dock .hw-lab span,html.ultra .ul-dock .hw-read h5,html.ultra .ul-dock .hw-box h5,html.ultra .ul-dock .hw-q small,html.ultra .ul-dock .hw-byh,html.ultra .ul-dock .hw-byg>small,html.ultra .ul-dock .hw .lhead{font-size:13px}
+html.ultra .ul-dock .hw-ch,html.ultra .ul-dock .hw-box h5{letter-spacing:.06em}
+html.ultra .ul-dock .hw-lab{gap:8px}
+html.ultra .ul-dock .hw-grid:not(:has(.lhead)){grid-template-columns:minmax(0,1fr)}
+html.ultra .ul-dock .hw-grid:not(:has(.lhead)) .hw-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+html.ultra .ul-dock .hw-lab span{white-space:normal;line-height:1.2}
+html.ultra .ul-dock .hw-bars{border-bottom-color:#33416a}
+html.ultra .ul-dock .hw-bar b{position:relative;z-index:1;line-height:1.2;padding:0 5px;background:#141e35}
+html.ultra .ul-dock .hw .s-dirt{--sf:#a97f4e}
+html.ultra .ul-dock .hw .s-turf{--sf:#2f7f45}
+html.ultra .ul-dock .hw .s-poly{--sf:#6d52a8}
+html.ultra .ul-dock .hw-bar i.s-dirt,html.ultra .ul-dock .hw-bar i.s-turf,html.ultra .ul-dock .hw-bar i.s-poly{background:var(--sf)}
+html.ultra .ul-dock .hw-read{background:#070b15;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+html.ultra .ul-dock .hw-by b,html.ultra .ul-dock .hw-r b{color:#fff}
+html.ultra .ul-dock .hw-by .sf,html.ultra .ul-dock .hw-r .sf{font-size:13px;width:18px;height:18px}
+html.ultra .ul-dock .hw-by.top b{color:#7fe0a3}
+html.ultra .ul-dock .hw-byg{border-top-color:#243154}
+html.ultra .ul-dock .hw .lhead{border-bottom-color:#e0bb62;color:#e0bb62;letter-spacing:.05em}
+html.ultra .ul-dock .hw .ln{border-bottom-color:#243154;background:none;color:#eef2f9}
+html.ultra .ul-dock .hw .ln:nth-child(even):not(.cov){background:#141e35}
+html.ultra .ul-dock .hw .ln.cov{background:repeating-linear-gradient(45deg,#16264a 0 8px,#1f3566 8px 16px);color:#ffe9a8}
+html.ultra .ul-dock .hw .ln .d small,html.ultra .ul-dock .hw .ln .c small,html.ultra .ul-dock .hw .ln .fin small,html.ultra .ul-dock .hw .ln .fg small,html.ultra .ul-dock .hw .ln .call sup{font-size:13px}
+html.ultra .ul-dock .hw .ln .fin.win{color:#f3d98b}
+html.ultra .ul-dock .hw .dl.up{color:#7fe0a3}
+html.ultra .ul-dock .hw .dl.dn{color:#ffab9c}
+html.ultra .ul-dock .hw .ln svg path,html.ultra .ul-dock .hw .ln svg polyline,html.ultra .ul-dock .hw .ln svg circle{stroke:#c9d3e6}
+html.ultra .ul-dock .hw .ln svg circle{fill:#0f1728}
+html.ultra .ul-dock .hw .ln svg circle:last-child{fill:#f3d98b;stroke:#f3d98b}
+html.ultra .ul-dock .hw .sd-reg{color:inherit}
+html.ultra .ul-dock .tl-pt{display:flex;gap:14px;height:150px;margin-bottom:8px}
+html.ultra .ul-dock .tl-bars{flex:1 1 auto;min-width:0;display:flex;align-items:flex-end;gap:11px;padding:6px 14px;border-radius:11px;background:#141e35;box-shadow:inset 0 0 0 1px #27345a}
+html.ultra .ul-dock .tl-bars>div{flex:1 1 0;min-width:0;max-width:86px;display:flex;flex-direction:column;align-items:center;gap:2px}
+html.ultra .ul-dock .tl-bars b{font-family:var(--disp);font-weight:400;font-size:19px;line-height:1.2;letter-spacing:.02em;color:#fff}
+html.ultra .ul-dock .tl-bars b.top{color:#ffc83d}
+html.ultra .ul-dock .tl-bars i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--sf,#5b6678)}
+html.ultra .ul-dock .tl-bars i.top{box-shadow:0 0 0 2px #ffc83d}
+html.ultra .ul-dock .tl-bars small{font-size:13px;font-weight:700;line-height:1.2;color:#b3bfd4;text-align:center;white-space:nowrap}
+html.ultra .ul-dock .tl-read{flex:none;width:300px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.ultra .ul-dock .tl-read>div{display:flex;flex-direction:column;justify-content:center;padding:0 12px;border-radius:10px;background:#070b15;border:1px solid rgba(255,255,255,.16);min-width:0}
+html.ultra .ul-dock .tl-read small{font-size:13px;font-weight:800;letter-spacing:.1em;color:#b3bfd4;white-space:nowrap}
+html.ultra .ul-dock .tl-read b{font-family:var(--disp);font-weight:400;font-size:32px;line-height:1.15;letter-spacing:.03em;color:#ffc83d}
+html.ultra .ul-dock .tl-read b.up{color:#7fe0a3}
+html.ultra .ul-dock .tl-read b.dn{color:#ffab9c}
+html.ultra .ul-dock .tl-ppn{display:flex;justify-content:space-between;align-items:center;gap:14px;height:26px;margin-bottom:8px;font-size:14px;font-weight:600;color:#c9d3e6;white-space:nowrap}
+html.ultra .ul-dock .hw b.tl-best{font-family:var(--disp);font-weight:400;letter-spacing:.03em;color:#2a1e05;background:linear-gradient(180deg,#f6e09a,#d2a83f);border-radius:5px;padding:1px 7px;margin-right:-7px}
+html.ultra .ul-dock .tl-ppn b.tl-best{font-size:15px;margin-right:4px}
+html.ultra .ul-dock .hw-tw{overflow:visible;background:none;border:0;border-radius:10px}
+html.ultra .ul-dock .hw-pp{min-width:0;font-size:15px;font-weight:600;--ppcols:7.8fr 5.4fr 7.4fr 4.6fr 10fr 7.4fr 7.4fr 6.8fr 5fr 5.8fr 5.8fr 5.8fr 9.8fr 5.4fr 5.8fr}
+html.ultra .ul-dock .hw-pp thead tr{background:#070b15;border-bottom:2px solid #e0bb62;border-radius:10px 10px 0 0}
+html.ultra .ul-dock .hw-pp th{position:static;min-width:0;background:none;color:#e0bb62;font-size:13px;font-weight:800;letter-spacing:.06em;height:34px;line-height:34px;padding:0 6px}
+html.ultra .ul-dock .hw-pp th.r,html.ultra .ul-dock .hw-cells .r{text-align:right}
+html.ultra .ul-dock .hw-pp th.c,html.ultra .ul-dock .hw-cells .c{text-align:center}
+html.ultra .ul-dock .hw-pp tr[class] td.hw-rowbtn{background:#131d33;border-top:1px solid #223050}
+html.ultra .ul-dock .hw-pp tr[class]:nth-child(even) td.hw-rowbtn{background:#17223c}
+html.ultra .ul-dock .hw-pp td.hw-rowbtn button:hover{background:rgba(255,255,255,.07)}
+html.ultra .ul-dock .hw-pp td.hw-rowbtn button:focus-visible{outline-color:#ffd76a;outline-offset:-2px}
+html.ultra .ul-dock .hw-cells{align-items:center;height:39px}
+html.ultra .ul-dock .hw-cells>span{padding:0 6px;min-width:0}
+html.ultra .ul-dock .hw-pp tr[class] .hw-cells>span:first-child{box-shadow:inset 5px 0 0 var(--sf,#5b6678);padding-left:11px;line-height:39px;font-weight:800}
+html.ultra .ul-dock .hw-cells .k-mute{color:#b3bfd4}
+html.ultra .ul-dock .hw-cells .sf{width:22px;height:22px;font-size:13px;margin-right:6px}
+html.ultra .ul-dock .hw-cells .cl b{font-size:17px}
+html.ultra .ul-dock .hw-cells .cl sup{font-size:13px;margin-left:3px}
+html.ultra .ul-dock .hw-cells b.fg{font-family:var(--disp);font-weight:400;font-size:22px;letter-spacing:.03em}
+html.ultra .ul-dock .hw-cells .sc{font-style:normal;display:inline-grid;place-items:center;width:27px;height:27px;border-radius:4px;font-family:var(--disp);font-weight:400;font-size:16px}
+html.ultra .ul-dock .tl-fin b{font-family:var(--disp);font-weight:400;font-size:22px;letter-spacing:.02em}
+html.ultra .ul-dock .tl-fin.win b{color:#f3d98b}
+html.ultra .ul-dock .tl-fin small{font-size:13px;font-weight:700;color:#b3bfd4;margin-left:5px}
+html.ultra .ul-dock .hw-cells .dl{font-weight:800}
+html.ultra .ul-dock .hw-pp tr.hw-sep.yr td{border-top:1px solid #e0bb62;background:#070b15;color:#e0bb62;font-size:13px}
+html.ultra .ul-dock .hw-pp tr.hw-sep.tr td{border-color:#5b8cf0;background:#1b2f5c;color:#e8eef8;font-size:13px;white-space:normal}
+html.ultra .ul-dock .hw-det{background:#0b1222;border-top-color:#33416a;font-size:14px}
+html.ultra .ul-dock .hw-det small{font-size:13px}
+html.ultra .ul-dock .rf2{grid-template-columns:478px minmax(0,1fr);align-items:stretch}
+html.ultra .ul-dock .rfp{background:#141e35;box-shadow:inset 0 0 0 1px #27345a;border-radius:11px;padding:11px 16px}
+html.ultra .ul-dock .rfp h5{font-size:22px;letter-spacing:.06em;color:#e0bb62;margin:0 0 6px;min-height:34px;flex-wrap:nowrap;white-space:nowrap}
+html.ultra .ul-dock .rfp h5 small{font-size:14px;color:#b3bfd4;overflow:hidden;text-overflow:ellipsis}
+html.ultra .ul-dock .rfp h5 .btn{font-family:var(--text);letter-spacing:0;font-size:14px;min-height:34px}
+html.ultra .ul-dock .rfs{grid-template-columns:132px minmax(0,1fr);gap:0}
+html.ultra .ul-dock .rfs>small,html.ultra .ul-dock .rfs>div{min-height:43px;border-top:1px solid #243154;display:flex;align-items:center}
+html.ultra .ul-dock .rfs>small{font-size:13px;letter-spacing:.05em;color:#b3bfd4;padding-right:8px;line-height:1.2;align-self:stretch}
+html.ultra .ul-dock .rfs>div{gap:6px 8px;padding:5px 0}
+html.ultra .ul-dock .rfs span{font-size:14px;padding:4px 13px;background:#e0bb62}
+html.ultra .ul-dock .rfs span.off{background:none;box-shadow:none;border:1px dashed #6d7da6;color:#b3bfd4;font-weight:700;padding:3px 12px}
+html.ultra .ul-dock .rfs b{font-size:23px}
+html.ultra .ul-dock .rfs b+i{flex:1 1 0;min-width:20px;height:8px;border-radius:4px;font-size:0;background:linear-gradient(90deg,#c99a2e,#f3d98b);box-shadow:-2px 0 0 #f3d98b,2px 0 0 #f3d98b}
+html.ultra .ul-dock .rfs b+i+b+i{flex:none;min-width:0;height:auto;background:none;box-shadow:none;font-size:15px;font-weight:700;color:#fff}
+html.ultra .ul-dock .rfs b+i{margin:0 4px}
+html.ultra .ul-dock .rfs b+i+b+i{margin:0 0 0 -2px}
+html.ultra .ul-dock .rfs .ed{padding:5px 8px;border-radius:6px}
+html.ultra .ul-dock .rfs em{font-size:13px}
+html.ultra .ul-dock .tl-fit{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+html.ultra .ul-dock .tl-fit th,html.ultra .ul-dock .tl-fit td{padding:0 6px;height:31px;border-bottom:1px solid #243154;white-space:nowrap;text-align:start;font-size:16px;font-weight:700;color:#fff}
+html.ultra .ul-dock .tl-fit .hd th{font-size:13px;font-weight:800;letter-spacing:.06em;color:#b3bfd4;border-bottom-color:#33416a;height:32px;width:27%}
+html.ultra .ul-dock .tl-fit .hd th:first-child{font-family:var(--disp);font-weight:400;font-size:17px;color:#e0bb62;width:38%}
+html.ultra .ul-dock .tl-fit .hd th:nth-child(3){width:22%}
+html.ultra .ul-dock .tl-fit .hd th:nth-child(4){width:13%}
+html.ultra .ul-dock .tl-fit th:nth-child(n+3),html.ultra .ul-dock .tl-fit td:nth-child(n+3){text-align:end}
+html.ultra .ul-dock .tl-fit tbody+tbody .hd th{height:38px;padding-top:6px}
+html.ultra .ul-dock .tl-fit tbody:last-child tr:last-child>*{border-bottom:0}
+html.ultra .ul-dock .tl-fit .rcd{font-weight:800}
+html.ultra .ul-dock .tl-fit .fg{font-family:var(--disp);font-weight:400;font-size:21px;letter-spacing:.03em}
+html.ultra .ul-dock .tl-fit .in{font-size:13px;font-weight:800;color:#7fe0a3}
+html.ultra .ul-dock .tl-fit .out{font-size:13px;font-weight:800;color:#b3bfd4}
+html.ultra .ul-dock .tl-fit .sf{width:22px;height:22px;font-size:13px;margin-right:5px}
+html.ultra .ul-dock .hb{max-width:none;color-scheme:dark;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+html.ultra .ul-dock .hb section{background:#141e35;border-color:#27345a}
+html.ultra .ul-dock .hb section:nth-child(n+3){grid-column:1/-1}
+html.ultra .ul-dock .hb h4{font-family:var(--disp);font-weight:400;font-size:19px;letter-spacing:.06em;color:#e0bb62}
+html.ultra .ul-dock .hb p{font-size:14px}
+html.ultra .ul-dock .hb input[type=date],html.ultra .ul-dock .hb select{background:#0b1222;color:#fff;border-color:#4a5a80;font-size:14px}
+html.ultra .ul-dock .hb .tq button{background:#0b1222;color:#fff;border-color:#4a5a80;font-size:14px}
+html.ultra .ul-dock .hb .tq button[aria-pressed=true]{background:#e0bb62;color:#2a1e05;border-color:#e0bb62}
+html.ultra .ul-dock .hb .hbf label,html.ultra .ul-dock .hb .warn,html.ultra .ul-dock .hb .wk{font-size:13px}
+html.ultra .ul-dock .hb .chk{font-size:14px}
+html.ultra .ul-dock .hb .wk{display:inline;width:auto;height:auto;margin:0 0 0 8px;padding:0;border:0;background:none;box-shadow:none}
+html.ultra .ul-dock .hb .hbfrom,html.ultra .ul-dock .hb .note{color:#b3bfd4!important}
+html.ultra .ul-dock .hbfrom b{color:#fff}
+html.ultra .ul-dock .hb .hbfrom.hbmiss,html.ultra .ul-dock .hb .warn{color:#ffab9c}
+html.ultra .ul-dock .hw-nl .ped{background:#141e35;border-color:#27345a;color:#eef2f9}
+html.ultra .ul-dock .hw-nl .ped h5{color:#e0bb62;font-size:18px}
+html.ultra .ul-dock .hw-nl .bn-lbl,html.ultra .ul-dock .hw-nl .bn-st,html.ultra .ul-dock .hw-nl .lpill,html.ultra .ul-dock .hw-nl .ladd,html.ultra .ul-dock .hw-nl .lman{font-size:13px}
+html.ultra .ul-dock .hw-nl .ladd,html.ultra .ul-dock .hw-nl .lman{color:#f3d98b;border-color:#8a6a1f}
+html.ultra .ul-dock .hw-nl .none{color:#b3bfd4}
+html.ultra .ul-dock .hw-nl textarea{min-height:210px;background:#0b1222;border-color:#4a5a80}
+html.ultra .ul-dock .matgrid.r2>.tl-dk{flex:0 1 auto;margin-top:10px;border-radius:14px;background:rgba(20,10,8,.42);box-shadow:inset 0 0 0 1px rgba(241,226,192,.28);padding:10px 14px;overflow:hidden}
+html.ultra .ul-dock .tl-dk:empty{display:none}
+html.ultra .ul-dock .tl-dh{display:flex;align-items:center;gap:10px;min-height:44px;flex:none;white-space:nowrap}
+html.ultra .ul-dock .tl-dh .t{font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.08em;color:#f1e2c0}
+html.ultra .ul-dock .tl-dh .s{flex:1 1 0;min-width:0;font-size:15px;font-weight:700;color:#f1e2c0;white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.ultra .ul-dock .tl-dh .btn{font-size:18px;min-height:40px;padding:0 22px}
+html.ultra .ul-dock .tl-dk .chip{height:33px;font-size:14px;font-weight:700;padding:0 14px;border-radius:999px;background:rgba(10,14,24,.55);border-color:rgba(255,255,255,.4);color:#fff}
+html.ultra .ul-dock .tl-dk .chip[aria-pressed=true]{background:#f1e2c0;color:#2a1e05;border-color:#f1e2c0}
+html.ultra .ul-dock .tl-dk .sp-will{margin:8px 0 2px;gap:6px}
+html.ultra .ul-dock .tl-dk .sp-will small{font-size:13px;letter-spacing:.08em;color:#f1e2c0}
+html.ultra .ul-dock .tl-dk .sp-will span{font-size:14px;padding:5px 10px;background:#e0bb62}
+html.ultra .ul-dock .tl-dk .sp-will .chip{margin-left:4px}
+html.ultra .ul-dock .tl-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+html.ultra .ul-dock .tl-body.full{flex-basis:max(590px,calc(var(--rows,5)*116px + 152px))}
+html.ultra .ul-dock .tl-pk{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:36px;margin-top:4px;flex:none;font-size:14px;font-weight:600;color:#c9d3e6}
+html.ultra .ul-dock .tl-pk>b{font-family:var(--disp);font-weight:400;font-size:22px;letter-spacing:.06em;color:#e0bb62}
+html.ultra .ul-dock .tl-pk .k{margin-left:auto}
+html.ultra .ul-dock .tl-pk span b{color:#fff;font-weight:800}
+html.ultra .ul-dock .tl-pk .tw2{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center}
+html.ultra .ul-dock .tl-dk u{text-decoration:none;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#e0bb62;color:#2a1e05;font-size:14px;font-weight:900;line-height:1;margin-left:5px;flex:none}
+html.ultra .ul-dock .tl-dk em{font-style:normal;font-size:13px;font-weight:800;padding:1px 6px;border-radius:5px;background:var(--tw,#3fd0c2);color:#10141c;white-space:nowrap;flex:none}
+html.ultra .ul-dock .tl-ph5,html.ultra .ul-dock .tl-ped{display:grid;grid-template-columns:124fr 172fr 156fr 176fr 198fr 157fr;gap:4px 5px}
+html.ultra .ul-dock .tl-ph5{flex:none;margin:2px 0 4px;font-size:13px;font-weight:800;letter-spacing:.1em;color:#b3bfd4}
+html.ultra .ul-dock .tl-ped{flex:1 0 auto}
+html.ultra .ul-dock .tl-ped .pd{gap:0;padding:0 8px;border:0;border-radius:7px;font-size:14px;white-space:nowrap;background:#223a6e;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+html.ultra .ul-dock .tl-ped .pd.f{background:#161f33;color:#c9d3e6;box-shadow:inset 0 0 0 1px #2a3654}
+html.ultra .ul-dock .tl-ped .pd b,html.ultra .ul-dock .tl-ped .pd.f b{font-size:14px;font-weight:700}
+html.ultra .ul-dock .tl-ped .pd.g5 em,html.ultra .ul-dock .tl-ped .pd.g4 em{margin-left:6px}
+html.ultra .ul-dock .tl-ped .pd.tw b{color:var(--tw)}
+html.ultra .ul-dock .tl-ped .pd.g2 b,html.ultra .ul-dock .tl-ped .pd.g3 b{font-size:15px;font-weight:800;white-space:normal;max-width:calc(100% - 24px)}
+html.ultra .ul-dock .tl-ped .pd.g4 b,html.ultra .ul-dock .tl-ped .pd.g5 b{font-size:13px}
+html.ultra .ul-dock .tl-ped .pd small{font-size:13px;letter-spacing:.1em;margin-bottom:5px;opacity:1}
+html.ultra .ul-dock .tl-ped .pd.r-dds small{margin-bottom:1px}
+html.ultra .ul-dock .tl-ped .pd.g1{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;padding:0 9px;overflow:hidden}
+html.ultra .ul-dock .tl-ped .pd.g1 b{font-size:22px;font-weight:400;line-height:1.12;letter-spacing:.02em;max-width:100%;overflow-wrap:break-word;flex:none}
+html.ultra .ul-dock .tl-ped .pd.g1 small{flex:none}
+html.ultra .ul-dock .tl-ped .pg{font-size:14px;font-weight:700;margin-top:8px;white-space:normal}
+html.ultra .ul-dock .tl-ped .r-s u{background:#fff}
+html.ultra .ul-dock .tl-ped .pd.r-s{background:linear-gradient(180deg,#5b8cf0,#1d4fb0);box-shadow:inset 0 0 0 2px #163b86,inset 0 3px 0 rgba(255,255,255,.3)}
+html.ultra .ul-dock .tl-ped .pd.r-ds{background:linear-gradient(180deg,#f3d27a,#c79a2e);box-shadow:inset 0 0 0 2px #a87a17,inset 0 3px 0 rgba(255,255,255,.4);color:#2a1e05}
+html.ultra .ul-dock .tl-ped .pd.r-ds u{background:#2a1e05;color:#f3d27a}
+html.ultra .ul-dock .tl-ped .pd.r-dds{background:linear-gradient(180deg,#e0789a,#9a2f50);box-shadow:inset 0 0 0 2px #7a2440,inset 0 3px 0 rgba(255,255,255,.3)}
+html.ultra .ul-dock .tl-ped .pd.r-dds u{background:#fff}
+html.ultra .ul-dock .tl-pr{display:flex;align-items:flex-start;gap:10px;margin:8px 0 6px;flex:none}
+html.ultra .ul-dock .tl-pr .chips{flex:1 1 0;min-width:0;margin:0;gap:6px}
+html.ultra .ul-dock .tl-pr .chip{height:36px;font-size:15px;padding:0 12px;gap:6px}
+html.ultra .ul-dock .tl-pr .chip b{font-family:var(--disp);font-weight:400;font-size:16px;color:#f3d98b}
+html.ultra .ul-dock .tl-pr .chip[aria-pressed=true] b{color:#2a1e05}
+html.ultra .ul-dock .tl-dp{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:15px;font-weight:700;color:#eef2f9;white-space:nowrap}
+html.ultra .ul-dock .tl-dp button{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:38px;display:grid;place-items:center;border-radius:8px;border:1px solid #3a4868;background:#151d30;color:#f3d98b;font-size:17px}
+html.ultra .ul-dock .tl-dp button:disabled{opacity:.4;cursor:default}
+html.ultra .ul-dock .tl-dp button:focus-visible{outline:2px solid #ffd76a}
+html.ultra .ul-dock .tl-dk .scroll{flex:0 1 auto;height:calc(var(--rows,5)*116px + 4px);min-height:120px;padding:6px;margin:0 -6px}
+html.ultra .ul-dock .tl-dk .spread.r2{padding:0;gap:8px 12px}
+html.ultra .ul-dock .tl-dk .rc.rslip{height:108px;font-size:13px;grid-template-columns:104px minmax(0,1fr);border-radius:13px;background:#f5f7fa}
+html.ultra .ul-dock .tl-dk .spread.r2 .w[aria-pressed=true] .rc{outline:none;box-shadow:0 0 0 4px #e0bb62,0 0 0 6px #2a1e05,0 12px 26px rgba(0,0,0,.55)}
+html.ultra .ul-dock .tl-dk .spread .ord{left:6px;top:5px;width:26px;height:26px;font-size:15px;border:1px solid #2a1e05;box-shadow:none}
+html.ultra .ul-dock .tl-dk .sl-l{justify-content:flex-end;padding:0 4px 9px;border-right:2px dashed rgba(255,255,255,.65);background:#5b6678}
+html.ultra .ul-dock .tl-dk .s-dirt .sl-l{background:#a97f4e}
+html.ultra .ul-dock .tl-dk .s-turf .sl-l{background:#2f7f45}
+html.ultra .ul-dock .tl-dk .s-poly .sl-l{background:#6d52a8}
+html.ultra .ul-dock .tl-dk .sl-l b{font-size:32px;line-height:1.05}
+html.ultra .ul-dock .tl-dk .sl-l span{font-size:13px;margin-top:1px}
+html.ultra .ul-dock .tl-dk .sl-l small{font-size:13px;margin-top:4px}
+html.ultra .ul-dock .tl-dk .sl-b{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:0 9px;padding:6px 12px 7px 14px}
+html.ultra .ul-dock .tl-dk .sl-t,html.ultra .ul-dock .tl-dk .fit,html.ultra .ul-dock .tl-dk .sl-eb{grid-column:1/-1}
+html.ultra .ul-dock .tl-dk .sl-t h4{font-size:25px;line-height:1.15}
+html.ultra .ul-dock .tl-dk .sl-t h4{flex:0 1 auto}
+html.ultra .ul-dock .tl-dk .sl-t .sl-w{flex:1 1 0;min-width:0;font-size:13px;font-weight:700;color:#465064;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px}
+html.ultra .ul-dock .tl-dk .sl-cl{margin-left:auto;font-size:13px;padding:2px 9px}
+html.ultra .ul-dock .tl-dk .sl-ent{font-size:13px;letter-spacing:.04em}
+html.ultra .ul-dock .tl-dk .sl-n{gap:13px;margin-top:1px}
+html.ultra .ul-dock .tl-dk .sl-n small{font-size:13px;font-weight:700;letter-spacing:.05em}
+html.ultra .ul-dock .tl-dk .sl-n .ep small{text-transform:none}
+html.ultra .ul-dock .tl-dk .sl-n b{font-size:25px;line-height:1.08}
+html.ultra .ul-dock .tl-dk .sl-x{font-size:13px;line-height:1.12;margin:0;align-self:center;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-align:end}
+html.ultra .ul-dock .tl-dk .fit{align-self:end;font-size:13px;gap:5px;letter-spacing:-.02em}
+html.ultra .ul-dock .tl-dk .fit>div{padding:2px 5px}
+html.ultra .ul-dock .tl-dk .fit small{font-size:13px}
+html.ultra .ul-dock .tl-dk .sl-eb{align-self:end}
+html.ultra .ul-dock .tl-dk .sl-eb .btn{min-height:26px;font-size:13px}
+html.ultra .ul-dock .tl-dk .enterbar.r2{height:90px;margin-top:6px;padding:0 14px;border-radius:14px;gap:14px;background:linear-gradient(180deg,#1b2a4a,#0d1629)}
+html.ultra .ul-dock .tl-dk .enterbar .ord{width:38px;height:38px;font-size:21px}
+html.ultra .ul-dock .tl-dk .eb-t b{font-size:28px;line-height:1.2;letter-spacing:.03em}
+html.ultra .ul-dock .tl-dk .eb-t small{font-size:14px}
+html.ultra .ul-dock .tl-dk .eb-t small.eb-h{display:none}
+html.ultra .ul-dock .tl-dk .eb-b{flex:0 1 auto;max-width:62%;flex-direction:row-reverse;align-items:center;gap:8px}
+html.ultra .ul-dock .tl-dk .eb-b .btn{width:auto;min-height:48px;font-size:15px;padding:0 13px}
+html.ultra .ul-dock .tl-dk .eb-b .btn.pri{font-size:15px;flex:0 1 auto;min-width:0}
+html.ultra .ul-dock .tl-dk .sp-empty{margin-top:8px;padding:14px 20px}
+html.ultra .ul-dock .tl-dk .sp-empty p{margin-bottom:0;font-size:15px}
+html.ultra .ul-dock .tl-dk .sp-empty .row{display:none}
+html.ultra .ul-dock .tl-dk .sp-slots{flex:0 1 auto;height:408px;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px 12px;margin-top:10px}
+html.ultra .ul-dock .tl-dk .sp-slots.busy{height:722px}
+html.ultra .ul-dock .tl-dk .msg{margin-top:8px}
+html.ultra .ul-dock .tl-look{flex:none;padding:6px 0}
+html.ultra .ul-dock .tl-look .fh-side{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+html.ultra .ul-dock .tl-look .fh-side small{font-size:13px;letter-spacing:.08em}
+html.ultra .ul-dock .mat{left:4px;right:4px;top:8px;bottom:8px}
+html.ultra .ul-dock .crumb{flex-wrap:nowrap;gap:10px}
+html.ultra .ul-dock .crumb .btn{height:42px;min-height:42px}
+html.ultra .ul-dock .crumb .sp{flex:1 1 0}
+html.ultra .ul-dock .crumb .cr-n{flex:none}
+html.ultra .ul-dock .ul-why{min-width:0;font-weight:600;color:#e3d2a8}
+html.ultra .ul-dock .hw-strip .hw-tabs button{padding:0 11px}
+html.ultra .ul-dock .matgrid.r2>.s-lines.ul-bar{flex:none;min-height:0}
+html.ultra .ul-dock .matgrid.r2>.s-lines.ul-bar .hw-in{flex:none}
+html.ultra .ul-dock .matgrid.r2>.s-spread.tl-dk{flex:1 1 0;min-height:0;margin-top:8px}
+html.ultra .ul-dock .matgrid.r2>.s-spread.ul-look{flex:none}
+html.ultra .ul-dock .tl-dh .sp{flex:1 1 0}
+html.ultra .ul-dock .tl-dk .scroll{flex:1 1 0;height:auto;min-height:0}
+html.ultra .ul-dock .tl-dk .sp-slots{flex:0 1 580px;height:auto;min-height:0;overflow:hidden}
+html.ultra .ul-dock .ul-none{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:16px;font-weight:600;color:#e3d2a8}
+html.ultra .ul-dock .ul-none svg{width:64px;height:64px;opacity:.8}
+html.ultra .ul-dock .ul-none b{font-family:var(--disp);font-weight:400;font-size:34px;letter-spacing:.08em;color:#f1e2c0}
+@media (max-width:3299px){html.ultra #mat.ul-dock .hc.wide .hc-in{grid-template-columns:252px minmax(0,1fr) 270px}html.ultra .ul-dock .hw-strip .hw-tabs button{padding:0 9px;font-size:14px}html.ultra .ul-dock .mc-id{padding-left:12px;padding-right:10px}html.ultra .ul-dock .mc-id .stats b{font-size:23px}html.ultra .ul-dock .mc-id .stats{gap:12px}html.ultra .ul-dock .mc-id .nm h3{font-size:32px}html.ultra .ul-dock .rf2{grid-template-columns:430px minmax(0,1fr)}html.ultra .ul-dock .hw-pp{font-size:14px}html.ultra .ul-dock .hw-cells>.cl{overflow:visible}html.ultra .ul-dock .hw-cells>span,html.ultra .ul-dock .hw-pp th{padding:0 4px}html.ultra .ul-dock .tl-pr .chip{padding:0 9px;font-size:14px;gap:5px}html.ultra .ul-dock .tl-dk .eb-t b{font-size:23px}}
 </style>
 </head>
 <body>
@@ -2914,6 +3361,7 @@ html.tall .gg-barn .gg-foals{grid-template-columns:repeat(3,minmax(0,1fr))}html.
   <div class="brand" id="brand"></div>
   <div class="plate" id="stableName" hidden></div>
   <nav class="places" id="places" aria-label="Places on the table"></nav>
+  <div class="ul-tn" id="tonight" role="group" aria-label="Tonight" hidden></div>
   <div class="sp"></div>
   <div class="counter"><small>Win<span class="held" hidden> · held</span></small><b id="cWin">–</b></div>
   <div class="counter"><small>ITM<span class="held" hidden> · held</span></small><b id="cItm">–</b></div>
@@ -2938,6 +3386,8 @@ html.tall .gg-barn .gg-foals{grid-template-columns:repeat(3,minmax(0,1fr))}html.
   <button type="button" id="mPhone">Phone view</button>
   <button type="button" id="mWide" hidden>Wide layout on this screen</button>
   <button type="button" id="mTall" hidden>Tall layout on this screen</button>
+  <button type="button" id="mUltraOff" hidden>Regular layout on this screen</button>
+  <button type="button" id="mUltra" hidden>Ultrawide layout on this screen</button>
   <p id="mLan" hidden style="white-space:pre-line"></p>
   <a href="https://rc.derbyfever.com/" target="_blank" rel="noopener noreferrer">Open eHorseRacing in the browser</a>
   <button type="button" id="mSignOut">Sign out of eHorseRacing</button>
@@ -2985,6 +3435,18 @@ const HOSTED = '__BARN_HOSTED__' === '1';
 // ---------- the tall deck (a window on its side). The head script picks it (bcTallSet) and sets the page zoom, BC_TZ.
 const isTall = () => document.documentElement.classList.contains('tall');
 const isUltra = () => document.documentElement.classList.contains('ultra');   // 2560 px or wider, and not tall
+// ---- the docked mat. On an ultrawide window the mat stands in the right third (BC_DOCK wide) beside the place, not over it.
+// DOCKS lists the places laid out for that; any other place opens the mat over itself, as on a regular window. To give a
+// place the docked mat: add it here, let it lay itself out from its own width (#stage's sections stop at the mat), and test
+// matOver() where it used to test S.mat. openMat(id) and openForeignMat(row) are what put a horse on the mat, docked or not.
+// Folded away or not is kept in this browser (bc_dock). The Table has no mat until a horse is pressed; the others show an empty one.
+const DOCKS = new Set(['table']);
+let DOCK_FOLD = false; try { DOCK_FOLD = localStorage.getItem('bc_dock') === 'folded'; } catch (e) {}
+const dockable = () => isUltra() && DOCKS.has(S.place);
+const dockOn = () => dockable() && (!!S.mat || (S.place !== 'table' && !DOCK_FOLD));   // the mat takes its third of the window now
+const matOver = () => !!S.mat && !dockable();                                          // the mat covers the place
+const matStack = () => isTall() || dockable();                                         // the mat is one column: her card, her window, the races
+function dockFold(on) { DOCK_FOLD = on; try { if (on) localStorage.setItem('bc_dock', 'folded'); else localStorage.removeItem('bc_dock'); } catch (e) {} }
 // The tall deck is zoomed, so a page pixel is not always a window pixel. These give the window, the rail and an
 // element's box in page pixels, the units style.left and clientWidth use. On the wide layout the zoom is 1.
 const winW = () => innerWidth / BC_TZ, winH = () => innerHeight / BC_TZ;
@@ -3620,6 +4082,7 @@ async function openForeignMat(x) {
   S.mat = { id, from: S.place, page: null, err: '', spread: null, mode: 'search', pick: null, sf: 'all', foreign: true, temp, row: x };
   if (!HALL.list) loadHall().then(() => { if (S.mat && S.mat.id === id) renderMat(); });
   S.stand = null; S.lift = null;
+  if (dockable()) dockFold(false);
   render();
   try {
     if (!S.pages[id]) S.pages[id] = await api('/api/horse?id=' + encodeURIComponent(id));
@@ -3882,6 +4345,7 @@ async function loadPending() {                             // pending entries: r
   try { S.pending = ((await api('/api/entries?which=N')).entries || []).filter(e => !e.scratched); } catch (e) { S.pending = []; }
   S.pendingBusy = false;
   if (S.place === 'races') renderRaces();
+  if (S.place === 'table' && S.mat && dockable()) redrawTable();   // Closes soon is in view beside the mat
   if (S.place === 'stable' && !S.mat && $('#rack.yard')) { renderRack(); fillCards(); }
   $$('[data-card]').forEach(el => { const h = horseById(el.dataset.card); if (h && h.plan === 'entered') refreshCard(h.id); });
 }
@@ -3923,7 +4387,7 @@ function refreshCard(id) {
 const PLACES = [['table', 'Table'], ['results', 'Results'], ['stable', 'Stable'], ['binder', 'Binder'], ['top10', 'Top 10'], ['races', 'Races'], ['sires', 'Breeding'], ['auctions', 'Auctions']];
 function rail() {
   $('#places').innerHTML = PLACES.map(p => { const n = p[0] === 'results' && S.results ? FD.length : p[0] === 'stable' && S.horses ? S.horses.horses.length : p[0] === 'races' && S.entries ? S.entries.length : '';
-    return `<button type="button" class="place" data-place="${p[0]}" ${S.place === p[0] && !S.mat ? 'aria-current="page"' : ''}>${p[1]}${n !== '' ? ` <span class="n">${n}</span>` : ''}</button>`; }).join('');
+    return `<button type="button" class="place" data-place="${p[0]}" ${S.place === p[0] && !matOver() ? 'aria-current="page"' : ''}>${p[1]}${n !== '' ? ` <span class="n">${n}</span>` : ''}</button>`; }).join('');
   $$('#places [data-place]').forEach(b => b.onclick = () => go(b.dataset.place));
   const u = S.status && S.status.user;
   $('#stableName').hidden = !u; $('#stableName').textContent = u || '';
@@ -3938,8 +4402,31 @@ function rail() {
   $$('.rail .held:not(.whold)').forEach(x => { x.hidden = !hf.held; }); $$('.rail .whold').forEach(x => { x.hidden = !wl.held; });
   const why = hf.held ? 'Held at the last result you flipped. It moves when you flip the next card.' : '';
   $('#cWin').parentNode.title = 'Wins as a share of all your stable\'s races. ' + why; $('#cItm').parentNode.title = 'In the money: first, second or third. ' + why;
-
+  railTonight();
 }
+// The ultrawide rail's middle: who runs tonight, in post order, and the next card to flip. It comes from the entries and
+// results the deck already holds. The flip button says what the face-down card itself shows on the Table, no more.
+let TN_HTML = '', TN_KEY = '';
+document.fonts.ready.then(() => railTonight());
+function railTonight() {
+  const box = $('#tonight'), now = etNow(); let html = '';
+  if (isUltra() && S.horses && S.results) {
+    const left = trackList(), on = S.trackTimed ? left.filter(e => new Date(e.run_at.replace(' ', 'T')) - now > -300000) : [], r = FD[0];
+    if (on.length) html += `<small>TONIGHT</small><div class="l">${on.map((e, i) => `<button type="button" data-tn="${esc(e.id)}"${i ? '' : ' class="nx"'} title="Post ${esc(clock(e.run_at))}. Put ${esc(horseById(e.id).name)} on the mat."><b>${esc(clock(e.run_at).split(' ')[0])}</b><span>${esc(horseById(e.id).name)}</span><i>${esc([e.track, e.ml].filter(Boolean).join(' '))}</i></button>`).join('')}</div>`;
+    if (r) html += `<button type="button" class="fl" data-tnflip title="Next to flip: ${esc(r.horse)}, ${esc(resultLine(r))}. Opens Results; nothing is flipped yet."><u>${FD.length}</u> face down &middot; Flip next</button>`;
+  }
+  box.hidden = !html;
+  if (html !== TN_HTML) {
+    TN_HTML = html; box.innerHTML = html;
+    $$('[data-tn]', box).forEach(b => b.onclick = () => openMat(b.dataset.tn));
+    const f = $('[data-tnflip]', box); if (f) f.onclick = () => go('results');
+  }
+  const key = [html, innerWidth, document.fonts.status, $('header.rail').textContent].join(); if (key === TN_KEY) return; TN_KEY = key;   // measured again only when something on the rail changed: this runs for every card row that arrives
+  tnFit();
+  if (!TN_RO && window.ResizeObserver) { TN_RO = new ResizeObserver(() => { const w = box.offsetWidth; if (w !== TN_W) { TN_W = w; tnFit(); } }); TN_RO.observe(box); }   // its width is not final right after the window crosses 2560: fit again whenever it changes
+}
+let TN_RO = null, TN_W = -1;
+function tnFit() { const l = $('#tonight .l'); if (l) { const q = [...l.children]; q.forEach(b => { b.hidden = false; }); q.filter(b => b.offsetTop > 8).forEach(b => { b.hidden = true; }); } }   // a post that does not fit wraps under the edge: out with it
 /* Stable win and in-the-money figures, held while results are face down: the site's totals with the face-down races
    taken back off. When a face-down race cannot be taken off yet (its line is not read), the last figures shown stay. */
 const RAIL_KEY = 'bc_rail';
@@ -4153,13 +4640,14 @@ function go(place) {
   if (place === 'results') fillFlipped();
 }
 function render() {
+  const dk = dockOn(); document.documentElement.classList.toggle('ul-docked', dk); $('#mat').classList.toggle('ul-dock', dk);   // first: a place lays itself out from the width left to it
   rail();
   $('#helpBtn').href = guideHref(S.mat ? 'mat' : S.place);
   const sec = ['table', 'results', 'stable', 'binder', 'top10', 'races', 'sires', 'auctions', 'account', 'player'].includes(S.place) ? S.place : 'other';
   ['table', 'results', 'stable', 'binder', 'top10', 'races', 'sires', 'auctions', 'account', 'player', 'other'].forEach(id => { $('#' + id).hidden = id !== sec; });
   if (sec === 'table') renderTable(); else if (sec === 'binder') renderBinder(); else if (sec === 'top10') renderTop10(); else if (sec === 'results') renderResults(); else if (sec === 'stable') renderRack(); else if (sec === 'races') renderRaces(); else if (sec === 'sires') renderSires(); else if (sec === 'auctions') renderAuctions(); else if (sec === 'account') renderAccount(); else if (sec === 'player') renderPlayer(); else renderOther();
-  $('#mat').hidden = !S.mat;
-  if (S.mat) renderMat();
+  $('#mat').hidden = !S.mat && !dk;
+  if (S.mat) renderMat(); else if (dk) renderDock();
   fitNames();
 }
 const OTHER = {
@@ -4325,7 +4813,7 @@ function hwRaceCell(r) {                                   // the class code bol
   return m ? `<b>${esc(m[1])}</b>${m[2] ? ' ' + esc(m[2]) : ''}` : esc(t);
 }
 function hwPPs(open, cov, m) {
-  if (isTall()) return ppsTall(open, cov, m);
+  if (matStack()) return ppsTall(open, cov, m);
   const cols = [['Date', 'Date'], ['Trk', 'Trk'], ['Surf', 'Surf'], ['Dst', 'Dist'], ['Sex', 'Sex'], ['Age', 'Age'], ['Race', 'Race'], ['Purse', 'Purse'], ['time', 'Time'], ['speed', 'SP#'], ['In', 'In'], ['PP', 'PP'], ['C1', '1st'], ['C2', '2nd'], ['C3', 'Str'], ['Fin', 'Fin'], ['Odd', 'Odds'], ['Jockey', 'Jockey']];
   const SPL = { C1: 'c1_split', C2: 'c2_split', C3: 'c3_split', Fin: 'fin_split' };
   const figs = open.map(x => num(x.speed)).filter(v => v != null), favg = figs.length ? figs.reduce((a, b) => a + b, 0) / figs.length : null, fbest = figs.length ? Math.max(...figs) : null;
@@ -6195,6 +6683,10 @@ function tableBoxes() {
   const W = TW;
   // the tall deck: full size, stacked. The Results | Closes soon row is the part that takes up the window's height (T6.row)
   if (isTall()) { const y = T6.top, rh = T6.row; return { H: y + rh + 18, felt: [10, 8, W - 20, y + rh + 10], t4: [28, 26, W - 56, 102], desk: [28, 138, Math.floor((W - 56 - 30) / 4)], run: [28, 254, W - 56, 462], res: [28, y, 430, rh], cls: [468, y, W - 496, rh] }; }
+  if (UT.on) {                                              // the ultrawide table: tote, desk and the week on one row; Results, tonight into tomorrow, Closes soon
+    const rh = UT.row, wk = W >= 2480, slim = W < 2100, dw = !slim && (!wk || W >= 3030) ? 248 : 150, dk = 4 * dw + 30, t = wk ? (W >= 3030 ? 1024 : 940) : W - 76 - dk, x = 30 + t + 16, cw = wk ? 584 : slim ? 400 : 480;
+    return { H: rh + 176, felt: [10, 10, W - 20, rh + 156], t4: [30, 30, t, 102], desk: [x, 30, dw], week: wk ? [x + dk + 20, 30, W - 50 - x - dk, 102] : null, res: [30, 146, 430, rh], run: [472, 146, W - 514 - cw, rh], cls: [W - 30 - cw, 146, cw, rh] };
+  }
   const dw = W >= 1800 ? 200 : 150, dk = 4 * dw + 30;             // a narrower table gets narrower desk tiles, so the tote keeps its room
   if (!TALL) return { H: TABLE_H, felt: [20, 10, W - 40, 640], t4: [38, 28, W - 90 - dk, 106], desk: [W - 38 - dk, 28, dw], res: [38, 148, 324, 484], run: [376, 148, W - 776, 484], cls: [W - 386, 148, 348, 484] };
   return { H: TALL_H, felt: [20, 10, W - 40, 1270], t4: [38, 28, W - 76, 106], desk: [38, 148, Math.floor((W - 76 - 30) / 4)], run: [38, 268, W - 76, 484], res: [38, 766, 324, 484], cls: [376, 766, W - 414, 484] };
@@ -6211,13 +6703,15 @@ function rtHTML(h, e, next) {
     <span class="nm">${esc(h.name)}</span><span class="sub">${esc(ageSex(h).replace(/(\d+)(\D)/, '$1 $2'))}</span>
     <span class="st">${esc(st.c.word + (e.track ? ' · entered ' + e.track : ''))}</span></span></button>`;
 }
+// tomorrow's accepted entries, in post order
+function tomorrowList() { const d = etNow(); d.setDate(d.getDate() + 1); const t = ymd(d); return (S.entries || []).filter(e => horseById(e.id) && isDate(e.run_at) && e.run_at.slice(0, 10) === t).sort((a, b) => a.run_at < b.run_at ? -1 : 1); }
 function runsZone(b) {
   const ready = S.horses && S.results;
   const head = (sub, tail) => `<div class="tq-zh"><h3>${ready && S.trackTimed ? 'Runs today' : 'On the track'}</h3><span>${sub}</span><span class="sp"></span>${tail || ''}</div>`;
   if (!ready) return head('') + `<div class="tq-empty">${S.hErr || S.rErr ? esc(S.hErr || S.rErr) + '<button type="button" class="tq-flip" id="tryAgain">Try again</button>' : '<span><span class="spin" style="width:20px;height:20px"></span> Reading your stable from eHorseRacing&hellip;</span>'}</div>`;
   if (!S.entries) return head('Reading your entries&hellip;') + '<div class="tq-empty"><span class="spin" style="width:20px;height:20px"></span></div>';
   // the tall deck's cards are 188 wide; the room left over is shared out between them, up to 40 a gap
-  const tall = isTall(), cwd = tall ? 188 : 208, inner = b[2] - 36;
+  const tall = isTall() || UT.on, cwd = tall ? 188 : 208, inner = b[2] - 36;
   const tl = trackList(), per = Math.max(1, Math.floor((inner + (tall ? 12 : 16)) / (cwd + (tall ? 12 : 16)))), pages = Math.max(1, Math.ceil(tl.length / per));
   const gapx = tall ? (per > 1 ? Math.min(40, Math.floor((inner - per * cwd) / (per - 1))) : 0) : 16;
   S.trackPage = clamp(0, S.trackPage || 0, pages - 1);
@@ -6230,15 +6724,25 @@ function runsZone(b) {
   const formOf = nxt || page[0];
   const again = `<button type="button" class="tq-pill" id="trAgain"${S.trBusy ? ' disabled' : ''} title="Reads your accepted entries and results from eHorseRacing again. Nothing else is read unless one of your horses has run.">${S.trBusy ? '<span class="spin"></span> Reading&hellip;' : 'Read again'}</button>`;
   const tail = pg + again + (formOf ? `<button type="button" class="tq-pill" data-form="${esc(formOf.raceid)}" data-fh="${esc(formOf.id)}" title="Every horse in ${esc(horseById(formOf.id).name)}'s race, with its last races">The form &#9654;</button>` : '');
-  if (!page.length) return head(sub2, tail) + `<div class="tq-empty">${S.trackTimed ? 'None of your horses runs today.' : 'Nothing is entered and accepted right now.'}</div>`;
-  return head(sub2, tail) + `<div class="tq-line">${page.map((e, i) => `<i class="${e === nxt ? 'on' : ''}" style="left:${cwd / 2 + i * (cwd + gapx)}px"></i>`).join('')}</div>
-    <div class="tq-runs"${tall ? ` style="gap:${gapx}px"` : ''}>${page.map(e => { const h = horseById(e.id), m = mins(e), cl = classOf(e.type, e.tag), sk = SURFKEY(e.surface);
+  const slot = e => { const h = horseById(e.id), m = mins(e), cl = classOf(e.type, e.tag), sk = SURFKEY(e.surface);
       const t = isDate(e.run_at) && clock(e.run_at) ? clock(e.run_at).split(' ') : [String(e.close_run || '').split('/').pop() || '&ndash;', 'runs'];
       const race = [e.track, cl ? cl.label : e.type, [String(e.dist || '').toLowerCase(), sk].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
       return `<div class="tq-slot"><div class="tq-tm${m != null && m <= -5 ? ' gone' : ''}"><b>${esc(t[0])}</b><i>${esc(t[1] || '')}</i>${e === nxt && m != null && m > 0 && m < 600 ? `<em>in ${m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + ' min'}</em>` : ''}</div>
         ${rtHTML(h, e, e === nxt)}
         <button type="button" class="tq-ml" data-form="${esc(e.raceid)}" data-fh="${esc(h.id)}" title="The race's past performances: every horse in it">${esc(race)}</button>
-        <div class="tq-od">${int(e.post) > 0 ? `<i class="sc sc${int(e.post) <= 12 ? int(e.post) : 0}">${int(e.post)}</i>post ${int(e.post)}` : ''}${e.ml ? `<span class="tq-odds" title="The odds the site lists for this entry">${esc(e.ml)}</span>` : ''}</div></div>`; }).join('')}</div>`;
+        <div class="tq-od">${int(e.post) > 0 ? `<i class="sc sc${int(e.post) <= 12 ? int(e.post) : 0}">${int(e.post)}</i>post ${int(e.post)}` : ''}${e.ml ? `<span class="tq-odds" title="The odds the site lists for this entry">${esc(e.ml)}</span>` : ''}</div></div>`; };
+  const tm = UT.on && pages === 1 ? tomorrowList() : [];
+  if (tm.length) {                                          // ultrawide: tonight, a gold rule, then as much of tomorrow as fits
+    const n1 = page.length, room = inner - 46, all = Math.min(n1 + tm.length, Math.floor((room + 24) / 200)), g1 = Math.min(44, Math.floor((room - all * 188) / Math.max(1, all - 2)));
+    const w1 = Math.max(600, n1 * 188 + (n1 - 1) * g1), w2 = room - w1, n2 = w2 < 280 ? 0 : Math.min(all - n1, Math.floor((w2 + 12) / 200));   // under 280 its heading does not fit
+    const row = (l, w) => { const g = l.length > 1 ? Math.min(g1, Math.floor((w - l.length * 188) / (l.length - 1))) : 0; return `<div class="tq-line">${l.map((e, i) => `<i class="${e === nxt ? 'on' : ''}" style="left:${94 + i * (188 + g)}px"></i>`).join('')}</div><div class="tq-runs" style="gap:${g}px">${l.map(slot).join('')}</div>`; };
+    const say = `${tl.length ? tl.length + ' to run, in post order' : 'none of your horses runs today'}${S.trAt ? '. Read ' + S.trAt : ''}`;
+    if (n2 > 0) return `<div class="ul-days"><div style="width:${w1}px">${head(S.eErr ? esc(S.eErr) : say, tail)}${page.length ? row(page, w1) : '<div class="tq-empty">Nothing goes to post today.</div>'}</div><i class="ul-rule"></i>
+      <div style="width:${w2}px"><div class="tq-zh tm"><h3>Tomorrow</h3><span>${n2 < tm.length ? `the first ${n2} of ${tm.length}` : tm.length + ' to run'}</span></div>${row(tm.slice(0, n2), w2)}</div></div>`;
+  }
+  if (!page.length) return head(sub2, tail) + `<div class="tq-empty">${S.trackTimed ? 'None of your horses runs today.' : 'Nothing is entered and accepted right now.'}</div>`;
+  return head(sub2, tail) + `<div class="tq-line">${page.map((e, i) => `<i class="${e === nxt ? 'on' : ''}" style="left:${cwd / 2 + i * (cwd + gapx)}px"></i>`).join('')}</div>
+    <div class="tq-runs"${tall ? ` style="gap:${gapx}px"` : ''}>${page.map(slot).join('')}</div>`;
 }
 function resultsZone() {
   const n = FD.length, today = ymd(etNow());
@@ -6247,7 +6751,7 @@ function resultsZone() {
   if (!n) return head + '<div class="tq-empty">No results are waiting. When one of your horses has run, its card lands here face down.</div>';
   const r = FD[0], ranToday = S.results.filter(x => isDate(x.run_at) && x.run_at.slice(0, 10) === today), downToday = FD.filter(x => isDate(x.run_at) && x.run_at.slice(0, 10) === today).length;
   const backs = [12, 8, 4].slice(3 - Math.min(3, n - 1)).map((d, i) => `<div class="bk" style="left:${d}px;top:${d + 10}px"></div>`).join('');
-  if (isTall()) return head + tableResultsTall(r, n, backs, ranToday, downToday);
+  if (isTall() || UT.on) return head + tableResultsTall(r, n, backs, ranToday, downToday);
   return head + `<div class="tq-pile">${backs}
     <button type="button" class="tq-fd" data-go="results" aria-label="${n} result${n > 1 ? 's' : ''} face down. The next is ${esc(r.horse)}. Open Results."><span class="in"><span class="shoe">${SHOE}</span>
       <span class="band"><b>${esc(r.horse)}</b><span>${esc(resultLine(r))}</span></span><span class="ran">${ranText(r) ? 'RAN ' + esc(ranText(r).toUpperCase()) : ''}</span></span></button>
@@ -6265,7 +6769,7 @@ function tableResultsTall(r, n, backs, ranToday, downToday) {
   const fl = flipsToday().map(fin).filter(x => x.q), last = fl[fl.length - 1], known = fl.length && fl.every(x => x.f > 0), wins = fl.filter(x => x.f === 1).length;
   const lh = last && horseById(last.q.id), lf = lh ? face(lh).fig : null;
   const tally = fl.length ? (known ? `flipped today: ${wins} win${wins === 1 ? '' : 's'} from ${fl.length}` : `flipped today: ${fl.length}`) : ranToday.length ? `${ranToday.length - downToday} of ${ranToday.length} flipped` : 'none run today';
-  const rest = T6.row >= 440 ? FD.slice(1, 5) : [];
+  const rest = UT.on || T6.row >= 440 ? FD.slice(1, 5) : [];
   return `<div class="tq-pile">${backs}
     <button type="button" class="tq-fd" data-go="results" aria-label="${n} result${n > 1 ? 's' : ''} face down. The next is ${esc(r.horse)}. Open Results."><span class="in"><span class="shoe">${SHOE}</span>
       <span class="band"><b>${esc(r.horse)}</b><span>${esc(resultLine(r))}</span></span><span class="ran">${ranText(r) ? 'RAN ' + esc(ranText(r).toUpperCase()) : ''}</span></span></button>
@@ -6280,8 +6784,8 @@ function tableResultsTall(r, n, backs, ranToday, downToday) {
 const closeBig = e => { const c = String(e.close_run || '').split('/')[0].trim(); const d = DOW.find(x => x.slice(0, 2).toLowerCase() === c.slice(0, 2).toLowerCase()); return /^\d/.test(c) ? c : d || c || '?'; };
 function closesZone(b) {
   const cl = S.pending ? closingList() : null, today = cl ? cl.filter(e => closesToday(e)).length : 0;
-  const tall = isTall(), acc = S.entries ? S.entries.length : null;
-  const allw = `All entries${acc != null ? ': ' + acc + ' accepted' + (S.pending ? ', ' + S.pending.length + ' pending' : '') : ''} &#9654;`;
+  const tall = isTall() || UT.on, acc = S.entries ? S.entries.length : null;
+  const allw = `All entries${acc != null && !(UT.on && b[2] < 560) ? ': ' + acc + ' accepted' + (S.pending ? ', ' + S.pending.length + ' pending' : '') : ''} &#9654;`;
   // the tall deck: All entries sits in the zone's heading, and each row carries the horse's picture and Fig
   const head = `<div class="tq-zh"><h3>Closes soon</h3><span>${cl ? (cl.length ? (today ? today + ' today' : cl.length + ' pending') : 'nothing pending') : ''}</span>${tall ? `<span class="sp"></span><button type="button" class="tq-pill" data-go="races">${allw}</button>` : ''}</div>`;
   const all = tall ? '' : `<button type="button" class="tq-all" data-go="races">${allw}</button>`;
@@ -6302,7 +6806,7 @@ async function readPending() {                              // Closes soon: the 
 // horse has run since, because his record and his plan have changed. A read that fails leaves what was on screen.
 async function trackRead() {
   if (S.trBusy || !S.horses || !S.results) return;
-  const key = x => x.raceid + ':' + x.id, draw = () => { if (S.place === 'table' && !S.mat) { render(); fillCards(); } };
+  const key = x => x.raceid + ':' + x.id, draw = () => { if (S.place === 'table' && !matOver()) { if (S.mat) redrawTable(); else render(); fillCards(); } };
   S.trBusy = true; renderTable(); fillCards();
   const had = new Set(S.results.map(key)); let bad = '', ran = false;
   const [en, rs] = await Promise.all([api('/api/entries?which=P&fresh=1').catch(e => { bad = e.message; }), api('/api/results?fresh=1').catch(e => { bad = e.message; }), syncSeen()]);
@@ -6333,7 +6837,25 @@ function tableClick(ev) {
   if (t.dataset.tote) return toteClick(t.dataset.tote);
   if (t.dataset.go) return go(t.dataset.go);
 }
+// ---- the ultrawide table: drawn at full size, as wide as the place is. UT.on: drawn that way now (a window whose mat leaves
+// too little room gets the regular table). UT.big: room under the crawl for whole cards; a low window keeps the regular hand.
+const UT = { on: false, vw: 0, big: false, row: 476, row0: 476, H: 176, wheel: 588 };
+const tableWide = () => isUltra() && innerWidth - (dockOn() ? BC_DOCK : 0) >= 1560;
+const wheelBig = () => tableWide() && ($('#table').clientHeight || innerHeight - railH()) - CRAWL_H - UT.H - UT.row0 >= 430;
+function tableMode() { const on = tableWide(), big = wheelBig(), t = $('#table'); const same = on === UT.on && big === UT.big; UT.on = on; UT.big = big; t.classList.toggle('ul-t', on); t.classList.toggle('ul-w', big); return same; }
+new ResizeObserver(() => { const w = $('#table .scene').clientWidth; if (isUltra() && w && w !== UT.vw) layoutTable(); }).observe($('#table .scene'));   // the mat came or went and the width was read too early
+function redrawTable() { rail(); renderTable(); fitNames($('#table')); }
+// the week as seven tiles: the days your entries run. Pending ones are counted once they have been read; nothing is read for this.
+function weekTiles() {
+  if (!S.horses || !S.results || !S.entries) return '';
+  const today = ymd(etNow()), ran = new Set(S.results.map(r => r.raceid + ':' + r.id)), P = (S.pending || []).filter(e => horseById(e.id)), A = S.entries.filter(e => horseById(e.id) && !ran.has(e.raceid + ':' + e.id));
+  const aims = Object.keys(AIMS).filter(id => horseById(id)).map(aimOf);
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(today + 'T12:00:00'); d.setDate(d.getDate() + i); const k = ymd(d);
+    const a = A.filter(e => entDayOf(e) === k).length, p = P.filter(e => entDayOf(e) === k).length, m = aims.filter(x => x === k).length;
+    return `<button type="button" data-tote="week" title="Open the week in Races"><b>${a + p}</b><span><small>${DOW[d.getDay()].toUpperCase()} ${d.getDate()}</small><i>${p ? p + ' pending' : m ? m + ' aimed' : !i ? (a ? 'tonight' : 'no run') : a ? 'accepted' : 'room to aim'}</i></span></button>`; }).join('');
+}
 function renderTable() {
+  tableMode();
   const hs = S.horses ? S.horses.horses : [], ready = S.horses && S.results, B = tableBoxes();
   const cnt = g => hs.filter(h => need(h).g === g).length;
   const dk = (k, label, n, sub, w) => `<button type="button" class="tq-dk${w < 200 ? ' sm' : ''}" data-go="${k}" style="width:${w}px"><img src="/static/desk-${k}.jpg?v=2" alt="" decoding="async"><div><em>${label}</em><b>${n}</b><span>${sub}</span></div></button>`;
@@ -6345,11 +6867,12 @@ function renderTable() {
       ${dk('stable', 'STABLE', S.horses ? hs.length : '', ready ? `${cnt('ready')} ready` : '&nbsp;', B.desk[2])}
       ${dk('races', 'RACES', S.entries ? S.entries.length : '', S.pending ? S.pending.length + ' pending' : S.entries ? 'accepted' : '&nbsp;', B.desk[2])}
       ${dk('sires', 'BREEDING', BD.shares ? BD.shares.length : '', BD.shares ? (BD.shares.length === 1 ? 'share · the shed' : 'shares · the shed') : 'the shed', B.desk[2])}
-      ${dk('auctions', 'AUCTIONS', AU.lists.open ? AU.lists.open.auctions.length : '', AU.lists.open ? 'open lots' : 'the block', B.desk[2])}</div>
+      ${dk('auctions', 'AUCTIONS', AU.lists.open ? AU.lists.open.auctions.length : '', AU.lists.open ? 'open lots' : 'the block', B.desk[2])}</div>${B.week ? `<div class="ul-wk${B.week[2] < 1200 ? ' sm' : ''}" style="${box(B.week)}" role="group" aria-label="The week">${weekTiles()}</div>` : ''}
     <section class="tq-z" style="${box(B.res)}" aria-label="Results">${resultsZone()}</section>
     <section class="tq-z" style="${box(B.run)}" aria-label="Runs today">${runsZone(B.run)}</section>
-    <section class="tq-z${B.cls[2] > (isTall() ? 900 : 640) ? ' two' : ''}" style="${box(B.cls)}" aria-label="Closes soon">${closesZone(B.cls)}</section>`;
+    <section class="tq-z${B.cls[2] > (isTall() ? 900 : 640) ? ' two' : ''}${UT.on && B.cls[2] < 440 ? ' ul-nopic' : ''}" style="${box(B.cls)}" aria-label="Closes soon">${closesZone(B.cls)}</section>`;
   tw.onclick = tableClick;
+  if (S.mat && dockable()) $$('[data-mat],[data-cs]', tw).forEach(b => b.classList.toggle('onmat', (b.dataset.mat || b.dataset.cs) === S.mat.id));
   renderTote(); renderCrawl();
   renderHand();
 }
@@ -6374,7 +6897,7 @@ function renderTote() {
 }
 function toteClick(k) {
   const needs = handList().filter(x => x.needs);
-  if (k === 'results') go('results'); else if (k === 'runs') go('races');
+  if (k === 'results') go('results'); else if (k === 'runs') go('races'); else if (k === 'week') { RV.view = 'week'; RV.wk = 0; go('races'); }
   else if (k === 'needs') { if (needs.length) openMat(needs[0].h.id, 'hand'); }
   else if (!S.pending) readPending(); else closesBox();
 }
@@ -6405,7 +6928,7 @@ function renderCrawl() {
   box.hidden = !on; tbl.classList.toggle('crawled', on);
   box.innerHTML = on ? `<b>THE CRAWL</b><div>${items.length ? '' : '<span class="cw" style="cursor:default"><span>Nothing new yet.</span></span>'}${items.map(x => `<button type="button" class="cw cw-${x[0]}" data-cw="${x[0]}"${x[3] ? ` data-id="${esc(x[3])}"` : ''}><i>${esc(x[1])}</i><span>${esc(x[2])}</span></button>`).join('')}</div>` : '';
   $$('#crawl [data-cw]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.cw; if (k === 'rez') rezBox(); else if (k === 'yap') yapBox(); else if (k === 'post') openMat(b.dataset.id, 'table'); else closesBox(); });
-  if (was !== on && S.place === 'table' && !S.mat) layoutTable();   // the scene under it just changed height
+  if (was !== on && S.place === 'table' && !matOver()) layoutTable();   // the scene under it just changed height
 }
 // A stable this big or bigger builds only the cards on screen, and reads horse cards only for what is on screen
 const BIG = 200;
@@ -6414,7 +6937,7 @@ const HAND_GROUPED = true;                                  // the wheel's three
 // the tag over a card in the wheel: what it needs, and for a card that needs you how long since its race
 const slotShort = x => x.needs && x.grp && !/\bdays?\b/.test(x.n.short) ? x.n.short + (x.d >= 0 ? ' · ' + x.d + (x.d === 1 ? ' day' : ' days') : ' · no race yet') : x.n.short;
 const slotHTML = x => `<button type="button" class="pick slot${x.gfirst ? ' gfirst' : ''}" data-hid="${esc(x.h.id)}" data-tag="${esc(x.n.tag)}" data-short="${esc(slotShort(x))}"${x.gfirst ? ` data-grp="${esc(x.gfirst)}"` : ''} aria-label="${esc(x.h.name)}: ${esc(x.n.tag.toLowerCase())}">${x.needs && x.grp ? `<span class="sdays" aria-hidden="true">${x.d >= 0 ? x.d + (x.d === 1 ? ' day' : ' days') : 'no race yet'}</span>` : ''}${hcHTML(x.h, { w: 204, reason: slotShort(x) })}</button>`;
-function wireSlots() { $$('#hand .slot').forEach(b => { if (b.onclick) return; b.onclick = e => { e.stopPropagation(); if (S.stand === b.dataset.hid) openMat(b.dataset.hid, 'hand'); else { S.stand = b.dataset.hid; layoutTable(); fillCards(); } }; }); }
+function wireSlots() { $$('#hand .slot').forEach(b => { if (b.onclick) return; b.onclick = e => { e.stopPropagation(); if (S.stand === b.dataset.hid || dockable()) openMat(b.dataset.hid, 'hand'); /* where the mat docks, one press puts him on it */ else { S.stand = b.dataset.hid; layoutTable(); fillCards(); } }; }); }
 // the hand's cards for the window [from, from + per): a small stable has them all built; a big one builds the window only
 function handSlots(from, per) {
   const items = S.handItems || [], hand = $('#hand');
@@ -6435,7 +6958,7 @@ function renderHand() {
   wireSlots();
   const sk = skipIds().length, n = list.length, nn = list.filter(x => x.needs).length;
   const GN = { 'READY, NO ENTRY': 'Ready, no entry', 'NEEDS TRAINING': 'Needs training', 'CAN LEAVE FARM': 'Can leave farm' };
-  if (isTall()) $('#handlbl').innerHTML = ready && n ? `<div class="tl-wh${groups.length > 3 ? ' c4' : ''}"><b>${nn}</b><em>${nn ? `NEED${nn > 1 ? '' : 'S'} YOU` : 'nothing needs you'}</em>${groups.map(g => `<button type="button" class="hg g${{ 'NEEDS TRAINING': 1, 'CAN LEAVE FARM': 2 }[g[0]] || 0}" data-hg="${esc(g[2])}" title="Bring the first of them into view"><u>${g[1]}</u><i>${GN[g[0]] || (g[0] === 'SHARP, NEEDS RACE' ? 'Sharp, needs race' : esc(g[0]))}</i></button>`).join('')}<span class="sp"></span><span class="tl-pg" id="handpos"></span></div>
+  if (isTall() || UT.big) $('#handlbl').innerHTML = ready && n ? `<div class="tl-wh${groups.length > 3 ? ' c4' : ''}"><b>${nn}</b><em>${nn ? `NEED${nn > 1 ? '' : 'S'} YOU` : 'nothing needs you'}</em>${groups.map(g => `<button type="button" class="hg g${{ 'NEEDS TRAINING': 1, 'CAN LEAVE FARM': 2 }[g[0]] || 0}" data-hg="${esc(g[2])}" title="Bring the first of them into view"><u>${g[1]}</u><i>${GN[g[0]] || (g[0] === 'SHARP, NEEDS RACE' ? 'Sharp, needs race' : esc(g[0]))}</i></button>`).join('')}${UT.big ? `<span class="ul-say">${S.mat ? '<b>Press a card</b> and it is on the mat.' : '<b>Press a card</b> and the mat opens on the right.'} The mouse wheel turns it.</span>` : ''}<span class="sp"></span><span class="tl-pg" id="handpos"></span></div>
     <p class="tl-wf"><b>The mouse wheel turns it.</b> ${groups.length ? 'In a group: longest since a race first. ' : ''}Click a card to lift it.</p>` : '';
   else $('#handlbl').innerHTML = ready && n ? `<b>${nn}</b><em class="full">${nn ? `NEED${nn > 1 ? '' : 'S'} YOU` : 'nothing needs you'}</em><span class="full">${groups.map(g => `<button type="button" class="hg g${{ 'NEEDS TRAINING': 1, 'CAN LEAVE FARM': 2 }[g[0]] || 0}" data-hg="${esc(g[2])}" title="Bring the first of them into view"><u>${g[1]}</u>${GN[g[0]] || esc(g[0])}</button>`).join('')}
     ${groups.length ? 'In a group: longest since a race first.<br>' : ''}<span id="handpos"></span></span><span class="mini">need you</span>` : '';
@@ -6462,7 +6985,7 @@ function handScroll(by) {
 let handWheel = 0;
 function wireHand() {
   const onWheel = e => {
-    if (S.place !== 'table' || S.mat || MODALS.length) return;
+    if (S.place !== 'table' || matOver() || MODALS.length) return;
     const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (!d || !(S.handN > S.handPer)) return;
     e.preventDefault();
@@ -6487,19 +7010,24 @@ function layoutTall(vw, vh, cw, ch) {
   $('#handempty').style.top = lapTop + 'px';
   const hl = $('#handlbl'); hl.style.top = lapTop + 'px'; hl.style.bottom = '0'; hl.classList.remove('narrow');
   // whole cards, 280 wide. 8 fit a 1080 window with the three group spines; a wider window takes one more for every 91 px
-  const hw = T6.card, hh = hw * 1.4, n = (S.handItems || []).length;
-  const fitN = Math.max(2, Math.floor((vw - 12 - hw - 3 * T6.spine) / T6.pitch) + 1), scroll = n > fitN;
+  return hangWheel(vw, vh, lapTop, { card: T6.card, spine: T6.spine, pitch: T6.pitch, top: 104, drop: 64, tilt: 9 });
+}
+// Whole cards on an arc, with room for a gold spine before each group. o: the card's width, the spine's, the least from one
+// card to the next, where the middle card hangs under the crawl, how far the ends drop, and the tilt from end to end.
+function hangWheel(vw, vh, lapTop, o) {
+  const hw = o.card, hh = hw * 1.4, n = (S.handItems || []).length;
+  const fitN = Math.max(2, Math.floor((vw - 12 - hw - 3 * o.spine) / o.pitch) + 1), scroll = n > fitN;
   const per = scroll ? fitN : n, off = S.handOff = scroll ? clamp(0, S.handOff || 0, n - per) : 0;
   S.handPer = per; S.handN = n;
   const slots = handSlots(off, per), from = n < BIG ? 0 : off;
   const vis = slots.map((el, k) => { const i = k + from - off; return i >= 0 && i < per ? el : null; });
   const ns = vis.filter(el => el && el.classList.contains('gfirst')).length;   // group spines in view: each takes 50 px before its card
-  const L = 14, gap = per > 1 ? Math.min(hw + 14, (vw - L - hw - ns * T6.spine) / (per - 1)) : 0, span = (per - 1) * gap + hw + ns * T6.spine;
+  const L = 14, gap = per > 1 ? Math.min(hw + 14, (vw - L - hw - ns * o.spine) / (per - 1)) : 0, span = (per - 1) * gap + hw + ns * o.spine;
   const x0 = Math.max(L, (vw - span) / 2);
   $('#hand').style.setProperty('--hs', Math.round(Math.max(0, hw - 2 * gap + 48)) + 'px');
   const hp = $('#handpos'); if (hp) hp.textContent = scroll ? `${off + 1} to ${off + per} of ${n}` : '';
   const pv = $('#handprev'), nx = $('#handnext');
-  pv.hidden = nx.hidden = !scroll || !!S.mat || S.place !== 'table';
+  pv.hidden = nx.hidden = !scroll || matOver() || S.place !== 'table';
   if (scroll && hp) {                                          // the arrows sit either side of the count, in the wheel's head row
     pv.style.left = (hp.offsetLeft - 52) + 'px'; nx.style.left = (hp.offsetLeft + hp.offsetWidth + 8) + 'px'; pv.style.top = nx.style.top = (lapTop + 18) + 'px';
     pv.disabled = off === 0; nx.disabled = off >= n - per;
@@ -6508,24 +7036,37 @@ function layoutTall(vw, vh, cw, ch) {
   let plate = null, sp = 0;
   vis.forEach((el, k) => {
     if (!el) { const x = slots[k]; x.hidden = true; x.classList.remove('up', 'kb'); return; }
-    const i = k + from - off; el.hidden = false;
+    const i = k + from - off; el.hidden = false; el.classList.toggle('onmat', !!S.mat && el.dataset.hid === S.mat.id);
     if (el.classList.contains('gfirst')) sp++;
     const t = per > 1 ? i / (per - 1) - 0.5 : 0, up = el.dataset.hid === S.stand, card = el.querySelector('.hc'), tag = el.querySelector('.reason');
-    const left = x0 + i * gap + sp * T6.spine, top = lapTop + 104 + t * t * 64;   // the arc: the middle cards hang highest
+    const left = x0 + i * gap + sp * o.spine, top = lapTop + o.top + t * t * o.drop;   // the arc: the middle cards hang highest
     el.classList.toggle('up', up); el.classList.remove('tagged'); el.classList.toggle('kb', !!S.handKey && el.dataset.hid === S.handKey);
     el.setAttribute('aria-pressed', up ? 'true' : 'false');
     if (tag) tag.textContent = up ? el.dataset.tag : el.dataset.short;
     card.style.setProperty('--w', hw + 'px'); card.dataset.w = hw;
     if (up) {
-      const ul = clamp(8, left, vw - hw - 22), ut = lapTop + 92;
+      const ul = clamp(8, left, vw - hw - 22), ut = lapTop + o.top - 12;
       el.style.left = ul + 'px'; el.style.bottom = (vh - ut - hh) + 'px'; el.style.transform = 'none'; el.style.zIndex = 40;
       plate = { left: ul, top: ut };
     } else {
       el.style.left = left + 'px'; el.style.bottom = (vh - top - hh) + 'px';
-      el.style.transform = `rotate(${(t * Math.min(9, 2 + per)).toFixed(2)}deg)`; el.style.zIndex = i + 1;
+      el.style.transform = `rotate(${(t * Math.min(o.tilt, 2 + per)).toFixed(2)}deg)`; el.style.zIndex = i + 1;
     }
   });
   return { plate, fw: hw };
+}
+// The ultrawide table. Returns its height for the regular hand, or null when it has hung the wheel itself.
+function layoutUltra(vw, vh, cw, ch) {
+  const row = UT.big ? clamp(UT.row0, vh - ch - UT.wheel - UT.H, 572) : UT.row0;
+  if (vw !== TW || TALL || row !== UT.row) { TW = vw; TALL = false; UT.row = row; renderTable(); return null; }
+  const H = row + UT.H, tw = $('#tw');
+  tw.style.width = vw + 'px'; tw.style.height = H + 'px'; tw.style.marginLeft = (-vw / 2) + 'px'; tw.style.transform = 'none';
+  if (!UT.big) return H;
+  if (cw) { cw.style.top = H + 'px'; cw.classList.toggle('under', !!S.stand); }
+  const lapTop = H + ch, hl = $('#handlbl'); $('#lap').style.top = $('#handempty').style.top = hl.style.top = lapTop + 'px'; hl.style.bottom = '0'; hl.classList.remove('narrow');
+  const card = clamp(270, Math.floor((vh - lapTop - 174) / 1.4), 340); $('#hand').style.setProperty('--card-w', card + 'px');
+  const t = hangWheel(vw, vh, lapTop, { card, spine: 50, pitch: Math.round(card * .625), top: 110, drop: 184, tilt: 8 });
+  standPlate(t.plate, t.fw, vw, vh); return null;
 }
 const TABLE_H = 652;                                         // design height of the wide table, felt included, down to the crawl
 // the tall table (tune with tests/tall_table_check.py): a narrow, deep window stacks the zones
@@ -6538,15 +7079,17 @@ function layoutTable() {
   let cw = $('#crawl'); if (cw && S.horses && S.results && cw.hidden === crawlRoom()) renderCrawl();   // the window grew or shrank past the crawl's room
   const ch = cw && !cw.hidden ? CRAWL_H : 0;
   if (isTall()) { const t = layoutTall(vw, vh, cw, ch); if (t) standPlate(t.plate, t.fw, vw, vh); return; }
+  UT.vw = vw; if (!tableMode()) { renderTable(); return; }               // it no longer fits, or fits now
+  let uH = 0; if (UT.on) { uH = layoutUltra(vw, vh, cw, ch); if (!uH) return; }
   const hw0 = clamp(150, vw * 0.106, 204), availH = vh - ch - Math.min(hw0 * 1.4 * 0.74, 200) + 26;
   // a tall window (more than 0.62 of its width free above the hand) gets the deep table, zones stacked, width picked to fit
   const tall = availH / vw > TALL_AT, availT = vh - ch - hw0 * 1.4 * 0.95 + 26;
   const want = tall ? Math.round(clamp(TALL_MIN_W, TALL_H * vw / availT, 1920) / 10) * 10
     : vw < 1800 ? clamp(1500, Math.round(vw * 1.17 / 10) * 10, 1920)          // a smaller window gets a narrower table, so its words stay bigger
     : (r => r > 1920 * 1.08 ? Math.round(clamp(1920, r * 0.96, 3400) / 10) * 10 : 1920)(vw / clamp(0.3, availH / TABLE_H, 1.25));
-  if (want !== TW || tall !== TALL) { TW = want; TALL = tall; renderTable(); return; }   // renderTable lays the table out again
-  const H = TALL ? TALL_H : TABLE_H;
-  const k = clamp(0.3, Math.min(vw / TW, (TALL ? availT : availH) / H), TALL ? 1.3 : 1.25);
+  if (!uH && (want !== TW || tall !== TALL)) { TW = want; TALL = tall; renderTable(); return; }   // renderTable lays the table out again
+  const H = uH || (TALL ? TALL_H : TABLE_H);
+  const k = uH ? 1 : clamp(0.3, Math.min(vw / TW, (TALL ? availT : availH) / H), TALL ? 1.3 : 1.25);
   const tw = $('#tw'); tw.style.width = TW + 'px'; tw.style.height = H + 'px'; tw.style.marginLeft = (-TW / 2) + 'px'; tw.style.transform = `scale(${k})`;
   if (cw) { cw.style.top = Math.round(H * k) + 'px'; cw.classList.toggle('under', !!S.stand); }
   const lapTop = H * k + ch, lap = vh - lapTop; $('#lap').style.top = lapTop + 'px';
@@ -6567,7 +7110,7 @@ function layoutTable() {
   $('#hand').style.setProperty('--hs', Math.round(Math.max(0, hw - 2 * gap + 48)) + 'px');
   const hp = $('#handpos'); if (hp) hp.textContent = scroll ? `Showing ${off + 1}–${off + per} of ${n}. ` : '';
   const pv = $('#handprev'), nx = $('#handnext');
-  pv.hidden = nx.hidden = !scroll || !!S.mat || S.place !== 'table';
+  pv.hidden = nx.hidden = !scroll || matOver() || S.place !== 'table';
   if (scroll) {
     const ay = Math.round(lapTop + 28 + Math.min(hh, vh - lapTop - 28) / 2 - 26);   // beside the middle of the cards, which hang from the crawl
     pv.style.left = (x0 - 50) + 'px'; nx.style.left = (x0 + span + 8 + Math.round(hw * 0.12)) + 'px'; pv.style.top = nx.style.top = ay + 'px';
@@ -6581,6 +7124,7 @@ function layoutTable() {
   slots.forEach((el, k) => {
     const i = k + from - off, show = i >= 0 && i < per;
     el.hidden = !show; if (!show) { el.classList.remove('up', 'kb'); return; }
+    el.classList.toggle('onmat', !!S.mat && el.dataset.hid === S.mat.id);
     const t = per > 1 ? i / (per - 1) - 0.5 : 0, up = el.dataset.hid === S.stand, card = el.querySelector('.hc'), tag = el.querySelector('.reason');
     el.classList.toggle('up', up); el.classList.toggle('tagged', gap >= 150); el.classList.toggle('kb', !!S.handKey && el.dataset.hid === S.handKey);
     el.setAttribute('aria-pressed', up ? 'true' : 'false');
@@ -6831,15 +7375,18 @@ async function flip(r) {
 // ---------- a horse on the mat
 async function openMat(id, from, order) {
   const h = horseById(id); if (!h) return;
+  const dock = dockable(), was = dock ? S.mat : null;
+  if (was && was.id === id && !was.err && !order) return;     // docked, and he is on it already
+  if (dock) dockFold(false);
   const t = performance.now();
   const fr = from || S.place;
   // the rack's order is kept from when it was opened, so a horse that moves group after a training date stays in the run
   // from anywhere else it is the hand as it stands now, with the cards that need you marked, so Next horse and the row of next horses stay put
   const prev = S.mat && order && S.mat.order === order ? S.mat : null;
   if (!order) order = fr === 'stable' ? rackList().filter(it => it.h).map(it => it.h.id) : handList().map(x => x.h.id);
-  S.mat = { id, from: fr, order: order || null, need0: prev ? prev.need0 : new Set(handList().filter(x => x.needs).map(x => x.h.id)), tab: prev ? prev.tab : null, page: S.pages[id] || null, err: '', spread: null, mode: 'search', pick: null, sf: 'all' };
+  S.mat = { id, from: fr, order: order || null, need0: prev ? prev.need0 : new Set(handList().filter(x => x.needs).map(x => x.h.id)), tab: prev ? prev.tab : was ? was.tab : null, page: S.pages[id] || null, err: '', spread: null, mode: 'search', pick: null, sf: 'all' };
   S.stand = null; S.lift = null;
-  render();
+  render(); if (dock && S.place === 'table') handReveal(id);
   if (h.plan === 'entered') loadPending();
   if (!S.mat.page) {
     try { const p = await api('/api/horse?id=' + encodeURIComponent(id)); S.pages[id] = p; S.cards[id] = cardFromPage(h, p); if (S.mat && S.mat.id === id) S.mat.page = p; }
@@ -6851,9 +7398,17 @@ async function openMat(id, from, order) {
   // No races are dealt on their own: the Race Finder is read only when Find race is pressed (fewer calls to the game)
 }
 function closeMat() { if (!S.mat) return; S.mat = null; render(); }
+function foldMat() { if (dockable()) { if (S.place !== 'table') dockFold(true); S.mat = null; render(); fillCards(); } else closeMat(); }   // Fold away, Back and Escape. The Table has no mat until a card is pressed, so folding there is not remembered for the other places.
+// the docked mat with no horse on it: nothing is read until one is pressed
+function renderDock() {
+  const box = $('#mat'); box.dataset.id = '';
+  box.innerHTML = `<div class="mat"><div class="crumb"><b>ON THE MAT</b><span class="sp"></span><button type="button" class="btn" id="matBack">Fold away</button></div>
+    <div class="ul-none">${SHOE}<b>PRESS A HORSE</b><span>The mat follows whatever you press. Nothing is read until then.</span></div></div>`;
+  $('#matBack').onclick = foldMat;
+}
 async function deal(mode) {
   const m = S.mat; if (!m || !m.page || (m.spread && m.spread.busy)) return;
-  m.mode = mode; m.spread = { busy: true }; m.pick = null; m.face = null; m.pg = 0; renderMat();
+  m.mode = mode; if (dockable()) m.tab = 'spread'; m.spread = { busy: true }; m.pick = null; m.face = null; m.pg = 0; renderMat();
   let out; const t = performance.now();
   try { out = await api('/api/search', { id: m.id, mode, settings: rfClean(S.rfs[m.id] || m.page.rafi) }); } catch (e) { out = { error: e.message, races: [] }; }
   if (S.mat !== m) return;
@@ -6990,6 +7545,10 @@ function matRun(m, h) {
   return { ids, at, next, state, label: m.from === 'stable' ? 'IN THE RACK' : mine ? 'IN HAND' : 'IN THE DECK' };
 }
 function matCrumb(m, h, run, why, vw) {
+  if (dockable()) { const skp = skipToday(h.id);              // docked: what you came from is right beside it, so no queue of horses here
+    return `<b>ON THE MAT</b>${run ? `<span class="cr-n"><small>${run.label}</small>${run.at + 1} of ${run.ids.length}</span>` : ''}<span class="ul-why">${esc(why || 'follows whatever you press')}</span><span class="sp"></span>
+      <button type="button" class="btn" id="matBack" title="Put the mat away. Press a horse and it is back.">Fold away</button>${run ? `<button type="button" class="btn" id="matSkip" aria-pressed="${skp}" title="${skp ? 'Take the skip off ' + esc(h.name) : 'Mark ' + esc(h.name) + ' as skipped until tomorrow. Next horse passes ' + pronoun(h) + ' by. Nothing is sent to the site.'}">${skp ? 'Skipped today &middot; undo' : 'Skip for today'}</button>
+      ${run.next ? `<button type="button" class="btn nx" id="matNext" title="${esc(horseById(run.next).name)}">Next horse &#9654;</button>` : ''}` : ''}`; }
   const back = `<button type="button" class="btn" id="matBack">&#9664; ${m.from === 'stable' ? 'Rack' : m.from === 'results' ? 'Results' : m.from === 'races' ? 'Races' : m.from === 'table' || m.from === 'hand' ? 'Table' : 'Back'}</button><b>ON THE MAT</b>`;
   if (!run) return back + `<span>${esc(why)}</span><span style="flex:1"></span>`;
   const n = Math.max(1, Math.min(run.ids.length, isTall() ? 4 : Math.floor((vw - 900) / 176))), a = clamp(0, run.at - (n > 3 ? 2 : n > 1 ? 1 : 0), Math.max(0, run.ids.length - n));
@@ -7022,7 +7581,7 @@ function bloodHTML(h, f, page) {
 function wireMatCard(h) {
   $$('#mat .s-card [data-sire]').forEach(b => b.onclick = () => openSire(b.dataset.sire, b.dataset.line || 'S', { name: h.name, role: (BIG3.find(x => x[2] === b.dataset.line) || BIG3[0])[1] }));
   const s = $('#mat .s-card [data-act=site]'); if (s) s.onclick = () => openSiteCard(h.id, h.name);
-  if (isTall() && S.mat && S.mat.id === h.id) wireMatActs(S.mat, h);   // the jobs sit on the card's plan strip there
+  if (matStack() && S.mat && S.mat.id === h.id) wireMatActs(S.mat, h);   // the jobs sit on the card's plan strip there
 }
 // the jobs for this horse: the ones used most first, the rest under More. The wide layout has them beside Find race,
 // the tall deck on the card's plan strip.
@@ -7059,7 +7618,7 @@ function matCardHTML(h, f, page, o) {
   const chips = f.sealed ? ['badges held until you flip'] : (h.badges || []).map(b => b.title).filter(t => t && !/offspring/i.test(t)).slice(0, 3);
   const own = page ? [page.owner ? 'owner ' + page.owner + (page.breeder && page.breeder === page.owner ? ' and breeder' : '') : '', page.breeder && page.breeder !== page.owner ? 'breeder ' + page.breeder : ''].filter(Boolean).join(' · ') : '';
   const days = f.days != null && !f.sealed ? f.days + (f.days === 1 ? ' day' : ' days') + ' since race' : '';
-  const tall = isTall(), jobs = tall && S.mat && S.mat.id === h.id ? matJobs(S.mat, h) : null;
+  const tall = matStack(), jobs = tall && S.mat && S.mat.id === h.id ? matJobs(S.mat, h) : null;
   return `<div class="hc wide${o.stack ? ' stack' : ''}${frame ? ' cls-' + frame : ''}${farm ? ' farm' : ''}${f.sealed ? ' sealed' : ''}${f.foil ? ' ' + f.foil.cls : ''}${cc ? ' cnd' : ''}" style="--w:${o.w}px${cc ? ';--cc:' + cc : ''}" data-card="${esc(h.id)}" data-w="${o.w}">
     <div class="hc-in">
       <div class="art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color || (page && page.color)), false, h.id)}${figHTML(f)}${o.noLists ? '' : listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}
@@ -7100,18 +7659,18 @@ function rcHTML(x, w) {
   const cr = String(r.close_run || '').split('/'), cl = cr.length === 2 ? cr[0].trim() : String(r.close_run || '').trim(), today = closesToday(r);
   const tp = Number(raceTrv(r)) || 0, otp = parseInt(r.otp, 10) || 0;
   const who = [r.sex ? 'sex ' + r.sex : '', r.age ? 'age ' + r.age : ''].filter(Boolean).join(' · ');
-  const extra = [who && !isTall() ? `<span class="sx">${esc(who)}</span>` : '', tp ? esc(raceTrv(r)) + ' travel pts' : '', otp ? 'off-track ' + otp + '%' : ''].filter(Boolean);
+  const extra = [who && !matStack() ? `<span class="sx">${esc(who)}</span>` : '', tp ? esc(raceTrv(r)) + ' travel pts' : '', otp ? 'off-track ' + otp + '%' : ''].filter(Boolean);
   if (t === 'S') extra.push('<span title="Starter: no claims. For horses that ran for this claiming price in the last 6 months.">Starter: no claims</span>');
   else if (r.enter && r.enter.claim === 'Y') extra.push('<span class="wn">Claiming race: can be claimed</span>');
   if (r.needs_password) extra.push('<span class="wn">Needs a race password</span>');
-  const xs = isTall() ? extra.filter(q => q.includes('class="wn"')).concat(extra.filter(q => !q.includes('class="wn"'))) : extra;   // the tall slip has less room for these: warnings first
+  const xs = matStack() ? extra.filter(q => q.includes('class="wn"')).concat(extra.filter(q => !q.includes('class="wn"'))) : extra;   // the tall slip has less room for these: warnings first
   const CW = { 'up from last': '&#9650; class', 'down from last': '&#9660; class', 'same as last': '= class' };
   return `<div class="rc rslip ${sk ? 's-' + sk : ''}${x.ent ? ' ent' : ''}">
     <div class="sl-l"><b>${esc(r.track)}</b><span>${sk ? sk.toUpperCase() : esc(r.surface)}</span><small>${esc(dayName(r.date) || r.date)}</small></div>
-    <div class="sl-b"><div class="sl-t"><h4 title="${esc(title)}">${esc(title)}</h4>${isTall() && who ? `<span class="sl-w">${esc(who)}</span>` : ''}${x.ent ? `<span class="sl-ent">${entAcc(x.r.raceid) ? 'ENTERED' : 'ENTERED · PENDING'}</span>` : ''}${cl ? `<span class="sl-cl${today ? ' today' : ''}">${cr.length === 2 ? 'closes ' : ''}${esc(cl)}</span>` : ''}</div>
+    <div class="sl-b"><div class="sl-t"><h4 title="${esc(title)}">${esc(title)}</h4>${matStack() && who ? `<span class="sl-w">${esc(who)}</span>` : ''}${x.ent ? `<span class="sl-ent">${entAcc(x.r.raceid) ? 'ENTERED' : 'ENTERED · PENDING'}</span>` : ''}${cl ? `<span class="sl-cl${today ? ' today' : ''}">${cr.length === 2 ? 'closes ' : ''}${esc(cl)}</span>` : ''}</div>
       <div class="sl-n"><div><small>TRIP</small><b>${esc(r.dist)}f</b></div>${d.Purse ? `<div><small>PURSE</small><b>$${esc(d.Purse)}</b></div>` : ''}<div><small>IN</small><b>${esc(r.entries)}</b></div><div class="ep"><small>EPnt</small><b>${esc(raceEpnt(r))}</b></div></div>
-      <div class="sl-x"${isTall() ? ` title="${xs.join(' · ').replace(/<[^>]+>/g, '')}"` : ''}>${xs.join(' · ')}</div>
-      <div class="fit">${x.fit.map(q => `<div class="${q[0]}" title="${esc(q[1] + ': ' + q[2])}"><i aria-hidden="true">${q[0] === 'y' ? '&#10003;' : q[0] === 'n' ? '&#10007;' : '&#9679;'}</i><span class="vh">${q[0] === 'y' ? 'fits' : q[0] === 'n' ? 'does not fit' : 'no call'}:</span>${q[1] === 'Class' && CW[q[2]] ? `<span>${CW[q[2]]}</span><span class="vh"> ${esc(q[2])}</span>` : `<span>${esc(q[1])}</span> <small>${esc(isTall() ? String(q[2]).replace(/, \d+ starts?$/, '') : q[2])}</small>`}</div>`).join('')}</div>
+      <div class="sl-x"${matStack() ? ` title="${xs.join(' · ').replace(/<[^>]+>/g, '')}"` : ''}>${xs.join(' · ')}</div>
+      <div class="fit">${x.fit.map(q => `<div class="${q[0]}" title="${esc(q[1] + ': ' + q[2])}"><i aria-hidden="true">${q[0] === 'y' ? '&#10003;' : q[0] === 'n' ? '&#10007;' : '&#9679;'}</i><span class="vh">${q[0] === 'y' ? 'fits' : q[0] === 'n' ? 'does not fit' : 'no call'}:</span>${q[1] === 'Class' && CW[q[2]] ? `<span>${CW[q[2]]}</span><span class="vh"> ${esc(q[2])}</span>` : `<span>${esc(q[1])}</span> <small>${esc(matStack() ? String(q[2]).replace(/, \d+ starts?$/, '') : q[2])}</small>`}</div>`).join('')}</div>
     </div>
   </div>`;
 }
@@ -7140,7 +7699,7 @@ function hwFit(m, h, f, page, open) {
     return [esc(NAME[c] || c), `${rows.length}-${fin(1)}-${fin(2)}-${fin(3)}`, best(rows), RF_TYPES.some(q => q[0] === c) ? (cur.racetypes || []).includes(c) : null];
   });
   const wins = f.sealed ? [] : [...String((page.stats || {})['Wins Within'] || '').matchAll(/([^:,]+):\s*(\d+)/g)].map(q => [q[1].trim(), q[2]]);
-  if (isTall()) {                                            // one table in three parts; wins-in and the last race are on the card above
+  if (matStack()) {                                          // one table in three parts; wins-in and the last race are on the card above
     const part = (head, rows) => `<tbody><tr class="hd"><th scope="col">${head}</th><th scope="col">Record</th><th scope="col">Best Fig</th><th scope="col">Set</th></tr>${rows.map(x => `<tr><th scope="row">${x[0]}</th><td class="rcd">${x[1]}</td><td class="fg">${x[2]}</td>${io(x[3])}</tr>`).join('')}</tbody>`;
     return `<div class="rfp"><h5>HOW ${pronoun(h) === 'her' ? 'SHE' : 'HE'} FITS THEM <small>${open.length} watched start${open.length === 1 ? '' : 's'}${has ? ' · IN = inside the settings' : ''}</small></h5>
       <table class="tl-fit">${part('BY SURFACE', surf)}${part('BY TRIP', trip)}${types.length ? part('BY RACE TYPE', types) : ''}</table>${types.length ? '' : '<p class="hw-note">No watched starts yet.</p>'}</div>`;
@@ -7159,7 +7718,7 @@ function hwRafi(m, page, h, f, open) {
   const was = (...k) => k.some(x => diff.has(x)) ? `<em>saved: ${esc(k.filter(x => x in saved).map(x => rfShow(x, saved[x])).join(' to '))}</em>` : '';
   const pill = (on, t) => `<span class="${on ? '' : 'off'}">${esc(t)}</span>`;
   const row = (name, body, ...k) => `<small>${esc(name)}</small><div${ed(...k)}>${body}${was(...k)}</div>`;
-  const rng = (a, b, fmt) => `<b>${esc(fmt(cur[a]))}</b><i>to</i><b>${esc(fmt(cur[b]))}</b>`, tall = isTall();
+  const rng = (a, b, fmt) => `<b>${esc(fmt(cur[a]))}</b><i>to</i><b>${esc(fmt(cur[b]))}</b>`, tall = matStack();
   const rows = [
     row(RF_NAMES.surfaces, [['D', 'Dirt'], ['T', 'Turf'], ['P', 'Poly']].map(x => pill(String(cur.surfaces || '').includes(x[0]), x[1])).join(''), 'surfaces'),
     row(RF_NAMES.racetypes, RF_TYPES.filter(t => (cur.racetypes || []).includes(t[0])).map(t => pill(true, t[1])).join('') || pill(false, 'none'), 'racetypes'),
@@ -7177,7 +7736,7 @@ function hwRafi(m, page, h, f, open) {
 function hwPPtop(open, f) {
   const rows = open.filter(x => num(x.speed) != null);
   if (rows.length < 2) return '';
-  if (isTall()) {                                            // up to nine bars, the trip under each, then the read in four tiles
+  if (matStack()) {                                          // up to nine bars, the trip under each, then the read in four tiles
     const pts = rows.slice(0, 9).reverse(), v = pts.map(x => num(x.speed)), hi = Math.max(...v), lo = Math.min(...v), all = rows.map(x => num(x.speed)), l = all.slice(0, FIG_RACES);
     const tile = (lab, b, c) => `<div><small>${lab}</small><b class="${c || ''}">${b}</b></div>`;
     return `<div class="tl-pt"><div class="tl-bars">${pts.map((x, i) => `<div><b${v[i] === hi ? ' class="top"' : ''}>${v[i].toFixed(1)}</b><i class="s-${SURFKEY(x.Surf)}${v[i] === hi ? ' top' : ''}" style="height:${Math.round(25 + (hi > lo ? (v[i] - lo) / (hi - lo) : 1) * 55)}px"></i><small>${esc(shortDate(x.Date) || x.Date)}<br>${esc(x.Trk)} ${esc(x.Dst)}f</small></div>`).join('')}</div>
@@ -7232,13 +7791,14 @@ function pedTall(page, h) {
 }
 // d: what renderMat has worked out already (the deal, the pills, the slips, the Enter bar). Ten races a page, two across.
 function matDeck(m, h, page, d) {
+  if (d.dock && m.tab === 'ped') return `<div class="tl-body">${pedTall(page, h)}</div>`;
   if (m.foreign) return `<div class="tl-dh"><b class="t">LOOKING ONLY</b><span class="s">${m.lot ? 'auction lot ' + esc(m.lot.aucid) : 'from the site\'s Horse Search'}</span></div><div class="tl-body"><div class="tl-look">${d.right}</div>${page ? pedTall(page, h) : ''}</div>`;
   if (!page) return '';
-  const sp = m.spread, dealt = sp && !sp.busy, face = m.face || (sp ? 'spread' : 'ped'), H = pronoun(h) === 'her' ? 'Her' : 'His', en = entryOf(h.id), n = d.list.length;
+  const sp = m.spread, dealt = sp && !sp.busy, face = d.dock ? 'spread' : m.face || (sp ? 'spread' : 'ped'), H = pronoun(h) === 'her' ? 'Her' : 'His', en = entryOf(h.id), n = d.list.length;
   const acc = en && (S.entries || []).includes(en), ent = en ? [acc ? 'Accepted:' : 'Entered:', en.track, en.type, runsWord(en.close_run)].filter(Boolean).join(' ') : `${H} entries: ${S.pending ? 'none' : 'none accepted'}.`;
   const say = !sp ? 'No races dealt yet. ' + esc(ent) : sp.busy ? '<span class="spin"></span> Dealing races from the Race Finder&hellip;' : (n ? `${n} open race${n > 1 ? 's' : ''}, best fit first` : 'Dealt from the Race Finder') + (d.edited && m.mode === 'search' ? ', edited criteria' : '');
   const chip = (k, t) => `<button type="button" class="chip" data-deal="${k}"${dealt ? ` aria-pressed="${m.mode === k}"` : ''}>${t}</button>`;
-  const head = `<div class="tl-dh"><div class="tl-sw" role="group" aria-label="Lower deck"><button type="button" data-face="spread" aria-pressed="${face === 'spread'}">Race spread${n ? `<b>${n}</b>` : ''}</button><button type="button" data-face="ped" aria-pressed="${face === 'ped'}">Pedigree</button></div>
+  const head = d.dock ? `<div class="tl-dh"><span class="s">${say}</span><span class="sp"></span>${chip('local', 'Any local')}${chip('hot', 'Any hot')}${sp ? d.crit : ''}</div>` : `<div class="tl-dh"><div class="tl-sw" role="group" aria-label="Lower deck"><button type="button" data-face="spread" aria-pressed="${face === 'spread'}">Race spread${n ? `<b>${n}</b>` : ''}</button><button type="button" data-face="ped" aria-pressed="${face === 'ped'}">Pedigree</button></div>
     <span class="s">${say}</span>${sp ? '' : '<button type="button" class="btn pri" data-deal="search">Find race</button>'}${chip('local', 'Any local')}${chip('hot', 'Any hot')}${sp ? d.crit : ''}</div>`;
   const will = sp ? '' : `<div class="sp-will">${d.will.length ? `<small>FIND RACE WILL USE${d.edited ? ', EDITED' : ''}</small>${d.will.map(x => `<span>${esc(x)}</span>`).join('')}` : ''}${d.crit}</div>`;
   const slots = c => `<div class="sp-slots${c}" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i>${i + 1}</i>`).join('')}</div>`;
@@ -7257,8 +7817,8 @@ function hwNotes(m, h) { return `<div class="hw-nl">${m.foreign ? '' : listsBoxH
 function renderMat() {
   const m = S.mat, box = $('#mat'), h = horseById(m.id) || (m.foreign ? (FOREIGN[m.id] ? FOREIGN[m.id].h : m.temp) : null); if (!h) { closeMat(); return; }
   const f = face(h), nd = need(h), p = pronoun(h), page = m.page, mg = (h.actions || {}).mgmt, entered = nd.g === 'ent' || (mg && mg.dowhat === 'R');
-  const vw = box.clientWidth || winW(), vh = box.clientHeight || winH(), tall = isTall();
-  if (tall && m.tab === 'ped') { m.tab = 'lines'; m.face = 'ped'; }   // on the tall deck the pedigree is a face of the lower deck
+  const vw = box.clientWidth || winW(), vh = box.clientHeight || winH(), tall = matStack(), dock = dockable();
+  if (isTall() && m.tab === 'ped') { m.tab = 'lines'; m.face = 'ped'; }   // on the tall deck the pedigree is a face of the lower deck
   // two columns sized here so nothing is ever cut off: her card over her window (at least 620 px), then the race spread
   const inner = vw - 2 * clamp(10, vw * 0.019, 36) - 2 * clamp(16, vw * 0.018, 34), gap = Math.round(clamp(12, vw * 0.013, 28));
   let rcol = Math.round(clamp(340, inner * 0.36, 780));
@@ -7273,9 +7833,9 @@ function renderMat() {
   const { front, rest } = matJobs(m, h);
   if (!rest.length) m.more = false;
   // her window (the Clocker's Sheet) under the card: one bar of tabs and jobs, then the tab. Only watched races are shown.
-  const TABS = (tall ? [['lines', 'Running lines'], ['pps', 'Past performances'], ['rafi', 'Race Finder'], ['buy', 'Train & buy'], ['notes', 'Notes & lists']] : midw < 1230 ? [['lines', 'Lines'], ['pps', 'PPs'], ['rafi', 'Race Finder'], ['ped', 'Pedigree'], ['buy', 'Train & buy'], ['notes', 'Notes']] : [['lines', 'Running lines'], ['pps', 'Past performances'], ['rafi', 'Race Finder settings'], ['ped', 'Pedigree'], ['buy', 'Train & buy'], ['notes', 'Notes & lists']]).filter(t => !(m.foreign && (t[0] === 'rafi' || t[0] === 'buy')));
+  const TABS = (dock ? [['lines', 'Running lines'], ['pps', 'Past performances'], ['rafi', 'Race Finder'], ['spread', 'Race spread'], ['ped', 'Pedigree'], ['buy', 'Train & buy'], ['notes', 'Notes']] : tall ? [['lines', 'Running lines'], ['pps', 'Past performances'], ['rafi', 'Race Finder'], ['buy', 'Train & buy'], ['notes', 'Notes & lists']] : midw < 1230 ? [['lines', 'Lines'], ['pps', 'PPs'], ['rafi', 'Race Finder'], ['ped', 'Pedigree'], ['buy', 'Train & buy'], ['notes', 'Notes']] : [['lines', 'Running lines'], ['pps', 'Past performances'], ['rafi', 'Race Finder settings'], ['ped', 'Pedigree'], ['buy', 'Train & buy'], ['notes', 'Notes & lists']]).filter(t => !(m.foreign && (t[0] === 'rafi' || t[0] === 'buy' || t[0] === 'spread')));
   if (!m.tab || !TABS.some(t => t[0] === m.tab)) m.tab = 'lines';
-  const narrowHW = midw < 780;
+  const narrowHW = midw < 780, deckTab = dock && page && !m.err && (m.tab === 'spread' || m.tab === 'ped');   // docked: these two tabs open under the bar, not in her window
   let mid;
   const menu = m.more && rest.length ? `<div class="hw-more" role="menu">${rest.map(j => `<button type="button" role="menuitem" data-act="${j[0]}" ${j[2]}>${j[1]}</button>`).join('')}</div>` : '';
   const hwHead = `<div class="hw-strip"><nav class="hw-tabs" aria-label="${esc(h.name)}">${page && !m.err ? TABS.map(t => `<button type="button" data-hwtab="${t[0]}" aria-pressed="${m.tab === t[0]}">${t[1]}</button>`).join('') : ''}</nav>
@@ -7288,6 +7848,7 @@ function renderMat() {
     const figs = open.map(x => num(x.speed));
     if (m.tab === 'pps') mid = hwPPtop(open, f) + hwPPs(open, cov, m);
     else if (m.tab === 'rafi') mid = hwRafi(m, page, h, f, open);
+    else if (deckTab) mid = '';
     else if (m.tab === 'ped') mid = hwPed(page);
     else if (m.tab === 'buy') mid = hwBuy(m, h, entered, mg);
     else if (m.tab === 'notes') mid = hwNotes(m, h);
@@ -7366,14 +7927,14 @@ function renderMat() {
     <div class="crumb${tall && !run ? ' one' : ''}">${matCrumb(m, h, run, why, vw)}</div>
     <div class="matgrid r2${midw < 940 ? ' noshape' : ''}" style="${tall ? '' : `grid-template-columns:minmax(0,1fr) ${rcol}px;gap:10px ${gap}px;`}--sc:${cols};--sem:${sem.toFixed(2)}px">
       <section class="s-card" aria-label="${esc(h.name)}"><div class="big">${matCardHTML(h, f, page, { w: Math.round(em * 20), stack })}</div>${tall ? menu : ''}</section>
-      <section class="s-lines hw${midw > 1250 ? ' wide' : ''}${f.foil ? ' ' + f.foil.cls : ''}" aria-label="${esc(h.name)}: horse window" data-card="${esc(h.id)}"><div class="hw-in">${hwHead}<div class="scroll">${mid}</div></div></section>
-      ${tall ? `<section class="s-spread tl-dk" aria-label="Lower deck">${matDeck(m, h, page, Object.assign({ list, shown: shownList, edited, crit, right, will: [] }, deck))}</section>` : `<section class="s-spread" aria-label="Race spread"><div class="sp-head"><div class="col-h"><b>${m.foreign ? 'LOOKING ONLY' : 'RACE SPREAD'}</b><span>${m.foreign ? (m.lot ? 'auction lot ' + esc(m.lot.aucid) : 'from the site\'s Horse Search') : list.length ? `${list.length} open race${list.length > 1 ? 's' : ''}, best fit first` : sp && !sp.busy ? 'dealt from the Race Finder' : 'no races looked up yet'}</span></div>${head}</div>${right}</section>`}
+      <section class="s-lines hw${deckTab ? ' ul-bar' : ''}${midw > 1250 ? ' wide' : ''}${f.foil ? ' ' + f.foil.cls : ''}" aria-label="${esc(h.name)}: horse window" data-card="${esc(h.id)}"><div class="hw-in">${hwHead}${deckTab ? '' : `<div class="scroll">${mid}</div>`}</div></section>
+      ${dock ? `${deckTab ? `<section class="s-spread tl-dk" aria-label="${m.tab === 'ped' ? 'Pedigree' : 'Race spread'}">${matDeck(m, h, page, Object.assign({ list, shown: shownList, edited, crit, right, will: [], dock: true }, deck))}</section>` : ''}${m.foreign ? `<section class="s-spread tl-dk ul-look" aria-label="Looking only"><div class="tl-dh"><b class="t">LOOKING ONLY</b><span class="s">${m.lot ? 'auction lot ' + esc(m.lot.aucid) : 'from the site\'s Horse Search'}</span></div><div class="tl-look">${right}</div></section>` : ''}` : tall ? `<section class="s-spread tl-dk" aria-label="Lower deck">${matDeck(m, h, page, Object.assign({ list, shown: shownList, edited, crit, right, will: [] }, deck))}</section>` : `<section class="s-spread" aria-label="Race spread"><div class="sp-head"><div class="col-h"><b>${m.foreign ? 'LOOKING ONLY' : 'RACE SPREAD'}</b><span>${m.foreign ? (m.lot ? 'auction lot ' + esc(m.lot.aucid) : 'from the site\'s Horse Search') : list.length ? `${list.length} open race${list.length > 1 ? 's' : ''}, best fit first` : sp && !sp.busy ? 'dealt from the Race Finder' : 'no races looked up yet'}</span></div>${head}</div>${right}</section>`}
     </div></div>`;
   // ten slips on screen: with two columns, size the slips so five rows fill the room that is really there (never below a readable size)
   const scr = $('#mat .s-spread .scroll');
   if (scr && cols === 2 && !tall && $('#mat .spread.r2')) $('#mat .matgrid').style.setProperty('--sem', clamp(10.2, Math.min(sw / 27, (scr.clientHeight - 70) / 50), 15).toFixed(2) + 'px');
   if (same) { const a = $('#mat .s-lines .scroll'), b = $('#mat .s-spread .scroll'); if (a) a.scrollTop = sm; if (b) b.scrollTop = sr; }
-  $('#matBack').onclick = closeMat;
+  $('#matBack').onclick = foldMat;
   $$('#mat [data-hwtab]').forEach(b => b.onclick = () => { m.tab = b.dataset.hwtab; m.more = false; renderMat(); const sc = $('#mat .s-lines .scroll'); if (sc) sc.scrollTop = 0; });
   $$('#mat [data-ppx]').forEach(b => b.onclick = () => { m.ppx = m.ppx === b.dataset.ppx ? null : b.dataset.ppx; renderMat(); });
   const nx = $('#matNext'); if (nx) nx.onclick = () => openMat(run.next, m.from, m.order);
@@ -8276,9 +8837,12 @@ function showLogin(why) {
 // ---------- menu, keys the browser and safety need, start
 function closeMenu() { $('#menu').hidden = true; $('#menuBtn').setAttribute('aria-expanded', 'false'); }
 $('#brand').innerHTML = SHOE + '<b>DERBY DECK</b>';
-$('#menuBtn').onclick = e => { e.stopPropagation(); const m = $('#menu'); m.hidden = !m.hidden; $('#menuBtn').setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) { menuLan(); menuLayout(); } };
+$('#menuBtn').onclick = e => { e.stopPropagation(); const m = $('#menu'); m.hidden = !m.hidden; $('#menuBtn').setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) { menuLan(); menuLayout(); menuUltra(); } };
 // A window that fits the tall deck can be kept on the wide layout, and put back. The choice is kept in this browser.
 function menuLayout() { const fits = bcTallFits(); $('#mWide').hidden = !(fits && isTall()); $('#mTall').hidden = !(fits && !isTall()); }
+// The same for the ultrawide deck.
+function menuUltra() { const fits = bcUltraFits() && !isTall(); $('#mUltraOff').hidden = !(fits && isUltra()); $('#mUltra').hidden = !(fits && !isUltra()); }
+function setUltra(on) { BC_ULTRA = on; try { if (on) localStorage.removeItem('bc_ultra'); else localStorage.setItem('bc_ultra', 'off'); } catch (e) {} closeMenu(); if (bcTallSet()) tallFlip(); }
 function setLayout(wide) { BC_WIDE = wide; try { if (wide) localStorage.setItem('bc_layout', 'wide'); else localStorage.removeItem('bc_layout'); } catch (e) {} closeMenu(); if (bcTallSet()) tallFlip(); }
 // the layout just changed between wide and tall: the Menu button takes its place in the keyboard order, and the place is drawn again
 function railOrder() { const r = $('.rail'), m = $('#menuBtn'), sp = $('.rail .sp'); if (isTall()) r.insertBefore(m, sp); else r.append(m); }
@@ -8289,6 +8853,7 @@ function tallFlip() {
   fillCards();
 }
 $('#mWide').onclick = () => setLayout(true); $('#mTall').onclick = () => setLayout(false);
+$('#mUltraOff').onclick = () => setUltra(false); $('#mUltra').onclick = () => setUltra(true);
 railOrder();
 // On this PC only: where a phone on the home network can open Derby Deck (its own password door), or how to turn that on.
 function menuLan() {
@@ -8329,11 +8894,11 @@ document.addEventListener('click', e => {
 // arrow keys walk the hand one card at a time (the window scrolls with them); Enter plays the card like a click
 function handKeyOff() { if (!S.handKey) return; S.handKey = null; $('#hand').classList.remove('kbm'); $$('#hand .slot.kb').forEach(x => x.classList.remove('kb')); }
 document.addEventListener('keydown', e => {
-  if (!['ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key) || S.place !== 'table' || S.mat || MODALS.length || !$('#menu').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+  if (!['ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key) || S.place !== 'table' || matOver() || (S.mat && e.target.closest && e.target.closest('#mat')) || MODALS.length || !$('#menu').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
   const list = handList(); if (!list.length) return;
   if (e.key === 'Enter') {
     if (!S.handKey) return; e.preventDefault();
-    const id = S.handKey; if (S.stand === id) { handKeyOff(); openMat(id, 'hand'); } else { S.stand = id; layoutTable(); fillCards(); }
+    const id = S.handKey; if (S.stand === id || S.mat || dockable()) { handKeyOff(); openMat(id, 'hand'); } else { S.stand = id; layoutTable(); fillCards(); }
     return;
   }
   e.preventDefault();
@@ -8356,20 +8921,21 @@ document.addEventListener('keydown', e => {                 // the binder: arrow
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (S.handKey && S.place === 'table' && !S.mat && !MODALS.length) { handKeyOff(); return; }
+  if (S.handKey && S.place === 'table' && !matOver() && !MODALS.length) { handKeyOff(); return; }
   if (MODALS.length) { const top = MODALS[MODALS.length - 1]; if (!top.lock) top.close(); return; }
   if (!$('#menu').hidden) { closeMenu(); $('#menuBtn').focus(); return; }
-  if (S.mat) { closeMat(); return; }
+  if (S.mat) { foldMat(); return; }
   if (S.place === 'binder' && BN.out != null) { bnPutBack(); return; }
   if (siresEsc()) return;
   if (S.lift) { S.lift = null; renderLift(); return; }
   if (S.stand) { S.stand = null; layoutTable(); }
 });
 let rz = 0;
-addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (bcTallSet()) { tallFlip(); return; } if (S.mat) renderMat(); if (S.place === 'binder') renderBinder(); if (S.place === 'top10') renderTop10(); if (S.place === 'table') layoutTable(); else if (S.place === 'results') renderResults(); else if (S.place === 'stable') renderRack(); else if (S.place === 'races') weekFit(); else if (S.place === 'sires') renderSires(); else if (isTall() && S.place === 'auctions') { renderAuctions(); placeBid(); } }, 80); });
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (bcTallSet()) { tallFlip(); return; } if (isUltra()) railTonight(); if (S.mat) renderMat(); if (S.place === 'binder') renderBinder(); if (S.place === 'top10') renderTop10(); if (S.place === 'table') layoutTable(); else if (S.place === 'results') renderResults(); else if (S.place === 'stable') renderRack(); else if (S.place === 'races') weekFit(); else if (S.place === 'sires') renderSires(); else if (isTall() && S.place === 'auctions') { renderAuctions(); placeBid(); } }, 80); });
 setInterval(() => {                                         // results age past 48 hours
   const a = FD.length, b = (S.handItems || []).length; recover();
-  if (MODALS.length || S.mat) { rail(); return; }
+  if (MODALS.length || matOver()) { rail(); return; }
+  if (S.mat) { if (FD.length !== a || handList().length !== b) redrawTable(); else rail(); return; }   // beside a docked mat only the table is drawn again: a note may be half written
   if (FD.length !== a || (S.place === 'table' && !S.stand && handList().length !== b)) render(); else rail();
 }, 60000);
 (async () => {
