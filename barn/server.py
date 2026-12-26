@@ -9,6 +9,9 @@ which the page sends only from its confirm box, and the same action is never sen
 retire also need the horse's name typed, checked here against a fresh read of the horse list. Gelding needs a
 colt or horse not entered to race and the confirm box ticked, and for one that has never raced a second box; the Deck
 fills in the site's confirm code itself.
+Flagging is one press with no box (a flag books nothing and comes off the same way), never sent for a horse on the farm.
+One training date for every flagged horse is one request, sent only when the flagged horses on the site, read again just
+before, are the ones the confirm box named.
 Nothing here logs a password, a cookie or a request body.
 """
 import datetime
@@ -48,6 +51,8 @@ SIRE_SORTS = ('name', 'loc', 'sire_c', 'sire_p', 'dds_c', 'dds_p', 'seasons', ''
 AUC_VIEWS = {'': '', 'L': 'L', 'B': 'B'}
 AUC_PAGES = 30                     # the most pages of lots read (24 a page)
 BID_MAX = 10000000
+FLAGS_GO = 200                     # the most horses one "Unflag all" takes the flag off
+FLAGS_MAX = 2000                   # the most flagged horses a confirm box may name
 LAST_SECS = 12 * 3600                      # a horse's last-race line is read again after 12 hours
 CHART_DAYS = 60                            # finished charts are kept on disk this long; they never change
 STABLE_PAGES = 40                          # most pages of My Horses read for one stable (100 horses to a page)
@@ -206,6 +211,11 @@ class App:
                 return False
             self.recent[k] = now
             return True
+
+    def once_done(self, kind, hid, rid=''):
+        """Nothing was sent, or the answer is in and the held list says the same: the next press may go."""
+        with self.clock:
+            self.recent.pop((kind, hid, rid), None)
 
     # ---- the game site
     def horses(self, fresh=False):
@@ -1616,8 +1626,93 @@ class App:
         self.forget('horses'); self.forget('entries')
         return out
 
+    # ---- flags: the site's own mark on a horse, so that one training date can be set for every flagged horse at once
+    @staticmethod
+    def _flag_block(h):
+        """Why the flag of this horse cannot be changed, or ''. On the site the same press on a horse that is on the farm brings
+        it back, and on an entered one does nothing, so neither is ever sent. When the list does not say plainly that the
+        horse is active, nothing is sent either."""
+        m = (h.get('actions') or {}).get('mgmt') or {}
+        up = lambda v: str(v or '').strip().upper()
+        status, dowhat, plan = {up(h.get('status')), up(m.get('status'))} - {''}, {up(h.get('dowhat')), up(m.get('dowhat'))} - {''}, h.get('plan')
+        date = str(h.get('train_date') or '')[:10]
+        ahead = bool(re.fullmatch(r'\d{4}-\d\d-\d\d', date)) and date > game_today()
+        if 'I' in status or plan in ('farm', 'farmb'):
+            return '%s is on the farm. Bring it back before flagging it.' % h['name']
+        if 'R' in dowhat or plan == 'entered':
+            return '%s is entered to race, so the site does not flag it.' % h['name']
+        if plan == 'auction':
+            return '%s is at auction, so the site does not flag it.' % h['name']
+        if status != {'A'} or not (h.get('flag') or 'N' in dowhat or plan == 'train' or ahead):
+            return 'The stable list does not say if %s can be flagged. Read the stable again.' % h['name']
+        return ''
+
+    def flag_horse(self, hid, on):
+        """Flag or unflag one horse. Checked against the stable list the Deck holds (read again when it is over two minutes old),
+        and that list is changed when the site has taken it, so a run of flags does not read the stable each time."""
+        what = 'flag' if on else 'unflag'
+        if not self.once(what, hid, ''):
+            return {'ok': False, 'message': 'Already sent a moment ago. Refresh the list before trying again.'}
+        try:
+            h = next((x for x in self.horses()['horses'] if x['id'] == hid), None)
+        except Exception:
+            self.once_done(what, hid)
+            raise
+        no = ('That horse is not in your horse list any more. Refresh the list.' if h is None else self._flag_block(h)
+              or ('' if bool(h.get('flag')) != on else '%s is %s.' % (h['name'], 'flagged already' if on else 'not flagged')))
+        if no:
+            self.once_done(what, hid)                          # nothing was sent
+            return dict({'ok': False, 'message': no}, **({} if h is None else {'flag': bool(h.get('flag'))}))
+        try:
+            # The one place a flag is sent: a form POST of these three fields, as the site's own page sends it.
+            page = self.site.inc('horsepage/horse_status_save.py', {'longid': hid, 'newstatus': 'A', 'newdowhatflag': 'F' if on else 'N'})
+        except Exception:
+            self.forget('horses')                              # it may or may not have arrived
+            raise
+        lost = 'The site sent an answer Derby Deck could not read. Refresh the list to see if the horse is flagged.'
+        out = site_json(page, lost)
+        if not out['ok']:
+            if out['message'] != lost:
+                self.once_done(what, hid)                      # a plain no: the next press may go
+            self.forget('horses')                              # what the Deck holds may be out of date: the next look reads it again
+            return out
+        with self.clock:
+            held = self.cache.get('horses')
+            for x in (held[1].get('horses') or []) if held else []:
+                if x['id'] == hid:
+                    x['dowhat'], x['flag'] = 'F' if on else 'N', on
+                    if (x.get('actions') or {}).get('mgmt'):
+                        x['actions']['mgmt']['dowhat'] = x['dowhat']
+        self.once_done('flag', hid)
+        self.once_done('unflag', hid)
+        return dict(out, flag=on)
+
+    def unflag_all(self, ids):
+        """Take the flag off these horses: one request each, at the server's own pace. It stops at the first one refused and says how
+        far it came. A horse that is not flagged any more is passed over, with nothing sent."""
+        if not isinstance(ids, list) or not ids or len(ids) > FLAGS_GO or not all(isinstance(x, str) and ID.match(x) for x in ids):
+            raise ValueError('Send 1 to %d horse numbers.' % FLAGS_GO)
+        done = []
+        for hid in dict.fromkeys(ids):
+            h = next((x for x in self.horses()['horses'] if x['id'] == hid), None)
+            if h is not None and not h.get('flag'):
+                continue
+            try:
+                got = self.flag_horse(hid, False)
+            except (LoginNeeded, Busy, OSError) as e:
+                if not done:
+                    raise
+                got = {'ok': False, 'message': str(e) if isinstance(e, (LoginNeeded, Busy)) else 'eHorseRacing did not answer. Try again in a minute.'}
+            if not got['ok']:
+                return {'ok': False, 'done': done, 'message': got['message'] or 'The site did not take the flag off %s.' % (h['name'] if h else 'a horse')}
+            done.append(hid)
+        return {'ok': True, 'done': done, 'message': ''}
+
     def horse_action(self, hid, what, a):
-        """Farm, bring back, auction entry, retire or geld. Checks the horse against a fresh read of the horse list first."""
+        """Farm, bring back, auction entry, retire or geld. Checks the horse against a fresh read of the horse list first.
+        Flag and unflag go by the list the Deck holds."""
+        if what in ('flag', 'unflag'):
+            return self.flag_horse(hid, what == 'flag')
         h = next((x for x in self.horses(fresh=True)['horses'] if x['id'] == hid), None)
         if h is None:
             raise ValueError('That horse is not in your horse list any more. Refresh the list.')
@@ -1645,9 +1740,22 @@ class App:
                 raise ValueError('The site takes a training date from 7 days to 7 months ahead.')
             if at_farm:
                 return {'ok': False, 'message': '%s is on the farm. Bring it back before setting a training date.' % h['name']}
-            if not self.once('train', hid, day):
+            group = a.get('allflagged') is True               # this date for every flagged horse as well: one request, the site does the rest
+            if group:
+                shown = a.get('flagged')
+                if not isinstance(shown, list) or not shown or len(shown) > FLAGS_MAX or not all(isinstance(x, str) and ID.match(x) for x in shown):
+                    raise ValueError('Not sent: the flagged horses you saw are missing.')
+                d = self.horses()                             # the list read at the top of this action
+                now = {x['id'] for x in d['horses'] if x.get('flag')}
+                if now != set(shown):
+                    return {'ok': False, 'changed': True, 'horses': d,
+                            'message': 'The flagged horses on the site are not the ones shown. Check the list and press again.'}
+                if not self.once('trainall', ' '.join(sorted(now | {hid})), day):
+                    return {'ok': False, 'message': 'Already sent a moment ago. Refresh the list before trying again.'}
+                self.forget(*['horse:' + x for x in now])
+            elif not self.once('train', hid, day):
                 return {'ok': False, 'message': 'Already sent a moment ago. Refresh the list before trying again.'}
-            page = self.site.inc('horsepage/horse_eligibility_get.py', query={'longid': hid, 'racedate': day, 'isquick': 1, 'ishot': 0, 'buyrace': 0, 'allflagged': 0})
+            page = self.site.inc('horsepage/horse_eligibility_get.py', query={'longid': hid, 'racedate': day, 'isquick': 1, 'ishot': 0, 'buyrace': 0, 'allflagged': 1 if group else 0})
             out = site_json(page, 'The site sent an answer Derby Deck could not read. Refresh the list to see the training date.')
             try:
                 j = json.loads(page)
@@ -2074,7 +2182,11 @@ def make_handler(app):
                 return app.save_note(hid, a.get('text', ''))
             if path == '/api/horse-action':
                 hid, what = str(a.get('id', '')), str(a.get('action', ''))
-                if not ID.match(hid) or what not in ('farm', 'unfarm', 'auction', 'retire', 'geld', 'train', 'racepick', 'buyrace', 'hotpick', 'hotbuy'):
+                if what == 'unflagall':                  # a list of horses, not one
+                    if a.get('confirm') is not True:
+                        raise ValueError('Not sent: it needs the confirm button.')
+                    return app.unflag_all(a.get('ids'))
+                if not ID.match(hid) or what not in ('farm', 'unfarm', 'auction', 'retire', 'geld', 'train', 'racepick', 'buyrace', 'hotpick', 'hotbuy', 'flag', 'unflag'):
                     raise ValueError('That is not a horse and action.')
                 if a.get('confirm') is not True:
                     raise ValueError('Not sent: it needs the confirm button.')

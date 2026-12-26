@@ -424,6 +424,17 @@ function need(h) {
   if (h.health === 'groggy') return { g: 'rest' };
   return { g: 'other' };
 }
+// ---------- flags: the site's own mark on a horse. One training date can then be set for every flagged horse at once.
+const isFlagged = h => !!(h && h.flag);
+const flaggedList = () => (S.horses ? S.horses.horses : []).filter(isFlagged).sort((a, b) => a.name.localeCompare(b.name));
+// The site flags a horse that is untrained, in training or free. Not one on the farm (there the same press brings the horse
+// back), entered or at auction. The server checks it again.
+function canFlag(h) {
+  const m = (h.actions || {}).mgmt || {}, dw = [h.dowhat, m.dowhat];
+  if (h.foreign || ['farm', 'farmb', 'entered', 'auction'].includes(h.plan) || S.played[h.id] === 'entered') return false;
+  if (h.status !== 'A' || (m.status && m.status !== 'A') || dw.includes('R')) return false;
+  return isFlagged(h) || dw.includes('N') || h.plan === 'train' || (isDate(h.train_date) && h.train_date > ymd(new Date()));
+}
 // "Not today" is gone. Nothing is set aside any
 // more, and a set-aside list an older deck kept in this browser is ignored, so no horse stays hidden.
 const SKIP_KEY = 'bc_skip';

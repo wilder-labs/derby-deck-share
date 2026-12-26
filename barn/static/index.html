@@ -928,6 +928,33 @@ button:not(:disabled),a[href]{cursor:pointer}
 .plate2 .btn.pri{background:linear-gradient(180deg,#f1d68c,#c9a044)}
 .plate2 p{font-size:13px;color:var(--on-mute);font-weight:600;line-height:1.4;background:rgba(6,10,18,.86);border-radius:8px;padding:8px 10px}
 
+/* ---- flags: the mark on a card, the one-press switch on a yard card or a board row, the chip on the bar, the names in a box */
+.fl-i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}.fl-i .p{fill:none}
+.flmk{position:absolute;right:.45em;top:50%;transform:translateY(-50%);z-index:3;display:inline-flex;align-items:center;gap:.3em;font-size:max(.86em,13px);font-weight:800;letter-spacing:.06em;line-height:1.5;color:#2a1e05;background:#ffc83d;border:1px solid #2a1e05;border-radius:.4em;padding:.1em .5em;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.flmk .p,.fl-t[aria-pressed=true] .p{fill:currentColor}
+.tc-art .flmk{right:3px;top:auto;bottom:3px;transform:none;font-size:10px;padding:0 4px;border-radius:3px}
+.btn .fl-i,.jb .fl-i,.hw-more .fl-i,.tl-job .fl-i{margin-right:6px}[data-flag][aria-busy]{opacity:.55;cursor:progress}
+.fl-t{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:4;height:36px;min-width:40px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--text);font-size:17px;font-weight:800;white-space:nowrap;color:#fff;background:rgba(10,14,24,.78);border:1px solid rgba(255,255,255,.6)}
+.fl-t .fl-i{width:18px;height:18px}
+.fl-t[aria-pressed=true]{color:#2a1e05;background:linear-gradient(180deg,#f6e09a,#d2a83f);border-color:#2a1e05}
+.fl-t:hover{border-color:#ffd76a;box-shadow:0 0 0 2px #ffd76a}.fl-t:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.fl-c{position:relative;flex:none}.fl-c .flmk{display:none}
+.fl-c>.fl-t{right:calc(var(--w)*.055);top:calc(var(--w)*.6 - 18px);transition:transform .14s ease-out}
+.fl-c>.fl-t[aria-pressed=false]{padding:0}.fl-c>.fl-t[aria-pressed=false] span{display:none}
+.fl-c:hover>.y-card,.fl-c:hover>.fl-t{transform:translateY(-6px)}
+.fl-r{position:relative;flex:none}.fl-r>.b-row{width:100%;padding-right:130px}
+.fl-r>.fl-t{right:10px;top:50%;margin-top:-18px;width:112px;padding:0;color:#10141c;background:#fff;border-color:#8a94a6}
+.fl-r>.fl-t[aria-pressed=true]{color:#2a1e05;background:linear-gradient(180deg,#f6e09a,#d2a83f);border-color:#2a1e05}.fl-r>.fl-t:hover{border-color:#10141c}
+.board .b-head{padding-right:126px}
+.b-tbl.sm .fl-r>.b-row,.b-tbl.sm .b-head{grid-template-columns:86px 74px 104px minmax(0,1fr) 158px 62px minmax(0,1.05fr);column-gap:10px}
+.b-tbl.sm .b-row .pv{width:74px}.b-tbl.sm .fl-r>.b-row{padding-right:58px}.b-tbl.sm .b-head{padding-right:54px}.b-tbl.sm .fl-t{width:42px}.b-tbl.sm .fl-t span{display:none}
+.b-flag{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.06em;background:#ffc83d;color:#2a1e05;padding:1px 6px;border-radius:4px}
+.ybar:not(.tl-yb)>*{flex-shrink:0}.ybar:not(.tl-yb)>.y-find{flex:0 1 250px;min-width:110px}       /* the find box gives way first when the bar is full */
+.fl-ch b{font-variant-numeric:tabular-nums}
+.confirm .fl-names{list-style:none;margin:8px 0 0;padding:4px 12px;max-height:324px;overflow-y:auto;border:1px solid #cfd5df;border-radius:8px}
+.fl-names li{display:flex;justify-content:space-between;gap:12px;min-height:26px;line-height:26px;font-size:15px;color:#10141c}.fl-names li+li{border-top:1px solid #e7ebf1}
+.fl-names b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl-names span{flex:none;font-size:13.5px;color:#465064}
+
 @media (prefers-reduced-motion:reduce){.sb-sheen,.bn-pg.tn,.bn-pg.tp{animation:none}.bn-fl,.bn-f,.bn-b{transition:none}.ph-first .gloss{animation:none}
   .hc.prism,.tc.prism,.lot.prism,.sw.p,.foil .lot-in,.foil .lot-in::before,.foil .lot-in::after,.foil .hc-in,.foil .tc-in,.foil .hc-in::before,.foil .tc-in::before,.foil .hc-in::after,.foil .tc-in::after{animation:none!important}
   *,*::before,*::after{transition:none!important;animation-duration:.001s!important}
@@ -2591,6 +2618,15 @@ html.tall .rbook h2{font-size:28px;letter-spacing:.06em;color:#fff}
 html.tall .rbook .rb{font-size:15px}html.tall .rbook .rb th{font-size:13px;padding:9px 9px}html.tall .rbook .rb td{padding:11px 9px}
 html.tall .rbook .rb small{font-size:13px}
 
+/* ----- flags: the board's switch is the pennant alone (the row says FLAGGED), the marks at 13 px ----- */
+html.tall .hc .flmk{font-size:13px}html.tall .focusplate .fp2:has([data-do=flag]) .btn{padding:0 9px;min-width:0;white-space:nowrap}html.tall .tl-ra .tc-art .flmk{font-size:10.5px}
+html.tall #stable .tl-rack .b-tbl :is(.b-head,.fl-r>.b-row){grid-template-columns:80px 72px 90px 222px 160px 54px minmax(0,1fr);column-gap:9px}html.tall #stable .tl-rack .b-tbl .b-row .pv{width:72px}
+html.tall .tl-rack .fl-r>.b-row{padding-right:58px}html.tall #stable .tl-rack .b-tbl .b-head{padding-right:54px}
+html.tall .tl-rack .fl-r>.fl-t{right:8px;width:42px}html.tall .tl-rack .fl-r>.fl-t span{display:none}
+html.tall .b-flag{font-size:13px;padding:0 5px;letter-spacing:.03em}
+html.tall .fl-c.sm{min-width:0}html.tall .fl-c.sm>.y-card{width:100%}html.tall .fl-c.sm>.fl-t{right:11px;top:74px;height:32px;min-width:36px}html.tall .fl-c.sm>.fl-t[aria-pressed=true]{padding:0 7px;gap:4px;font-size:13px}
+html.tall .tl-jobs .btn .fl-i{margin-right:6px}html.tall .tl-jobs.col:has(>:nth-child(10)){gap:5px}
+html.tall .tl-yb .r.many .fl-ch span{display:none}
 /* ----- Breeding: Shop sires (the rest of the page is under "the gate", below) ----- shopTall() counts the rows from the
    window's height: 876 there is every other block on the page. Change a height here and change the sum too. */
 html.tall #sires .vig,html.tall #auctions .vig{display:none}
@@ -2733,6 +2769,11 @@ html.tall .br-prev .dsg small,html.tall .br-prev .dsg span,html.tall .br-prev .d
 .gg-seg button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;line-height:36px;padding:0 14px;border-radius:8px;color:#c9d3e6;font-family:var(--disp);font-size:19px;letter-spacing:.06em;white-space:nowrap}
 .gg-seg button:hover{color:#fff}.gg-seg button b{font-weight:400;color:#f3d98b;margin-left:7px}.gg-seg button b:empty{display:none}
 .gg-seg button[aria-pressed=true]{background:linear-gradient(180deg,#fbfcfe,#d3d9e2 46%,#b4bdca 54%,#e4e8ef);color:#10141c;box-shadow:inset 0 -3px 0 #e0bb62}.gg-seg button[aria-pressed=true] b{color:#7a5200}
+.gg-seg button.x3 b{color:#ffb04a}.gg-seg button.x3[aria-pressed=true]{box-shadow:inset 0 -3px 0 #d9541e}.gg-seg button.x3[aria-pressed=true] b{color:#a8320a}
+.gg-over{flex:none;margin:0;padding:7px 12px;border-radius:8px;background:#3d2a06;border:1px solid #d99a2b;color:#ffe3a3;font-size:14px;font-weight:700;line-height:1.35}.gg-over b{color:#fff;white-space:nowrap}
+.gg-sb #ggLeft b{font-weight:800;color:#10141c}.gg-sb #ggLeft .no{color:#a3121f}
+@media (max-width:1599px){html:not(.tall) .gg-sb #ggLeft .lf:not(.no){display:none}}
+@media (min-height:960px) and (max-height:1079px){html:not(.tall) .gg-w:not(.scr):has(.gg-over) .gg-ped .pl{display:none}html:not(.tall) .gg-w:has(.gg-over) .gg-si>.c2{flex:0 1 auto}html:not(.tall) .gg-w:has(.gg-over) .gg-mini{margin-top:auto}html:not(.tall) .gg-w:has(.gg-over) .gg-slip>#brBox{flex:0 1 auto}}   /* the warning takes a row: the pedigree folds to its button a little sooner */
 .gg-se{display:inline-flex;align-items:center;gap:8px;margin-right:8px;font-size:13px;font-weight:800;letter-spacing:.06em;color:#c9d3e6}
 .gg-se>span{display:inline-flex;gap:2px}.gg-se i{width:7px;height:16px;border-radius:2px;background:#33416a}.gg-se i.u{background:#ffc83d}.gg-se b{font-size:14px;color:#fff;letter-spacing:.04em}
 .gg-bar .lim{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:8px;font-size:14px;font-weight:700;color:#c9d3e6}
@@ -3347,6 +3388,9 @@ html.ultra .ul-dock .ul-none{flex:1;display:flex;flex-direction:column;align-ite
 html.ultra .ul-dock .ul-none svg{width:64px;height:64px;opacity:.8}
 html.ultra .ul-dock .ul-none b{font-family:var(--disp);font-weight:400;font-size:34px;letter-spacing:.08em;color:#f1e2c0}
 @media (max-width:3299px){html.ultra #mat.ul-dock .hc.wide .hc-in{grid-template-columns:252px minmax(0,1fr) 270px}html.ultra .ul-dock .hw-strip .hw-tabs button{padding:0 9px;font-size:14px}html.ultra .ul-dock .mc-id{padding-left:12px;padding-right:10px}html.ultra .ul-dock .mc-id .stats b{font-size:23px}html.ultra .ul-dock .mc-id .stats{gap:12px}html.ultra .ul-dock .mc-id .nm h3{font-size:32px}html.ultra .ul-dock .rf2{grid-template-columns:430px minmax(0,1fr)}html.ultra .ul-dock .hw-pp{font-size:14px}html.ultra .ul-dock .hw-cells>.cl{overflow:visible}html.ultra .ul-dock .hw-cells>span,html.ultra .ul-dock .hw-pp th{padding:0 4px}html.ultra .ul-dock .tl-pr .chip{padding:0 9px;font-size:14px;gap:5px}html.ultra .ul-dock .tl-dk .eb-t b{font-size:23px}}
+/* ----- flags: the mark at 13 px on the wheel's cards and the docked mat ----- */
+html.ultra .ul-t .focusplate .fp2:has([data-do=flag]) .btn{padding:0 9px;min-width:0;white-space:nowrap}
+html.ultra .ul-w .hand .hc .flmk,html.ultra #mat.ul-dock .hc.wide .flmk{font-size:13px}
 </style>
 </head>
 <body>
@@ -3521,6 +3565,86 @@ function planText(h, n) {
   }
   return ['farm', String(h.plan_label || h.health_label || '').toUpperCase(), ''];
 }
+// ---------- flags. The mark says FLAGGED beside the pennant, so it never rests on colour alone.
+const FLAGSVG = '<svg class="fl-i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="p" d="M6 3.2h10.4l-3 3.7 3 3.7H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const FLAGMARK = `<span class="flmk" title="Flagged on the site">${FLAGSVG}FLAGGED</span>`;
+const flagTip = h => isFlagged(h) ? 'Flagged. Press to take the flag off.' : `Flag ${pronoun(h)}, to train ${pronoun(h)} together with the other flagged horses`;
+const flagWord = h => FLAGSVG + (isFlagged(h) ? 'Unflag' : 'Flag');                  // the word on a button that stands with the other jobs
+const flagAttr = h => `data-flag="${esc(h.id)}" title="${esc(flagTip(h))}"`;
+// the one-press switch on a card or a row
+const flagSwitch = h => canFlag(h) ? `<button type="button" class="fl-t" ${flagAttr(h)} aria-pressed="${isFlagged(h)}" aria-label="Flag ${esc(h.name)}">${FLAGSVG}<span>${isFlagged(h) ? 'Flagged' : 'Flag'}</span></button>` : '';
+const FLAGGING = {};                                       // horse -> 'on' while his request is out, then the time it ended
+// One press, no box: the flag goes on or comes off on the site. The server answers from the list it holds; nothing is read.
+async function flagPress(h) {
+  const id = h.id, was = FLAGGING[id]; if (was === 'on' || was && performance.now() - was < 500) return;      // the second click of a double click is not a second press
+  FLAGGING[id] = 'on'; flagBusy(id, true);
+  const on = !isFlagged(h);
+  try {
+    const got = await api('/api/horse-action', { id, action: on ? 'flag' : 'unflag', confirm: true });
+    if (typeof got.flag === 'boolean') flagSet(id, got.flag);
+    toast(got.ok ? `${h.name} is ${on ? 'flagged' : 'not flagged any more'}.` : got.message || 'The site did not confirm it.', got.ok ? 2500 : 0);
+  } catch (e) { toast(e.message); }
+  FLAGGING[id] = performance.now(); flagBusy(id, false);
+}
+const flagBusy = (id, on) => $$('[data-flag]').forEach(b => { if (b.dataset.flag === id) { if (on) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); } });
+// What the site took, on the horse this page holds, then on every card, row and button of his on the screen. Nothing is drawn
+// again, so the page of the board, a lifted card and a half-written note stay as they are.
+function flagSet(id, on) {
+  const h = horseById(id); if (!h) return;
+  h.flag = on; h.dowhat = on ? 'F' : 'N'; if (h.actions && h.actions.mgmt) h.actions.mgmt.dowhat = h.dowhat;
+  $$('[data-flag]').forEach(b => { if (b.dataset.flag !== id) return;
+    b.title = flagTip(h);
+    if (b.classList.contains('fl-t')) { b.setAttribute('aria-pressed', on); b.lastElementChild.textContent = on ? 'Flagged' : 'Flag'; } else b.innerHTML = flagWord(h); });
+  $$('[data-card]').forEach(c => { if (c.dataset.card !== id) return; const art = c.querySelector('.art,.tc-art'); if (!art) return;
+    const m = art.querySelector('.flmk'); if (m && !on) m.remove(); else if (!m && on) art.insertAdjacentHTML('beforeend', FLAGMARK); });
+  $$('#rack .fl-r>.b-row').forEach(r => { if (r.dataset.hid !== id) return; const s = r.querySelector('.b-n>span'), m = s.querySelector('.b-flag'); if (m && !on) m.remove(); else if (!m && on) s.insertAdjacentHTML('afterbegin', BFLAG); });
+  const c = $('#flagChip'), n = flaggedList().length;
+  if (c) { c.querySelector('b').textContent = n; c.disabled = !n && !S.rackF.flag; }
+  ['#flagTrain', '#flagOff'].forEach(q => { const b = $(q); if (b) b.disabled = !n; });
+}
+const BFLAG = '<em class="b-flag">FLAGGED</em> ';
+const NOFILTER = () => ({ age: '', sex: '', cond: '', coat: '', surf: '', kind: '', lists: [] });
+// The chip on the Stable's bar: how many are flagged. Pressed, it shows those horses and puts what can be done with the group beside it.
+function flagChip(cls) {
+  const n = flaggedList().length, on = !!S.rackF.flag;
+  return `<button type="button" class="${cls} fl-ch${on ? ' on' : ''}" id="flagChip" aria-pressed="${on}"${n || on ? '' : ' disabled'} title="${on ? 'Show the whole stable again' : 'Show only the flagged horses'}">${FLAGSVG}<span>Flagged</span> <b>${n}</b></button>${on
+    ? `<button type="button" class="${cls}" id="flagTrain"${n ? '' : ' disabled'} title="One training date for every flagged horse">Train flagged&hellip;</button><button type="button" class="${cls}" id="flagOff"${n ? '' : ' disabled'}>Unflag all&hellip;</button>` : ''}`;
+}
+function wireFlagBar() {
+  const c = $('#flagChip'), t = $('#flagTrain'), o = $('#flagOff');
+  if (c) c.onclick = () => { S.rackF = S.rackF.flag ? Object.assign({}, S.rackF, { flag: '' }) : Object.assign(NOFILTER(), { flag: 'flagged' }); S.lift = null; YARD.menu = ''; YARD.q = ''; YARD.az = false; YARD.pg = {}; YARD.bpage = 0; renderRack(); fillCards(); const b = $('#flagChip'); if (b) b.focus(); };
+  if (t) t.onclick = () => { const h = flaggedList().find(canFlag); if (h) trainBox(h, true); };
+  if (o) o.onclick = unflagBox;
+}
+// every horse a box is about, by name; past about 12 the list scrolls inside the box
+const flagNames = (l, me) => `<ul class="fl-names" tabindex="0" aria-label="The horses">${l.map(x => `<li><b>${esc(x.name)}</b>${me && x.id === me.id ? '<span>the horse you are on</span>' : isDate(x.train_date) && x.train_date > ymd(etNow()) ? `<span>now to ${esc(shortDate(x.train_date))}</span>` : ''}</li>`).join('')}</ul>`;
+// Unflag all: the site has no one request for it, so it is one a horse, ten to a call so the count moves and Stop works.
+const FLAGS_GO = 200;
+function unflagBox() {
+  const all = flaggedList(), l = all.slice(0, FLAGS_GO), n = l.length, s = n === 1 ? '' : 's'; if (!n) return;
+  modal(`<h2>Unflag ${n}${all.length > n ? ' of ' + all.length : ''} horse${s}?</h2>
+    <p>That is ${n} request${s} to the site, about one a second. Only the flags come off: training dates stay as they are.${all.length > n ? ` ${FLAGS_GO} is the most in one go.` : ''}</p>${flagNames(l)}
+    <div class="out" id="uMsg" role="status"></div>
+    <div class="row"><button type="button" data-focus id="uNo">Cancel</button><button type="button" class="do" id="uYes">Unflag ${n} horse${s}</button></div>`, (v, close, me) => {
+    const yes = $('#uYes', v), no = $('#uNo', v), out = $('#uMsg', v); let stop = false;
+    no.onclick = close;
+    yes.onclick = async () => {
+      if (yes.disabled) return;
+      yes.disabled = true; me.lock = true; no.textContent = 'Stop'; no.onclick = () => { stop = true; no.disabled = true; };
+      let done = 0, bad = '', i = 0;
+      while (i < n && !bad && !stop) {
+        out.innerHTML = `<span class="spin"></span> ${done} of ${n} done&hellip;`;
+        const ids = l.slice(i, i + 10).map(x => x.id); i += 10;
+        try { const got = await api('/api/horse-action', { action: 'unflagall', ids, confirm: true }); (got.done || []).forEach(id => flagSet(id, false)); done += (got.done || []).length; if (!got.ok) bad = got.message || 'The site did not confirm it.'; else ids.forEach(id => { const x = horseById(id); if (x && isFlagged(x)) flagSet(id, false); }); }
+        catch (e) { bad = e.message; }
+      }
+      out.innerHTML = bad ? `<div class="bad">Stopped: ${done} of ${n} unflagged. ${esc(bad)}</div>` : `<div class="ok">${stop && done < n ? `Stopped: ${done} of ${n} unflagged.` : `${done} horse${done === 1 ? '' : 's'} unflagged.`}</div>`;
+      yes.hidden = true; if (!flaggedList().length) S.rackF.flag = '';
+      if (S.place === 'stable' && !matOver()) { S.lift = null; renderRack(); fillCards(); }
+      me.lock = false; no.disabled = false; no.textContent = 'Close'; no.onclick = close; no.focus();
+    };
+  });
+}
 function hcHTML(h, o) {
   o = o || {};
   const f = face(h), n = need(h), [pc, pb, pt] = planText(h, n), e = n.g === 'ent' ? entryOf(h.id) : null;
@@ -3535,7 +3659,7 @@ function hcHTML(h, o) {
     ${o.reason ? `<div class="reason">${esc(o.reason)}</div>` : ''}
     <div class="hc-in">
       <div class="hc-top">${figHTML(f)}<div class="nm"><h3 class="${nmc}">${esc(h.name)}</h3><p>${esc([h.age + ' ' + (sexLetter(h) || h.sex || ''), coat, h.bred].filter(x => String(x).trim()).join(' · '))}</p></div></div>
-      <div class="art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color), false, h.id)}${o.noLists ? '' : listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}
+      <div class="art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color), false, h.id)}${o.noLists ? '' : listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}${isFlagged(h) ? FLAGMARK : ''}
         ${f.best ? `<span class="surf">BEST ON ${f.best.toUpperCase()}</span>` : !f.raced && !f.sealed ? '<span class="surf">UNRACED</span>' : ''}
         ${plate ? `<span class="clsplate">${esc(plate)}</span>` : ''}
         ${f.foil ? `<span class="sw ${f.foil.tier}" title="${f.foil.kind}: ${esc(f.foil.words)}">&#9733; ${f.foil.label}</span>` : ''}
@@ -3570,7 +3694,7 @@ function tcHTML(h) {
   const fig = f.fig == null ? (h.r && !f.rows && !f.err ? '&hellip;' : '&ndash;') : f.fig.toFixed(1).replace(/\.(\d)/, '<small>.$1</small>');
   return `<div class="tc${frame ? ' cls-' + frame : ''}${farm ? ' farm' : ''}${f.sealed ? ' sealed' : ''}${f.foil ? ' ' + f.foil.cls : ''}${cc ? ' cnd' : ''}" data-card="${esc(h.id)}"${cc ? ` style="--cc:${cc}"` : ''}><div class="tc-in">
     <div class="tc-top"><b title="Fig${f.fig == null ? '' : ', trend ' + (f.trend === 'up' ? 'up' : f.trend === 'dn' ? 'down' : 'level')}">${fig}</b>${f.best ? `<i class="sf sf-${f.best}" title="Best on ${f.best}">${f.best[0].toUpperCase()}</i>` : '<i style="margin-left:auto"></i>'}${hl ? `<span title="${hl[1]}" style="display:contents">${ICON[hl[0]]}</span>` : ''}</div>
-    <div class="tc-art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color), false, h.id)}${listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AUCTION</span>' : ''}${plate ? `<span class="sv"${md ? ` title="Last race ${esc(dayName(f.asof) || f.asof)}"` : ''}>${esc(plate)}${md ? `<i class="sv-d">${md}</i>` : ''}</span>` : ''}</div>
+    <div class="tc-art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color), false, h.id)}${listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AUCTION</span>' : ''}${isFlagged(h) ? FLAGMARK : ''}${plate ? `<span class="sv"${md ? ` title="Last race ${esc(dayName(f.asof) || f.asof)}"` : ''}>${esc(plate)}${md ? `<i class="sv-d">${md}</i>` : ''}</span>` : ''}</div>
     <div class="tc-nm"><span class="nm">${f.foil ? `<span class="star ${f.foil.tier}" title="${f.foil.kind}: ${esc(f.foil.words)}">&#9733;</span>` : ''}${esc(h.name)}</span>${ageSex(h) ? `<i class="as" title="Age ${esc(String(h.age || '').replace(/\D/g, ''))}, ${esc(SEXWORD[ageSex(h).slice(-1)] || 'sex ' + ageSex(h).slice(-1))}">${esc(ageSex(h))}</i>` : ''}</div>
     <div class="tc-pl${cc ? ' cnd' : ''}" title="${esc(st.word + ' · ' + st.plan + (st.clash ? ' · ' + st.clash.why : ''))}">${cc || st.c.k === 'train' ? `<b>${esc(st.c.word === 'NEEDS TRAINING' ? 'TRAIN' : isTall() && S.place === 'races' ? wkWord(st.c) : st.c.word)}</b>` : ''}<span class="pt">${pl}</span>${st.clash ? `<i class="fl${st.clash.bad ? ' bad' : ''}">${esc(st.clash.flag)}</i>` : ''}</div>${f.foil ? '<div class="foil-fx"></div>' : ''}</div></div>`;
 }
@@ -5088,15 +5212,17 @@ const brShare = (line, id) => ((BR.form || {})[line] || []).find(x => x.id === i
 const brMare = id => ((BR.form || {}).mares || []).find(x => x.id === id) || null;
 // what the mare list says about her. The one on the slip is remembered, so another list on screen does not blank her lines
 const brMareInfo = id => { const m = (BR.mares || []).find(x => x.id === id); if (m && id === BR.mare) BR.pick = m; return m || (BR.pick && BR.pick.id === id ? BR.pick : null); };
-function brCost() {
+function brCost(pc = BR.pc) {   // pc: what he pays with; the other way's cost is shown beside it on the slip
   const f = BR.form; if (!f) return null;
   if (BR.mode === 'mare') {
     const m = brMare(BR.mare), sh = brShare('s', BR.s); if (!m || !sh) return null;
     let sc = Math.max(Math.min(sh.cost, 1000), 50); if (m.first) sc = Math.min(sc, 100);
-    return m.fee + sc + (BR.pc === 'C' && sh.pc === 'P' && !m.first ? 2 * sc : 0);
+    return m.fee + sc + (pc === 'C' && sh.pc === 'P' && !m.first ? 2 * sc : 0);
   }
   return BR.sexpref ? 250 : 0;
 }
+// A newly loaded sire share sets Pay to what the share itself is priced in, so credits never ride along from the last breeding onto a points share.
+function brPayOwn() { const sh = BR.mode === 'mare' ? brShare('s', BR.s) : null; if (sh && (sh.pc === 'P' || sh.pc === 'C')) BR.pc = sh.pc; }
 const brUnit = () => BR.mode === 'mare' && BR.pc === 'C' ? 'credits' : 'points';   // from scratch is always sent as points, so it must never read credits
 // What a share on the slip shows as its price. The site's Breed a Foal form carries a price only on the sire
 // line; its damsire and dam's damsire lists have none (seen Dec 6 2026), so those show what My Shares says the
@@ -5168,7 +5294,7 @@ function brPick(kind) {
         const say = $('.pr', b); b.disabled = true; say.textContent = 'Reading her fee…';
         try { await mareIntoForm(id); } catch (e) { b.disabled = false; say.textContent = e.message; return; }
       }
-      BR[kind] = id; close(); renderBreed(); brPreview();
+      BR[kind] = id; if (kind === 's') brPayOwn(); close(); renderBreed(); brPreview();
     };
     const wire = () => $$('[data-pickid]', v).forEach(b => b.onclick = () => pick(b));
     const q = $('#bpQ', v);
@@ -5501,7 +5627,7 @@ function stallLoad(r) {
   const on = stallOn(r);
   if (on && BR.mode === 'scratch') { BR[on] = ''; BR.prev = null; BR.pkey = ''; BR.pbusy = false; renderBreed(); return; }    // pressed again he comes out
   const k = on ? '' : stallGoes(r); if (!k) return;
-  BR[k] = r.id[k]; GG.deal = BR.mode === 'mare'; renderBreed(); GG.deal = false; brPreview();
+  BR[k] = r.id[k]; if (k === 's') brPayOwn(); GG.deal = BR.mode === 'mare'; renderBreed(); GG.deal = false; brPreview();
 }
 const CLOTH = [['#d02626', '#fff'], ['#fff', '#10141c'], ['#1d4fc4', '#fff'], ['#f2cf1d', '#10141c'], ['#17853f', '#fff'], ['#10141c', '#f2cf1d'], ['#ef7d1a', '#10141c'], ['#f6a3c0', '#10141c'], ['#3cc3cf', '#10141c'], ['#6a3fb5', '#fff'],
   ['#9aa0a8', '#7a0f0f'], ['#b6e33a', '#10141c'], ['#6b4226', '#fff'], ['#7a1f33', '#f2cf1d'], ['#c9b98a', '#10141c'], ['#5b93d6', '#10141c'], ['#14285a', '#fff'], ['#1e5631', '#f2cf1d'], ['#2c62d6', '#f2cf1d'], ['#c2389a', '#f2cf1d']];
@@ -5555,24 +5681,28 @@ function slipState() {
     : !lines[0][1] ? 'Pick a share' : !lines[1][1] ? 'Pick a mare' : '';
   const m2 = miss || (!okM && !okF && !brClean(BR.male) && !brClean(BR.female) ? 'Name the foal' : !okM ? nameOf(BR.male, 'Colt') : !okF ? nameOf(BR.female, 'Filly') : pay === 0 ? (walletHeld() ? `Not enough ${unit}` : `${num0(short)} ${short === 1 ? unit.slice(0, -1) : unit} short`) : '');
   const shown = known && ready ? shownHave(unit === 'credits' ? 'cr' : 'pt', have) : null;
-  return { scr, sh, cost, unit, needM, needF, okM, okF, ready, lights: lines.map(l => [l[0], l[1] ? 1 : 0]).concat([['NAMES', okM && okF ? 1 : 0], [unit.toUpperCase(), pay]]), miss: m2,
-    left: !ready || !known ? '' : cost === 0 ? 'free' : pay === 0 ? 'not enough ' + unit : shown != null && shown >= cost ? `${num0(shown - cost)} ${unit} left after` : '' };
+  const price = !ready || !known ? '' : cost === 0 ? 'Free' : `Cost ${num0(cost)} ${unit}`, dam = scr ? null : brMare(BR.mare);
+  const over = ready && dam && sh.pc === 'P' && !dam.first && BR.pc === 'C' ? [brCost('C'), brCost('P')] : null;   // credits on a points share: three times the share price
+  return { scr, sh, cost, unit, price, over, needM, needF, okM, okF, ready, lights: lines.map(l => [l[0], l[1] ? 1 : 0]).concat([['NAMES', okM && okF ? 1 : 0], [unit.toUpperCase(), pay]]), miss: m2,
+    left: !ready || !known ? '' : cost === 0 ? 'free' : pay === 0 ? 'not enough' : shown != null && shown >= cost ? `${num0(shown - cost)} left after` : '' };
 }
+// The slip's bar: what this breeding costs, always, and what is left after it. The cost does not wait for the names.
+function slipBar(st) { const l = st.left === 'free' ? '' : st.left; return (st.price ? `<b>${st.price}</b>` : '') + (l ? `<span class="lf${st.left === 'not enough' ? ' no' : ''}">${st.price ? ' &middot; ' : ''}${l}</span>` : ''); }
 function slipGo(st) {
-  return `<div class="gg-lm n${st.lights.length}" role="group" aria-label="Ready to breed">${st.lights.map(([t, v]) => `<span class="${v > 0 ? 'on' : v < 0 ? 'na' : ''}"><i aria-hidden="true"></i>${t === 'DAM SIRE' ? '<u class="dsx">DAM SIRE</u>' : t}<span class="vh">${v > 0 ? ' ready' : v < 0 ? ' not known' : ' missing'}</span></span>`).join('')}</div>
+  return `${st.over ? `<p class="gg-over" role="alert">This share is priced in points. Credits cost three times the share price: <b>${num0(st.over[0])} credits</b> here, against <b>${num0(st.over[1])} points</b>.</p>` : ''}<div class="gg-lm n${st.lights.length}" role="group" aria-label="Ready to breed">${st.lights.map(([t, v]) => `<span class="${v > 0 ? 'on' : v < 0 ? 'na' : ''}"><i aria-hidden="true"></i>${t === 'DAM SIRE' ? '<u class="dsx">DAM SIRE</u>' : t}<span class="vh">${v > 0 ? ' ready' : v < 0 ? ' not known' : ' missing'}</span></span>`).join('')}</div>
     <button type="button" class="gg-go" id="brGo"${st.miss ? ' disabled' : ''}>${st.miss || (st.cost ? `Breed for ${num0(st.cost)} ${st.unit}&hellip;` : st.cost === 0 ? 'Breed, free&hellip;' : 'Breed&hellip;')}</button>`;
 }
 // the lights and the button on their own, so a name being typed is left alone
 function drawLights() {
   const el = $('#ggGo'); if (!el) return; const st = slipState(); el.innerHTML = slipGo(st); $('#brGo').onclick = brConfirm;
-  const l = $('#ggLeft'), c = $('#brClear'); if (l) l.textContent = st.left; if (c) c.disabled = !slipAny();
+  const l = $('#ggLeft'), c = $('#brClear'); if (l) l.innerHTML = slipBar(st); if (c) c.disabled = !slipAny();
   [['#brMale', st.okM, BR.male], ['#brFemale', st.okF, BR.female]].forEach(([q, ok, v]) => { const i = $(q); if (i) i.classList.toggle('no', !ok && !!brClean(v)); });
 }
 const slipAny = () => !BR.demo && !!(BR.s || BR.ds || BR.dds || BR.mare || BR.male || BR.female);
 const stallNo = k => { const r = (GG.stalls || []).find(x => x.id[k] && x.id[k] === BR[k]); return r ? r.n : 0; };
 function matchHTML() {
   const f = BR.form, scr = BR.mode === 'scratch', st = slipState(), sh = st.sh;
-  const bar = `<div class="gg-sb"><h2>MATCH-UP</h2><span class="sp"></span><span id="ggLeft">${st.left}</span></div>`;
+  const bar = `<div class="gg-sb"><h2>MATCH-UP</h2><span class="sp"></span><span id="ggLeft">${slipBar(st)}</span></div>`;
   if (!f) return `${bar}<div class="gg-si"><div class="gg-nil">${BR.ferr ? `<span>${esc(BR.ferr)}</span><span>Your picks and names are kept. Press Read again to ask the site once more.</span>` : '<span><span class="spin"></span> Reading the Breed a Foal form&hellip;</span>'}</div></div>`;
   const loc = (((sh || {}).locs || []).find(l => l[0] === BR.tag) || [])[1] || '', pr = k => brPriceTxt(brPrice(k, brShare(k, BR[k]))), no = k => stallNo(k) ? ' &middot; STALL ' + stallNo(k) : '';
   const m = brMare(BR.mare), i = brMareInfo(BR.mare) || {}, q = v => esc(v == null || v === '' ? '?' : v);
@@ -5582,7 +5712,8 @@ function matchHTML() {
     : `<div class="gg-vs"><button type="button" class="a${sh ? '' : ' none'}" data-slot="s" title="${sh ? 'Change the share' : 'Choose from a list'}"><small>SIRE${no('s')}</small><b>${sh ? esc(sh.name) : 'Press a stall'}</b><span>${sh ? esc([pr('s'), loc].filter(Boolean).join(' · ')) : 'or choose from a list'}</span></button>
         <button type="button" class="b${m ? '' : ' none'}" data-slot="mare" title="${m ? 'Change the mare' : 'Choose from a list'}"><small>DAM${m && i.hpot ? ' &middot; GRADE ' + esc(i.hpot) : ''}</small><b>${m ? esc(m.name) : 'Pick a mare'}</b><span>${m ? `${q(i.foals)} foal${i.foals === 1 ? '' : 's'} &middot; age ${q(i.age)} &middot; ${m.first ? 'first foal, fee' : 'fee'} ${esc(m.fee)}` : 'her row, or a list'}</span></button><span class="x" aria-hidden="true">X</span></div>
       <div class="gg-2">${pill('ds', 'DAM SIRE', m && i.sire)}${pill('dds', 'DDS', m && i.dam_sire)}</div>`;
-  const seg = (v, t) => `<button type="button" data-brpc="${v}" aria-pressed="${BR.pc === v}">${t}</button>`, opt = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`;
+  const mm = !scr && sh ? brMare(BR.mare) : null, cP = mm ? brCost('P') : null, cC = mm ? brCost('C') : null, x3 = !!mm && sh.pc === 'P' && !mm.first;   // x3: credits on this points share cost three times its price
+  const seg = (v, t) => `<button type="button" data-brpc="${v}" aria-pressed="${BR.pc === v}"${v === 'C' && x3 ? ' class="x3" title="Credits on a points share cost three times the share price"' : ''}>${t}<b>${v === 'P' ? (cP == null ? '' : num0(cP)) : (cC == null ? '' : num0(cC))}</b></button>`, opt = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`;
   const where = `<label class="w"><span>WHERE</span><select id="brTag"${sh ? '' : ' disabled'}>${sh ? (sh.locs || []).map(l => opt(l[0], l[1], l[0] === BR.tag)).join('') : '<option>&ndash;</option>'}</select></label>`;
   const how = scr ? `<div class="gg-o">${where}<label class="w"><span>AGE</span><select id="brAge" aria-label="Foal's age"${sh ? '' : ' disabled'}>${sh ? String(sh.ages || '').split('').map(a => opt(a, a + ' year old', a === BR.age)).join('') : '<option>&ndash;</option>'}</select></label></div>
       <div class="gg-o"><label class="w"><span>SEX</span><select id="brSex">${opt('', 'Let it fall (free)', !BR.sexpref)}${opt('M', 'Colt (250)', BR.sexpref === 'M')}${opt('F', 'Filly (250)', BR.sexpref === 'F')}</select></label></div>`
@@ -5738,7 +5869,7 @@ function wireMareRows(box) {
   $$('[data-breedmare]', box).forEach(b => b.onclick = async () => { const id = b.dataset.breedmare;
     if (!brMare(id)) { if (!BR.form || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.textContent = 'Reading\u2026';     // her fee, read from the form as the site's own Breed button does
       try { await mareIntoForm(id); } catch (err) { b.disabled = false; b.innerHTML = t; toast(err.message); return; } }
-    BR.mode = 'mare'; BR.mare = id; if (!BR.s && BR.form && (BR.form.s || []).length === 1) BR.s = BR.form.s[0].id;
+    BR.mode = 'mare'; BR.mare = id; if (!BR.s && BR.form && (BR.form.s || []).length === 1) { BR.s = BR.form.s[0].id; brPayOwn(); }
     renderBreed(); brPreview(); });
 }
 // the small menus of the mares: a mare's own (More), which list, the grades, the filters that did not fit
@@ -7150,14 +7281,14 @@ function standPlate(plate, fw, vw, vh) {
     fp.innerHTML = `<button type="button" class="btn pri big" data-do="mat">${nd.g === 'ready' || nd.g === 'sharpr' ? `Find ${p} a race` : `Put ${p} on the mat`}</button>
       ${nd.g === 'leave' && m ? `<button type="button" class="btn" data-do="unfarm">Bring ${p} back from the farm&hellip;</button>` : ''}
       ${['ready', 'sharpr', 'work', 'untr', 'rest', 'other'].includes(nd.g) && m ? `<button type="button" class="btn" data-do="farm">Send ${p} to the farm&hellip;</button>` : ''}
-      <div class="fp2"><button type="button" class="btn" data-do="lists">Add to list&hellip;</button></div>
+      <div class="fp2"><button type="button" class="btn" data-do="lists">Add to list&hellip;</button>${canFlag(h) ? `<button type="button" class="btn" data-do="flag" ${flagAttr(h)}>${flagWord(h)}</button>` : ''}</div>
       <button type="button" class="btn" data-do="site" title="The site's own card for ${esc(h.name)}, in a pop-up window">${SITEBTN}</button>
       <p>Click the card again to put ${p} on the mat.</p>`;
     const right = plate.left + fw + 16 + 250 <= vw - 8;
     fp.style.left = (right ? plate.left + fw + 16 : Math.max(8, plate.left - 266)) + 'px';
     fp.style.top = Math.max(8, Math.min(plate.top + 30, vh - 300)) + 'px';
     $$('[data-do]', fp).forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.do;
-      if (a === 'mat') openMat(h.id, 'hand'); else if (a === 'lists') pickLists(h); else if (a === 'site') openSiteCard(h.id, h.name); else if (a === 'skip') { skipAdd(h.id); S.stand = null; render(); } else confirmAction(h, a); });
+      if (a === 'mat') openMat(h.id, 'hand'); else if (a === 'lists') pickLists(h); else if (a === 'site') openSiteCard(h.id, h.name); else if (a === 'flag') flagPress(h); else if (a === 'skip') { skipAdd(h.id); S.stand = null; render(); } else confirmAction(h, a); });
   }
 }
 
@@ -7591,16 +7722,17 @@ function matJobs(m, h) {
   const jobs = m.foreign ? [] : [
     canScratch ? ['scratch', 'Scratch&hellip;', `title="Entered to race: take ${p} out"`] : null,
     onFarm ? null : ['train', 'Training date&hellip;', `title="${isDate(h.train_date) ? 'Training until ' + esc(dayName(h.train_date) || h.train_date) : 'Not in training'}"`],
+    canFlag(h) ? ['flag', flagWord(h), flagAttr(h)] : null,
     !mg || entered ? null : onFarm ? ['unfarm', `Bring ${p} back from the farm&hellip;`, ''] : ['farm', 'Send to farm&hellip;', ''],
     mg && mg.starts > 0 && !entered ? ['retire', 'Retire&hellip;', ''] : null,
     canGeld(h) && !entered ? ['geld', 'Geld&hellip;', ''] : null,
     au && !entered ? ['auction', 'Enter in auction&hellip;', au.on ? '' : `disabled title="${esc(au.why || 'The site does not offer an auction for this horse right now.')}"`] : null].filter(Boolean);
-  const front = jobs.filter(j => (m.narrow ? ['scratch'] : ['scratch', 'train', 'farm', 'unfarm']).includes(j[0]));
+  const front = jobs.filter(j => (m.narrow ? ['scratch'].concat(m.flagUp ? ['flag'] : []) : ['scratch', 'train', 'flag', 'farm', 'unfarm']).includes(j[0]));
   return { front, rest: jobs.filter(j => !front.includes(j)) };
 }
 function wireMatActs(m, h) {
   const mo = $('#matMore'); if (mo) mo.onclick = () => { m.more = !m.more; renderMat(); const b = $('#mat .hw-more button:not(:disabled)'); if (b) b.focus(); };
-  $$('#mat [data-act]').forEach(b => b.onclick = () => { m.more = false; if (b.dataset.act === 'site') { openSiteCard(h.id, h.name); return; } if (b.dataset.act === 'scratch') { const en = entryOf(h.id); if (en && en.scratch_code) confirmScratch(en); } else if (b.dataset.act === 'train') trainBox(h); else confirmAction(h, b.dataset.act); const mn = $('#mat .hw-more'); if (mn) mn.remove(); });
+  $$('#mat [data-act]').forEach(b => b.onclick = () => { m.more = false; if (b.dataset.act === 'site') { openSiteCard(h.id, h.name); return; } if (b.dataset.act === 'scratch') { const en = entryOf(h.id); if (en && en.scratch_code) confirmScratch(en); } else if (b.dataset.act === 'train') trainBox(h); else if (b.dataset.act === 'flag') flagPress(h); else confirmAction(h, b.dataset.act); const mn = $('#mat .hw-more'); if (mn) mn.remove(); });
 }
 // The open card on the mat: the same card stock, frame, foil and condition colours as every other card, laid out wide.
 function matCardHTML(h, f, page, o) {
@@ -7621,7 +7753,7 @@ function matCardHTML(h, f, page, o) {
   const tall = matStack(), jobs = tall && S.mat && S.mat.id === h.id ? matJobs(S.mat, h) : null;
   return `<div class="hc wide${o.stack ? ' stack' : ''}${frame ? ' cls-' + frame : ''}${farm ? ' farm' : ''}${f.sealed ? ' sealed' : ''}${f.foil ? ' ' + f.foil.cls : ''}${cc ? ' cnd' : ''}" style="--w:${o.w}px${cc ? ';--cc:' + cc : ''}" data-card="${esc(h.id)}" data-w="${o.w}">
     <div class="hc-in">
-      <div class="art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color || (page && page.color)), false, h.id)}${figHTML(f)}${o.noLists ? '' : listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}
+      <div class="art ${f.best ? 's-' + f.best : ''}">${horsePic(coatKey(f.color || (page && page.color)), false, h.id)}${figHTML(f)}${o.noLists ? '' : listDotsHTML(h.id)}${n.g === 'auc' ? '<span class="aucst">AT AUCTION</span>' : ''}${isFlagged(h) ? FLAGMARK : ''}
         ${f.best ? `<span class="surf">BEST ON ${f.best.toUpperCase()}</span>` : !f.raced && !f.sealed ? '<span class="surf">UNRACED</span>' : ''}
         ${plate ? `<span class="clsplate">${esc(plate)}</span>` : ''}
         ${f.foil ? `<span class="sw ${f.foil.tier}" title="${f.foil.kind}: ${esc(f.foil.words)}">&#9733; ${f.foil.label}</span>` : ''}
@@ -7826,7 +7958,7 @@ function renderMat() {
   const midw = tall ? vw - 44 : inner - rcol - gap, stack = !tall && midw < 980, cols = tall || rcol >= 600 ? 2 : 1;
   const em = tall ? 14 : stack ? clamp(10, Math.min(midw / 62, (vh - 150) / 60), 14) : clamp(11, Math.min(midw / 86, (vh - 150) / 62), 15.5);
   const sw = (rcol - 16 - 14 * (cols - 1)) / cols, sem = cols === 2 ? clamp(10, Math.min(sw / 27, ((vh - 330) / 5 - 12) / 10), 15) : clamp(11, sw / 30, 15);
-  m.narrow = midw < 900;
+  m.narrow = midw < 900; m.flagUp = midw >= 780;
   const run = matRun(m, h);
   const why = m.foreign ? 'not yours · looking only' : nd.g === 'sealed' ? 'a result is waiting, so the card is sealed at the last race you watched' : nd.tag ? nd.tag.toLowerCase().replace(/ · /g, ', ') : nd.g === 'ent' ? 'entered to race' : nd.g === 'farm' ? 'on the farm' : nd.g === 'rest' ? 'groggy, no entry' : '';
   // the jobs: the ones used most sit on the bar beside Find race, the rest are under More
@@ -7977,8 +8109,9 @@ const rackMatch = (h, grp, val, f) => { if (grp === 'cond') return condOf(h).k =
   if (grp === 'sex') { const k = sexOf(h); return val === 'F' ? k === 'F' : k === 'M' || k === 'G'; } f = f || face(h); return grp === 'coat' ? coatKey(f.color) === val : grp === 'surf' ? f.best === val : val === 'ready' ? need(h).g === 'ready' : val === 'trainup' ? need(h).g === 'trainup' : val === 'foil' ? !!f.foil : val === 'debut' ? isDebut(h) : need(h).g === 'farm'; };
 // Lists: lit list chips keep a horse on any of them; "none" keeps horses on no list
 const rackListKeep = (h, sel) => !sel.length || sel.some(l => l === 'none' ? !listsOf(h.id).length : onList(h.id, l));
-const rackKeep = h => { const f = face(h), R = S.rackF; return ['age', 'sex', 'cond', 'coat', 'surf', 'kind'].every(g => !R[g] || rackMatch(h, g, R[g], f)) && rackListKeep(h, (R.lists || []).filter(l => l === 'none' || listById(l))); };
-const rackActive = () => !!(S.rackF.age || S.rackF.sex || S.rackF.cond || S.rackF.coat || S.rackF.surf || S.rackF.kind || (S.rackF.lists || []).some(l => l === 'none' || listById(l)));
+const rackKeep = h => { const f = face(h), R = S.rackF; return ['age', 'sex', 'cond', 'coat', 'surf', 'kind'].every(g => !R[g] || rackMatch(h, g, R[g], f)) && (!R.flag || isFlagged(h)) && rackListKeep(h, (R.lists || []).filter(l => l === 'none' || listById(l))); };
+const rackActive = () => !!S.rackF.flag || rackOther();
+const rackOther = () => !!(S.rackF.age || S.rackF.sex || S.rackF.cond || S.rackF.coat || S.rackF.surf || S.rackF.kind || (S.rackF.lists || []).some(l => l === 'none' || listById(l)));
 function rackList() {
   if (!S.horses || !S.results) return [];
   const DY = new Map(), hs = S.horses.horses.filter(rackKeep), items = [], byName = (a, b) => a.name.localeCompare(b.name), days = h => { if (DY.has(h.id)) return DY.get(h.id); const d0 = coveredSince(h.id) === '' ? daysOff(h) : null, d = d0 == null ? -1 : d0; DY.set(h.id, d); return d; };
@@ -8061,7 +8194,7 @@ const yardPage = (k, n, per) => { YARD.per[k] = per; const p = clamp(0, YARD.pg[
 const yPager = (k, p, per, n) => n > per ? `<span class="y-pg"><button type="button" data-ypg="${k}" data-d="-1" ${p ? '' : 'disabled'} aria-label="Back">&#9664;</button><b>${p * per + 1} to ${Math.min(n, p * per + per)} of ${n}</b><button type="button" data-ypg="${k}" data-d="1" ${(p + 1) * per < n ? '' : 'disabled'} aria-label="More">&#9654;</button></span>` : '';
 // the group that stands in front: the one that was pressed, else the first that has a horse
 const yFront = G => YARD.front && G[YARD.front] && G[YARD.front].length && !YHOME.has(YARD.front) ? YARD.front : YFRONT.find(g => G[g].length) || '';
-const yCard = (h, fw) => `<button type="button" class="pick y-card${S.lift === h.id ? ' dim' : ''}" data-hid="${esc(h.id)}" aria-label="${esc(h.name)}. Lift this card.">${hcHTML(h, { w: fw })}</button>`;
+const yCard = (h, fw) => `<div class="fl-c" style="--w:${fw}px"><button type="button" class="pick y-card${S.lift === h.id ? ' dim' : ''}" data-hid="${esc(h.id)}" aria-label="${esc(h.name)}. Lift this card.">${hcHTML(h, { w: fw })}</button>${flagSwitch(h)}</div>`;
 // a race day of the entered horses, as a tile: how many, the first post or how many wait, a pip for each horse's condition
 function yDayTile(d, hs, lab, on, today) {
   const acc = hs.filter(h => { const e = entryOf(h.id); return e && isDate(e.run_at); }), first = d === today && acc.length ? acc.map(h => entryOf(h.id).run_at).sort()[0] : '';
@@ -8138,12 +8271,13 @@ function bRow(h) {
   return `<button type="button" class="pick b-row${S.lift === h.id ? ' dim' : ''}" data-hid="${esc(h.id)}" style="--cc:${c.color || '#5b6678'}" aria-label="${esc(h.name)}. Lift this card.">
     <span class="b-c">${esc(c.word === 'NEEDS TRAINING' ? 'TRAIN' : c.word || '')}</span><span class="pv">${horsePic(coatKey(f.color), false, h.id)}</span>
     <span class="b-f">${fig ? `${fig[0]}<i>.${fig[1]}</i><u>${tr}</u>` : '&ndash;'}</span>
-    <span class="b-n"><b>${esc(h.name)}</b><span>${esc([ageSex(h), r ? `${r.r}-${r.w}-${r.p}-${r.s}` : ''].filter(Boolean).join(' · '))}${f.foil ? ` <em class="b-star ${f.foil.tier}" title="${f.foil.kind}">&#9733;</em>` : ''}${f.sealed ? ' <em class="b-seal">RESULT WAITING</em>' : ''}${T ? tallMarks(h, f) : ''}</span></span>
+    <span class="b-n"><b>${esc(h.name)}</b><span>${isFlagged(h) ? BFLAG : ''}${esc([ageSex(h), r ? `${r.r}-${r.w}-${r.p}-${r.s}` : ''].filter(Boolean).join(' · '))}${f.foil ? ` <em class="b-star ${f.foil.tier}" title="${f.foil.kind}">&#9733;</em>` : ''}${f.sealed ? ' <em class="b-seal">RESULT WAITING</em>' : ''}${T ? tallMarks(h, f) : ''}</span></span>
     <span class="b-l">${f.cls ? `<b>${esc(f.cls.label)}</b>${md}` : f.raced || f.sealed ? '' : '<b class="fs">FIRST START</b>'}</span>
     <span class="b-d">${d != null && !f.sealed ? d + '<small>d</small>' : '&ndash;'}</span>
     ${T ? `<span class="b-p" title="${esc([pl[0], pl[2], pl[3]].filter(Boolean).join(' · '))}"><span><i class="pp-${pl[1]}">${esc(pl[0])}</i>${pl[2] ? `<b>${esc(pl[2])}</b>` : ''}</span>${pl[3] ? `<small${pl[3] === 'skipped today' ? ' class="tl-skip"' : ''}>${esc(pl[3])}</small>` : ''}</span>`
       : `<span class="b-p"><i class="pp-${pl[1]}">${esc(pl[0])}</i>${esc(pl[2])}</span>`}</button>`;
 }
+const bRowF = h => `<div class="fl-r">${bRow(h)}${flagSwitch(h)}</div>`;            // a row with its flag switch: tallFresh() redraws the row alone
 const bHead = D => BCOLS.map(([k, lab, s]) => s ? `<button type="button" class="b-h${YARD.bsort === s ? ' on' : ''}" data-bsort="${s}" title="Sort each group by ${lab.toLowerCase()}">${lab}${YARD.bsort === s ? (YARD.bdir > 0 ? ' &#9660;' : ' &#9650;') : ' &#9662;'}</button>` : `<span class="b-h">${D.big ? '' : ''}</span>`).join('');
 const bGroup = it => `<div class="b-g${YNEED.has(it.g) ? ' need' : ''}"><b>${it.n}</b><h4>${YG[it.g]}</h4>${YNEED.has(it.g) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${{ ready: 'sharp first, longest since a race first', sharpr: 'in training, but sharp enough to race', ent: 'by race day', trainup: 'by the day they come out', farm: 'by the day they are back' }[it.g] || ''}</span><button type="button" class="b-fold" data-bfold="${it.g}">${YARD.fold.has(it.g) ? 'open &#9660;' : 'fold &#9650;'}</button></div>`;
 function boardHTML(D, G) {
@@ -8160,11 +8294,11 @@ function boardHTML(D, G) {
   const rail = ['sealed', 'ready', 'sharpr', 'leave', 'work', 'untr', 'ent', 'rest', 'trainup', 'farm', 'auc'].concat(G.other.length ? ['other'] : []).filter(g => g !== 'sharpr' || G.sharpr.length).map(g => { const c = G[g].length;
     return `<button type="button" class="b-ri${c && YNEED.has(g) ? ' need' : ''}${c ? '' : ' zero'}${page.some(x => x.g === g) && c ? ' here' : ''}" data-brail="${g}" ${c ? '' : 'disabled'}><b>${c}</b><span>${YG[g]}</span></button>`; }).join('');
   const az = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L => { const has = horses.some(x => x.h.name.toUpperCase().startsWith(L)); return `<button type="button" data-baz="${L}" ${has ? '' : 'disabled'}${YARD.bletter === L ? ' class="on"' : ''}>${L}</button>`; }).join('');
-  const rows = page.map(it => it.h ? bRow(it.h) : bGroup(it)).join('');
+  const rows = page.map(it => it.h ? bRowF(it.h) : bGroup(it)).join('');
   const lift = S.lift && horseById(S.lift);
   return { html: `<div class="b-body" style="height:${bodyH}px">
     <nav class="b-rail" style="width:${railW}px" aria-label="Jump to a group"><small>JUMP TO A GROUP</small>${rail}</nav>
-    <section class="b-tbl" style="width:${tblW}px" aria-label="The board"><div class="b-head">${head}</div><div class="b-rows" style="height:${rowsH}px">${rows || `<p class="y-none">${rackActive() ? 'No horses match these filters.' : 'No horses in the stable list.'}</p>`}</div>
+    <section class="b-tbl${D.big ? '' : ' sm'}" style="width:${tblW}px" aria-label="The board"><div class="b-head">${head}</div><div class="b-rows" style="height:${rowsH}px">${rows || `<p class="y-none">${rackActive() ? 'No horses match these filters.' : 'No horses in the stable list.'}</p>`}</div>
       <div class="b-pgr"><button type="button" class="y-mb" data-bpg="-1" ${YARD.bpage ? '' : 'disabled'}>&#9664; Back</button><b>${shown ? `${first + 1} TO ${first + shown} OF ${horses.length}` : '0 OF 0'}</b><button type="button" class="y-mb on" data-bpg="1" ${YARD.bpage < np - 1 ? '' : 'disabled'}>Next ${(pages[YARD.bpage + 1] || []).filter(x => x.h).length || ''} &#9654;</button><span class="sp"></span><small>A page is what fits. Press a heading to sort each group by it. Press a row to lift it.</small></div></section>
     <nav class="b-az" style="width:${azW}px" aria-label="Jump to a letter">${az}</nav>
     <aside class="b-side" id="blift" style="width:${rightW}px">${lift ? '' : '<p class="y-hint">Press a row and his card comes up here, with what you can do with him.</p>'}</aside></div>`, onScreen: shown };
@@ -8199,7 +8333,7 @@ function renderClassic() {
   wrap.innerHTML = `<div class="ctl"><h1 class="zone-lbl">Stable rack</h1><span class="rv-seg y-seg" role="group" aria-label="How to see the rack">${RACKVIEWS.map(v => `<button type="button" data-rview="${v[0]}" aria-pressed="${YARD.view === v[0]}">${v[1]}</button>`).join('')}</span><span class="lab">Order</span>${ORDERS.map(o => `<button type="button" class="chip" data-order="${o[0]}" aria-pressed="${S.rackOrder === o[0]}">${o[1]}</button>`).join('')}
       <button type="button" class="chip" id="rackAgain" style="margin-left:auto" title="Read the stable list again from the site">&#8635; Read the stable again</button>
       <span class="note" id="rackCount">${rackActive() ? `Showing ${shown} of ${n} horses.` : S.horses.total > n ? `${n} of ${esc(S.horses.total)} horses read.` : `${n} horses.`} Click a card to lift it.</span></div>
-    <div class="ctl rackf" id="rackf" role="group" aria-label="Filter the rack">${[['age', 'Age', AGES], ['sex', 'Sex', SEXES], ['cond', 'Condition', CONDS.filter((o, i) => i < 4 || S.rackF.cond === o[0] || S.horses.horses.some(h => condOf(h).k === o[0]))], ['surf', 'Best on', SURFS], ['kind', 'Show', KINDS]].map(([g, lab, opts]) => `<span class="lab">${lab}</span>${opts.map(o => { const c = S.horses.horses.filter(h => rackMatch(h, g, o[0], FC.get(h.id))).length; return `<button type="button" class="chip" data-rf="${g}" data-v="${o[0]}" aria-pressed="${S.rackF[g] === o[0]}"${c || S.rackF[g] === o[0] ? '' : ' disabled'}>${o[1]} <span class="ct">${c}</span></button>`; }).join('')}`).join('')}${rackActive() ? '<button type="button" class="btn" id="rackClear">Clear filters</button>' : ''}</div>
+    <div class="ctl rackf" id="rackf" role="group" aria-label="Filter the rack">${[['age', 'Age', AGES], ['sex', 'Sex', SEXES], ['cond', 'Condition', CONDS.filter((o, i) => i < 4 || S.rackF.cond === o[0] || S.horses.horses.some(h => condOf(h).k === o[0]))], ['surf', 'Best on', SURFS], ['kind', 'Show', KINDS]].map(([g, lab, opts]) => `<span class="lab">${lab}</span>${opts.map(o => { const c = S.horses.horses.filter(h => rackMatch(h, g, o[0], FC.get(h.id))).length; return `<button type="button" class="chip" data-rf="${g}" data-v="${o[0]}" aria-pressed="${S.rackF[g] === o[0]}"${c || S.rackF[g] === o[0] ? '' : ' disabled'}>${o[1]} <span class="ct">${c}</span></button>`; }).join('')}`).join('')}${flagChip('chip')}${rackOther() ? '<button type="button" class="btn" id="rackClear">Clear filters</button>' : ''}</div>
     ${rackListsHTML()}
     <div class="rack" id="rack" style="zoom:${zr}">${shown ? tiers.map((t, i) => !lazy || i < eager ? `<div class="tier">${tierHTML(t)}</div>` : `<div class="tier lazy" data-ti="${i}"></div>`).join('') : `<div class="tier"><span class="note" style="padding:20px">${rackActive() ? 'No horses match these filters. The Best on filter only counts horses whose card has been read.' : 'No horses in the stable list.'}</span></div>`}</div><div id="lift" hidden></div>`;
   $$('#rackwrap [data-order]').forEach(b => b.onclick = () => { S.rackOrder = b.dataset.order; S.lift = null; renderRack(); });
@@ -8224,7 +8358,7 @@ const tierHTML = t => t.map(it => it.plq ? `<div class="plq"><span>${esc(it.plq)
 const RACKVIEWS = [['yard', 'Yard'], ['board', 'Board'], ['classic', 'Classic']];
 // Classic is not drawn on the tall deck: there it shows the board, and the choice that is remembered stays as it was
 const rackView = () => isTall() && YARD.view === 'classic' ? 'board' : YARD.view;
-function wireRackView() { $$('#rackwrap [data-rview]').forEach(b => b.onclick = () => { if (isTall() && b.dataset.rview === rackView() && !YARD.q) return; YARD.view = b.dataset.rview; store.set('bc_rackview', YARD.view); S.lift = null; YARD.q = ''; renderRack(); fillCards(); }); }
+function wireRackView() { wireFlagBar(); $$('#rackwrap [data-rview]').forEach(b => b.onclick = () => { if (isTall() && b.dataset.rview === rackView() && !YARD.q) return; YARD.view = b.dataset.rview; store.set('bc_rackview', YARD.view); S.lift = null; YARD.q = ''; renderRack(); fillCards(); }); }
 function renderRack() {
   const view = rackView(); if (view === 'classic') return renderClassic();
   const wrap = $('#rackwrap');
@@ -8245,11 +8379,12 @@ function renderRack() {
   const lsel = (S.rackF.lists || []).filter(l => l === 'none' || listById(l));
   const filt = D.big ? fgroups.map(([g, lab]) => `<span class="y-mw">${menuBtn(g, S.rackF[g] ? esc(onLabel(g)) : lab, !!S.rackF[g])}${pop(g)}</span>`).join('')
     : `<span class="y-mw">${menuBtn('all', 'Filters' + (rackActive() ? ' &middot; on' : ''), rackActive())}${pop('all')}</span>`;
+  const fonly = !!S.rackF.flag && !rackOther();                  // the flagged horses alone: their two buttons take the filter menus' place
   const bar = D.tall ? tallBar({ n, kept, view, onLabel, menuBtn, pop, fgroups, lsel, FC }) : `<div class="ybar ctl" style="height:${D.bar}px"><h1>${D.big ? 'STABLE RACK' : 'RACK'}</h1><span class="y-n" id="rackCount" title="${rackActive() ? 'Horses kept by the filters, of the whole stable' : 'Horses in the stable list'}"><b>${kept}</b> of ${n}</span>
     <span class="rv-seg y-seg" role="group" aria-label="How to see the rack">${RACKVIEWS.map(v => `<button type="button" data-rview="${v[0]}" aria-pressed="${YARD.view === v[0]}">${v[1]}</button>`).join('')}</span>
-    <button type="button" class="y-wk" id="rackWeek" title="The week ahead, under Races: who runs when, who comes out">&#128197; Week</button>${filt}
-    <span class="y-mw">${menuBtn('lists', (lsel.length ? lsel.length + ' list' + (lsel.length > 1 ? 's' : '') : 'Lists'), lsel.length)}${pop('lists')}</span>
-    ${rackActive() ? '<button type="button" class="y-mb" id="rackClear">Clear filters</button>' : ''}<span class="sp"></span>
+    <button type="button" class="y-wk" id="rackWeek" title="The week ahead, under Races: who runs when, who comes out">&#128197; Week</button>${fonly ? '' : `${filt}
+    <span class="y-mw">${menuBtn('lists', (lsel.length ? lsel.length + ' list' + (lsel.length > 1 ? 's' : '') : 'Lists'), lsel.length)}${pop('lists')}</span>`}
+    ${flagChip('y-mb')}${rackOther() ? '<button type="button" class="y-mb" id="rackClear">Clear filters</button>' : ''}<span class="sp"></span>
     ${D.big ? '<small class="y-lab">ORDER</small>' : ''}<span class="y-mw">${menuBtn('order', esc((ORDERS.find(o => o[0] === S.rackOrder) || ORDERS[0])[1]), true)}${pop('order')}</span>
     <label class="y-find"><span aria-hidden="true">&#9906;</span><input type="search" id="rackFind" placeholder="Find a horse" value="${esc(YARD.q)}" autocomplete="off" aria-label="Find a horse by name"></label>
     <button type="button" class="y-mb${YARD.az ? ' on' : ''}" id="rackAZ" title="Jump to names by their first letter">A&ndash;Z</button>
@@ -8358,7 +8493,7 @@ function wireYard() {
 }
 document.addEventListener('click', e => { if (YARD.menu && S.place === 'stable' && !e.target.closest('.y-pop, [data-ymenu]')) { YARD.menu = ''; if ($('#rack .y-pop')) renderRack(); } });
 let RACKIO = null;
-function wireRack() { $$('#rack [data-hid]').forEach(b => { if (b.onclick) return; b.onclick = e => { e.stopPropagation(); S.lift = S.lift === b.dataset.hid ? null : b.dataset.hid; renderLift(); fillCards(); }; }); }
+function wireRack() { $$('#rack .fl-t').forEach(b => { b.onclick = e => { e.stopPropagation(); const h = horseById(b.dataset.flag); if (h) flagPress(h); }; }); $$('#rack [data-hid]').forEach(b => { if (b.onclick) return; b.onclick = e => { e.stopPropagation(); S.lift = S.lift === b.dataset.hid ? null : b.dataset.hid; renderLift(); fillCards(); }; }); }
 // bring a horse into view in the yard: its group to the front (or its day, or its page), as a person would by pressing
 function yardReveal(hid) {
   const h = horseById(hid); if (!h || !S.horses) return false;
@@ -8389,7 +8524,7 @@ function renderLift() {
   lift.hidden = false;
   lift.innerHTML = `${hcHTML(h, { w: W })}<div class="plate2">
       <button type="button" class="btn pri big" data-l="mat">Put ${p} on the mat</button>
-      ${farm || entered ? '' : `<button type="button" class="btn" data-l="train">Train&hellip;</button>`}
+      ${farm || entered ? '' : canFlag(h) ? `<div class="p2row"><button type="button" class="btn" data-l="train">Train&hellip;</button><button type="button" class="btn" data-l="flag" ${flagAttr(h)}>${flagWord(h)}</button></div>` : `<button type="button" class="btn" data-l="train">Train&hellip;</button>`}
       ${listsOf(h.id).length ? `<div class="lift-lists">${listsOf(h.id).map(x => listPillHTML(x)).join('')}</div>` : ''}
       <button type="button" class="btn" data-l="lists">Add to list&hellip;</button>
       ${!mg ? '' : mg.status === 'I' && mg.dowhat === 'N' ? `<button type="button" class="btn" data-l="unfarm">Bring ${p} back from the farm&hellip;</button>` : `<button type="button" class="btn" data-l="farm" ${entered ? 'disabled title="Entered to race"' : ''}>Send ${p} to the farm&hellip;</button>`}
@@ -8422,7 +8557,7 @@ function renderLift() {
 }
 // the lifted card's buttons, wherever they stand
 function wireLift(box, h) {
-  $$('[data-l]', box).forEach(b => b.onclick = () => { const a = b.dataset.l; if (a === 'mat') openMat(h.id, 'stable'); else if (a === 'lists') pickLists(h); else if (a === 'site') openSiteCard(h.id, h.name); else if (a === 'train') trainBox(h); else if (a === 'drop') { S.lift = null; renderLift(); } else confirmAction(h, a); });
+  $$('[data-l]', box).forEach(b => b.onclick = () => { const a = b.dataset.l; if (a === 'mat') openMat(h.id, 'stable'); else if (a === 'lists') pickLists(h); else if (a === 'site') openSiteCard(h.id, h.name); else if (a === 'train') trainBox(h); else if (a === 'flag') flagPress(h); else if (a === 'drop') { S.lift = null; renderLift(); } else confirmAction(h, a); });
 }
 
 // ---------- the tall deck's stable: the bar in two rows, ten group tiles, then the board with its shelf or the yard.
@@ -8431,16 +8566,16 @@ const T_NEED = ['sealed', 'ready', 'sharpr', 'leave', 'work', 'untr'], T_REST = 
 const T_ICON = { week: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   find: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e0bb62" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg>' };
 function tallBar(x) {
-  const act = rackActive(), many = x.fgroups.filter(f => S.rackF[f[0]]).length + (x.lsel.length ? 1 : 0) > 2, dots = LISTS && LISTS.lists.length ? `<i class="tl-ld">${LISTS.lists.slice(0, 3).map(l => `<i style="background:${LCOL[l.color] || LCOL.gray}"></i>`).join('')}</i>` : '';
+  const act = rackOther(), fonly = !!S.rackF.flag && !act, many = x.fgroups.filter(f => S.rackF[f[0]]).length + (x.lsel.length ? 1 : 0) > 2, dots = LISTS && LISTS.lists.length ? `<i class="tl-ld">${LISTS.lists.slice(0, 3).map(l => `<i style="background:${LCOL[l.color] || LCOL.gray}"></i>`).join('')}</i>` : '';
   const filt = x.fgroups.map(([g, lab]) => { const v = S.rackF[g], c = v ? S.horses.horses.filter(h => rackMatch(h, g, v, x.FC.get(h.id))).length : 0;
     return `<span class="y-mw">${x.menuBtn(g, v ? esc(x.onLabel(g)) + (many ? '' : ' <b>' + c + '</b>') : lab, !!v)}${x.pop(g)}</span>`; }).join('');
-  return `<div class="ybar ctl tl-yb"><div class="r"><h1>STABLE RACK</h1><span class="y-n" id="rackCount" title="${act ? 'Horses kept by the filters, of the whole stable' : 'Horses in the stable list'}"><b>${x.kept}</b> of ${x.n}</span>
+  return `<div class="ybar ctl tl-yb"><div class="r"><h1>STABLE RACK</h1><span class="y-n" id="rackCount" title="${act || fonly ? 'Horses kept by the filters, of the whole stable' : 'Horses in the stable list'}"><b>${x.kept}</b> of ${x.n}</span>
       <span class="rv-seg y-seg" role="group" aria-label="How to see the rack">${RACKVIEWS.filter(v => v[0] !== 'classic').map(v => `<button type="button" data-rview="${v[0]}" aria-pressed="${x.view === v[0]}">${v[1]}</button>`).join('')}</span>
       <button type="button" class="y-wk" id="rackWeek" title="The week ahead, under Races: who runs when, who comes out">${T_ICON.week}Week</button>
       <label class="y-find">${T_ICON.find}<input type="search" id="rackFind" placeholder="Find a horse" value="${esc(YARD.q)}" autocomplete="off" aria-label="Find a horse by name"></label>
       <button type="button" class="y-mb${YARD.az ? ' on' : ''}" id="rackAZ" title="Jump to names by their first letter"${x.view === 'board' ? ' hidden' : ''}>A&ndash;Z</button>
       <button type="button" class="y-mb" id="rackAgain" title="Read the stable list again from the site">Read again</button></div>
-    <div class="r${many ? ' many' : ''}">${filt}<span class="y-mw">${x.menuBtn('lists', dots + (x.lsel.length ? x.lsel.length + ' list' + (x.lsel.length > 1 ? 's' : '') : 'Lists'), x.lsel.length)}${x.pop('lists')}</span>
+    <div class="r${many ? ' many' : ''}">${fonly ? '' : `${filt}<span class="y-mw">${x.menuBtn('lists', dots + (x.lsel.length ? x.lsel.length + ' list' + (x.lsel.length > 1 ? 's' : '') : 'Lists'), x.lsel.length)}${x.pop('lists')}</span>`}${flagChip('y-mb')}
       ${act ? '<button type="button" class="y-mb" id="rackClear">Clear filters</button>' : ''}<span class="sp"></span>${act ? '' : '<small class="y-lab">ORDER</small>'}
       <span class="y-mw">${x.menuBtn('order', esc((ORDERS.find(o => o[0] === S.rackOrder) || ORDERS[0])[1]), true)}${x.pop('order')}</span></div></div>`;
 }
@@ -8467,7 +8602,7 @@ function boardTall(D, G) {
   YARD.bpages = pages.map(p => p.filter(x => x.h).map(x => x.h.id)); YARD.bgpage = {}; pages.forEach((p, i) => p.forEach(x => { if (!(x.g in YARD.bgpage)) YARD.bgpage[x.g] = i; }));
   const spare = rowsH - 38 - page.reduce((a, x) => a + (x.h ? 66 : 50), 0), more = shown && spare > 0 && spare < 66 ? Math.min(6, Math.floor(spare / shown)) : 0;   // a full page's last few pixels go into its rows
   const top = page[0] && !page[0].h ? bGroup(page[0]) : '', head = page.length ? `<div class="b-head">${bHead(D)}</div>` : '';
-  const rows = page.slice(top ? 1 : 0).map(it => it.h ? bRow(it.h) : bGroup(it)).join('');
+  const rows = page.slice(top ? 1 : 0).map(it => it.h ? bRowF(it.h) : bGroup(it)).join('');
   const next = (pages[YARD.bpage + 1] || []).filter(x => x.h).length;
   YARD.bhere = new Set(page.map(x => x.g));
   return { html: `${tallAZ('baz', L => horses.some(x => x.h.name.toUpperCase().startsWith(L)), YARD.bletter)}
@@ -8480,7 +8615,7 @@ function tallJobs(h, all) {
   const mg = (h.actions || {}).mgmt, entered = need(h).g === 'ent' || (mg && mg.dowhat === 'R'), farm = !!(mg && mg.status === 'I' && mg.dowhat === 'N');
   const b = (k, w, x) => `<button type="button" class="btn${k === 'mat' ? ' pri' : ''}" data-l="${k}"${x || ''}>${w}</button>`, off = entered ? ' disabled title="Entered to race"' : '';
   const main = [b('mat', 'Put on the mat'), farm || entered ? '' : b('train', 'Train&hellip;'), !mg ? '' : farm ? b('unfarm', 'Back from farm&hellip;', ` title="Bring ${pronoun(h)} back from the farm"`) : b('farm', 'Send to farm&hellip;', off), b('lists', 'Add to list&hellip;')].filter(Boolean);
-  const some = [mg && mg.starts > 0 ? b('retire', 'Retire&hellip;', off) : '', canGeld(h) ? b('geld', 'Geld&hellip;', entered ? ' disabled title="Entered to race. Scratch first."' : '') : '', aucBtn(h, 'data-l', false)].filter(Boolean);
+  const some = [canFlag(h) ? b('flag', flagWord(h), ' ' + flagAttr(h)) : '', mg && mg.starts > 0 ? b('retire', 'Retire&hellip;', off) : '', canGeld(h) ? b('geld', 'Geld&hellip;', entered ? ' disabled title="Entered to race. Scratch first."' : '') : '', aucBtn(h, 'data-l', false)].filter(Boolean);
   const end = [b('site', SITEBTN), b('drop', 'Put it back', ' title="Put the card back on the shelf (Escape does it too)"')];
   return all ? main.concat(some, end).join('') : [main.concat(end), some];
 }
@@ -8594,7 +8729,7 @@ function yardTall(D, G, kept, today) {
   if (tr.length) {
     const tk = rk === 'trainup' ? 't' : 't:' + rk, per = R.t * 5, p = yardPage(tk, tr.length, per), page = tr.slice(p * per, p * per + per); onScreen += page.length;
     html += `<section class="tl-row row" aria-label="${rk === 'trainup' ? 'In training' : YG[rk]}" data-yz="${rk}"><div class="y-zh"><b class="y-c${YNEED.has(rk) ? ' need' : ''}">${tr.length}</b><h3>${YG[rk]}</h3>${YNEED.has(rk) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${rk === 'trainup' ? (trSortMode() === 'cond' ? 'by condition, then date' : 'by the day they come out') : 'Nobody is training to a date, so the next group sits here.'}</span><span class="sp"></span>${rk === 'trainup' && tr.length > 1 ? `<span class="rv-seg y-seg tsort" role="group" aria-label="Order In training by">${[['date', 'Date'], ['cond', 'Condition']].map(([k, w]) => `<button type="button" data-trsort="${k}" aria-pressed="${trSortMode() === k}">${w}</button>`).join('')}</span>` : ''}${yPager(tk, p, per, tr.length)}</div>
-      <div class="tl-five" style="--yh:${tH}px">${page.map(yTrain).join('')}</div></section>`;
+      <div class="tl-five" style="--yh:${tH}px">${page.map(h => `<div class="fl-c sm">${yTrain(h)}${flagSwitch(h)}</div>`).join('')}</div></section>`;
   }
   const strip = (k, g, l, n, col, lab, x) => { const per = Math.max(1, n * col), p = yardPage(k, l.length, per), page = l.slice(p * per, p * per + per); onScreen += page.length;
     return `<section class="y-strips tl-st" data-yz="${g}" aria-label="${lab}"><div class="y-sh"><div><b class="y-c sm">${l.length}</b><h4>${lab}</h4></div>${x || ''}</div><div class="tl-sg" style="${l.length > per ? 'flex:1 1 0;grid-template-columns:repeat(' + col + ',minmax(0,1fr))' : 'flex:none;grid-template-columns:repeat(' + col + ',276px)'}">${page.map(h => yStrip(h, g)).join('') || '<span class="y-none">Nobody is still staying.</span>'}</div>${l.length > per ? `<span class="y-pg sm"><button type="button" data-ypg="${k}" data-d="-1" ${p ? '' : 'disabled'} aria-label="Back">&#9664;</button><button type="button" data-ypg="${k}" data-d="1" ${(p + 1) * per < l.length ? '' : 'disabled'} aria-label="More">&#9654;</button></span>` : ''}@@Z@@</section>`; };
@@ -8689,32 +8824,55 @@ function confirmEnter(h, page, r) {
   });
 }
 // training date: the site's "Update Training" only (Train and Buy Race is on the mat's Training & buy race tab). 7 days to 7 months ahead.
-function trainBox(h) {
+// The date can be set for every flagged horse as well (a box to tick, off each time it opens), or for the flagged horses alone (all: true,
+// from the Stable's bar; the site hangs the date on one horse, so h is then the first of them). Either way it is one request, and the
+// server sends it only when the flagged horses on the site are the ones named here.
+function trainBox(h, all) {
   const t = new Date(), lo = new Date(t), hi = new Date(t); lo.setDate(t.getDate() + 7); hi.setMonth(t.getMonth() + 7);
-  const cur = isDate(h.train_date) ? h.train_date : '', start = cur && cur >= ymd(lo) && cur <= ymd(hi) ? cur : ymd(lo);
-  const label = v => `Train ${h.name} to ${dayName(v) || v}`;
-  modal(`<h2>Training date for ${esc(h.name)}</h2>
-    <p>${cur ? `Now training until <b>${esc(dayName(cur) || cur)}</b>.` : `${esc(h.name)} has no training date now.`} Pick the date to train ${pronoun(h)} up to. The site takes 7 days to 7 months ahead.</p>
+  const cur = !all && isDate(h.train_date) ? h.train_date : '', start = cur && cur >= ymd(lo) && cur <= ymd(hi) ? cur : ymd(lo);
+  let fl = flaggedList(), group = !!all;
+  const others = () => fl.filter(x => x.id !== h.id), count = () => others().length + 1;
+  const label = v => `Train ${group ? count() + (count() === 1 ? ' horse' : ' horses') : h.name} to ${dayName(v) || v}`;
+  const tick = () => all || !others().length ? '' : `<div class="checks"><label><input type="checkbox" id="tAll"${group ? ' checked' : ''}> Also train the ${others().length} flagged ${others().length === 1 ? 'horse' : 'horses'} to this date</label></div>`;
+  const named = () => !group ? '' : `<p>One request to the site trains ${count() === 1 ? 'this horse' : `these <b>${count()} horses</b>`}:</p>${flagNames(all ? fl : [h].concat(others()), all ? null : h)}`;
+  modal(`<h2>${all ? 'Training date for the flagged horses' : `Training date for ${esc(h.name)}`}</h2>
+    <p>${all ? 'Pick the date to train them up to. One that is in training already gets the new date.' : `${cur ? `Now training until <b>${esc(dayName(cur) || cur)}</b>.` : `${esc(h.name)} has no training date now.`} Pick the date to train ${pronoun(h)} up to.`} The site takes 7 days to 7 months ahead.</p>
     <div class="tpick"><label for="tDate">Train until</label><input type="date" id="tDate" min="${ymd(lo)}" max="${ymd(hi)}" value="${start}"></div>
     <div class="tq" id="tQuick" aria-label="Quick picks">${[7, 14, 21, 30, 60].map(n => { const d = new Date(t); d.setDate(t.getDate() + n); return `<button type="button" data-d="${ymd(d)}">${n < 30 ? n / 7 + ' wk' : n / 30 + ' mo'}</button>`; }).join('')}</div>
+    <div id="tGroup"></div>
     <dl><dt>Cost</dt><dd>None listed by the site for a training date</dd></dl>
     <div class="out" id="tMsg" role="status"></div>
     <div class="row"><button type="button" data-focus id="tNo">Cancel</button><button type="button" class="do" id="tYes">${esc(label(start))}</button></div>`, (v, close, me) => {
-    const inp = $('#tDate', v), yes = $('#tYes', v), no = $('#tNo', v), out = $('#tMsg', v);
+    const inp = $('#tDate', v), yes = $('#tYes', v), no = $('#tNo', v), out = $('#tMsg', v), box = $('#tGroup', v);
     const ok = () => isDate(inp.value) && inp.value >= inp.min && inp.value <= inp.max;
     const sync = () => { yes.disabled = !ok(); yes.textContent = ok() ? label(inp.value) : 'Pick a date 7 days to 7 months ahead'; };
+    const put = () => { box.innerHTML = tick() + `<div id="tNames">${named()}</div>`; const c = $('#tAll', v); if (c) c.onchange = () => { group = c.checked; $('#tNames', v).innerHTML = named(); sync(); }; };
     inp.oninput = sync; inp.onchange = sync;
     $$('[data-d]', v).forEach(b => b.onclick = () => { inp.value = b.dataset.d; sync(); });
-    no.onclick = close; sync();
+    no.onclick = close; put(); sync();
     yes.onclick = async () => {
       if (yes.disabled) return;
-      yes.disabled = true; no.disabled = true; me.lock = true;
+      const day = inp.value, many = group, held = $$('#tAll,#tDate,#tQuick button', v);
+      yes.disabled = true; no.disabled = true; me.lock = true; held.forEach(x => x.disabled = true);
       out.innerHTML = '<span class="spin"></span> Sending to eHorseRacing&hellip;';
       try {
-        const got = await api('/api/horse-action', { id: h.id, action: 'train', date: inp.value, confirm: true });
+        const got = await api('/api/horse-action', many ? { id: h.id, action: 'train', date: day, allflagged: true, flagged: fl.map(x => x.id), confirm: true } : { id: h.id, action: 'train', date: day, confirm: true });
         out.innerHTML = `<div class="${got.ok ? 'ok' : 'bad'}">${esc(got.message || (got.ok ? 'Training date updated.' : 'The site did not confirm it.'))}</div>`;
-        if (got.ok) { yes.hidden = true; h.train_date = got.traindate || inp.value; WROTE[h.id] = { train_date: h.train_date, at: Date.now() }; if (S.lift === h.id) { S.lift = null; renderLift(); } afterWrite(); } else yes.disabled = false;
-      } catch (e) { out.innerHTML = `<div class="bad">${esc(e.message)}</div>`; yes.disabled = false; }
+        if (got.ok) {
+          yes.hidden = true;
+          if (many) out.insertAdjacentHTML('beforeend', '<p class="sub">The stable list is being read again to show what the site did. Flags that are still on come off with Unflag all, beside Flagged on the Stable.</p>');   // what the site did with each of them is known from that list, not before
+          else { h.train_date = got.traindate || day; WROTE[h.id] = { train_date: h.train_date, at: Date.now() }; }
+          if (S.lift === h.id) { S.lift = null; renderLift(); }
+          afterWrite();
+        } else {
+          held.forEach(x => x.disabled = false); yes.disabled = false;
+          if (got.changed && got.horses) {                                // nothing was sent: name the horses that are flagged now, and wait for another press
+            tookList(got.horses); fl = flaggedList();
+            const x = all ? fl.find(canFlag) : horseById(h.id);
+            if (!x) { yes.hidden = true; box.innerHTML = ''; } else { h = x; if (!fl.length) group = false; put(); sync(); }
+          }
+        }
+      } catch (e) { out.innerHTML = `<div class="bad">${esc(e.message)}</div>`; held.forEach(x => x.disabled = false); yes.disabled = false; }
       me.lock = false; no.disabled = false; no.textContent = 'Close'; no.focus();
     };
   });
@@ -8790,12 +8948,16 @@ function keepWrites() {
     const h = horseById(id); if (h && w.train_date && h.train_date !== w.train_date) h.train_date = w.train_date;
   }
 }
-async function afterWrite() {
-  try { S.horses = await api('/api/horses?fresh=1'); } catch (e) { return; }
+function tookList(d) {
+  S.horses = d;
   keepWrites(); recover(); snapshot();
   if (S.mat && !horseById(S.mat.id) && !S.mat.foreign) S.mat = null;
   if (S.lift && !horseById(S.lift)) S.lift = null;
-  render(); loadEntries(true);
+  render();
+}
+async function afterWrite() {
+  let d; try { d = await api('/api/horses?fresh=1'); } catch (e) { return; }
+  tookList(d); loadEntries(true);
 }
 async function showField(r) {
   const me = modal(`<h2>Race ${esc(r.raceid)} at ${esc(r.track)}</h2><div id="fBody"><p><span class="spin"></span> Reading the field&hellip;</p></div><div class="row"><button type="button" data-focus id="fNo">Close</button></div>`, (v, close) => { $('#fNo', v).onclick = close; }, { wide: true });

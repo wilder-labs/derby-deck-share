@@ -71,6 +71,13 @@ def _badges(node):
 
 
 # ---------------------------------------------------------------- My Horses
+def _flagged(img):
+    """True when the Plan icon says the horse is flagged. A horse on the farm (status I) never is."""
+    if img is None or (img.get('data-status') or '').strip().upper() == 'I':
+        return False
+    return (img.get('data-dowhatflag') or '').strip().upper() == 'F' or (img.get('data-horsestat') or '').strip().lower() == 'flagged'
+
+
 def horse_list(page):
     """The My Horses list (stable/incFunctions_stable_list.py)."""
     d = parse(page)
@@ -114,6 +121,9 @@ def horse_list(page):
                     plan = PLAN['entered']
                 elif 'auction' in title.lower():      # "Horse is at auction" (seen Nov 29; the site gives it no code)
                     plan = ('auction', 'At auction')
+                elif code == 'flagged' or title.lower().startswith('flagged'):
+                    # the flag takes the place of the plan's own code; its title says which it was: "Flagged (in training to 2027-01-19)" or "Flagged"
+                    plan = ('', 'Horse is training') if 'in training' in title.lower() else PLAN['untrained']
                 else:
                     plan = ('', title)
         sire_td = cell('stable_horse_list_col_sire')
@@ -143,6 +153,7 @@ def horse_list(page):
             'badges': _badges(cell('stable_horse_list_col_badges')),
             'status': (plan_img.get('data-status') or '') if plan_img is not None else '',
             'dowhat': (plan_img.get('data-dowhatflag') or '') if plan_img is not None else '',
+            'flag': _flagged(plan_img),
             'actions': acts.get(hid, {}),
         })
     # how many horses the site says the stable holds in all: a big stable comes 100 to a page, so one page is not the stable
