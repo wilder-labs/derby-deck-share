@@ -490,6 +490,11 @@ button:not(:disabled),a[href]{cursor:pointer}
 .scrim{position:fixed;inset:0;background:rgba(3,5,10,.55);z-index:80;display:grid;place-items:center;padding:20px;overflow:auto}
 .confirm{width:min(520px,100%);background:#fff;color:#10141c;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.7);padding:26px 28px 22px;font-family:var(--text);color-scheme:light}
 .confirm.wide{width:min(860px,100%)}
+/* a box that moves: the page behind it is not dimmed and still answers */
+.scrim.free{background:none;pointer-events:none;overflow:visible}.scrim.free>.confirm{transition:none;animation:none;pointer-events:auto;border:2px solid #10141c;padding-top:0}
+.cf-grip{position:sticky;top:0;z-index:3;display:flex;align-items:center;margin:0 -28px 16px;padding:7px 28px;background:#e4e9f2;border-bottom:1px solid #b6c0d0;cursor:grab;touch-action:none;user-select:none}.cf-grip.on{cursor:grabbing}
+.cf-grip button{all:unset;box-sizing:border-box;cursor:inherit;display:inline-flex;align-items:center;gap:9px;min-height:26px;padding:0 8px;margin-left:-8px;border-radius:6px;font-size:14px;font-weight:700;color:#2b3547}.cf-grip button:focus-visible{outline:3px solid #1f56c8}
+.cf-grip button::before{content:"";width:14px;height:16px;background:radial-gradient(circle,#4a5872 1.6px,transparent 1.9px) 0 0/7px 5.3px}
 .confirm h2{font-size:22px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .confirm p{font-size:15px;line-height:1.5;margin-top:10px;color:#1c2333}
 .confirm .sub{font-size:13.5px;color:#465064}
@@ -945,9 +950,9 @@ button:not(:disabled),a[href]{cursor:pointer}
 .fl-r{position:relative;flex:none}.fl-r>.b-row{width:100%;padding-right:130px}
 .fl-r>.fl-t{right:10px;top:50%;margin-top:-18px;width:112px;padding:0;color:#10141c;background:#fff;border-color:#8a94a6}
 .fl-r>.fl-t[aria-pressed=true]{color:#2a1e05;background:linear-gradient(180deg,#f6e09a,#d2a83f);border-color:#2a1e05}.fl-r>.fl-t:hover{border-color:#10141c}
-.board .b-head{padding-right:126px}
+.board .b-tbl .b-head{padding-right:126px}
 .b-tbl.sm .fl-r>.b-row,.b-tbl.sm .b-head{grid-template-columns:86px 74px 104px minmax(0,1fr) 158px 62px minmax(0,1.05fr);column-gap:10px}
-.b-tbl.sm .b-row .pv{width:74px}.b-tbl.sm .fl-r>.b-row{padding-right:58px}.b-tbl.sm .b-head{padding-right:54px}.b-tbl.sm .fl-t{width:42px}.b-tbl.sm .fl-t span{display:none}
+.b-tbl.sm .b-row .pv{width:74px}.b-tbl.sm .fl-r>.b-row{padding-right:58px}.board .b-tbl.sm .b-head{padding-right:54px}.b-tbl.sm .fl-t{width:42px}.b-tbl.sm .fl-t span{display:none}
 .b-flag{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.06em;background:#ffc83d;color:#2a1e05;padding:1px 6px;border-radius:4px}
 .ybar:not(.tl-yb)>*{flex-shrink:0}.ybar:not(.tl-yb)>.y-find{flex:0 1 250px;min-width:110px}       /* the find box gives way first when the bar is full */
 .fl-ch b{font-variant-numeric:tabular-nums}
@@ -4511,7 +4516,7 @@ function refreshCard(id) {
 const PLACES = [['table', 'Table'], ['results', 'Results'], ['stable', 'Stable'], ['binder', 'Binder'], ['top10', 'Top 10'], ['races', 'Races'], ['sires', 'Breeding'], ['auctions', 'Auctions']];
 function rail() {
   $('#places').innerHTML = PLACES.map(p => { const n = p[0] === 'results' && S.results ? FD.length : p[0] === 'stable' && S.horses ? S.horses.horses.length : p[0] === 'races' && S.entries ? S.entries.length : '';
-    return `<button type="button" class="place" data-place="${p[0]}" ${S.place === p[0] && !matOver() ? 'aria-current="page"' : ''}>${p[1]}${n !== '' ? ` <span class="n">${n}</span>` : ''}</button>`; }).join('');
+    return `<button type="button" class="place" data-place="${p[0]}" ${(S.place === p[0]) && !matOver() ? 'aria-current="page"' : ''}>${p[1]}${n !== '' ? ` <span class="n">${n}</span>` : ''}</button>`; }).join('');
   $$('#places [data-place]').forEach(b => b.onclick = () => go(b.dataset.place));
   const u = S.status && S.status.user;
   $('#stableName').hidden = !u; $('#stableName').textContent = u || '';
@@ -6947,7 +6952,7 @@ async function trackRead() {
     if (S.pending) { const now = new Set(S.entries.map(key)); S.pending = S.pending.filter(e => !now.has(key(e))); }   // drawn since: not pending any more
   }
   if (rs) { S.results = rs.results || []; ran = S.results.some(r => !had.has(key(r))); }
-  if (ran) { const h = await api('/api/horses?fresh=1').catch(e => { bad = e.message; }); if (h && S.horses) S.horses = h; }
+  if (ran) { const h = await api('/api/horses?fresh=1').catch(e => { bad = e.message; }); if (h && S.horses) { S.horses = h; } }
   S.trBusy = false;
   if (!S.horses) return;
   keepWrites(); recover(); snapshot();
@@ -7544,12 +7549,14 @@ async function deal(mode) {
   try { out = await api('/api/search', { id: m.id, mode, settings: rfClean(S.rfs[m.id] || m.page.rafi) }); } catch (e) { out = { error: e.message, races: [] }; }
   if (S.mat !== m) return;
   BC.t.spread = Math.round(performance.now() - t);
-  m.spread = out; renderMat();
+  m.spread = out;
+  renderMat();
 }
 // ---------- Race Finder criteria: change them, deal with them, or save them to the site as this horse's own settings
 // (the names, checks and comparisons both pages use are in deck-core.js)
 function openCriteria() {
   const m = S.mat; if (!m || !m.page) return;
+  const up = MODALS.find(x => x.key === 'crit'); if (up) { if (!up.lock) up.v.querySelector('.cf-grip button').focus(); return; }     // the page behind the box is live: one box at a time
   const id = m.id, h = horseById(id), name = h.name, saved = rfClean(m.page.rafi), f = rfCopy(S.rfs[id] || saved);
   if (!('surfaces' in saved)) {
     modal(`<h2>Race Finder criteria for ${esc(name)}</h2><p>The site did not send this horse's saved criteria, so there is nothing to change here. Open the horse on the site to check.</p>
@@ -7560,7 +7567,7 @@ function openCriteria() {
   const O = m.page.rafi || {}, days = O.lowdays_options || RF_DAYS, dists = O.lowdist_options || [];
   const sel = (k, list, fmt) => `<select data-k="${k}" aria-label="${esc(RF_NAMES[k])}">${rfOpts(list, f[k], fmt)}</select>`;
   modal(`<h2>Race Finder criteria for ${esc(name)}</h2>
-    <p class="sub">Deal races with these to see the spread change. That sends nothing to the site except the search. Save to the site only if you want these to become ${esc(name)}'s own settings.</p>
+    <p class="sub">${`Deal races with these to see the spread change. That sends nothing to the site except the search. Save to the site only if you want these to become ${esc(name)}'s own settings.`}</p>
     <div class="rfg">
       <fieldset><legend>Surface</legend><div class="checks">${['D', 'T', 'P'].map(c => `<label><input type="checkbox" data-surf="${c}"> ${{ D: 'Dirt', T: 'Turf', P: 'Poly' }[c]}</label>`).join('')}</div></fieldset>
       <fieldset><legend>Travel</legend>${sel('travel', ['R', 'C', 'G'], v => ({ R: 'Regional', C: 'Hemisphere', G: 'Global' }[v]))}</fieldset>
@@ -7573,7 +7580,7 @@ function openCriteria() {
     <fieldset class="rft"><legend>Race types</legend><div class="checks">${RF_TYPES.map(t => `<label><input type="checkbox" data-type="${t[0]}"> ${t[1]}</label>`).join('')}
       <label><input type="checkbox" data-b="includealw"> Include non-maiden allowance</label><label><input type="checkbox" data-b="allages"> All ages</label><label><input type="checkbox" data-b="allsexes"> All sexes</label></div></fieldset>
     <div class="out" id="rfMsg" role="status"></div>
-    <div class="row"><button type="button" data-focus id="rfX">Close</button><button type="button" id="rfBack">Back to saved settings</button><button type="button" id="rfSave">Save to the site&hellip;</button><button type="button" class="do" id="rfDeal">Deal races with these</button></div>`, (v, close) => {
+    <div class="row"><button type="button" data-focus id="rfX">Close</button><button type="button" id="rfBack">Back to saved settings</button><button type="button" id="rfSave">Save to the site&hellip;</button><button type="button" class="do" id="rfDeal">${'Deal races with these'}</button></div>`, (v, close) => {
     const msg = $('#rfMsg', v);
     const paint = () => {                                   // put the draft into the form, then work out what may be pressed
       $$('[data-surf]', v).forEach(c => { c.checked = String(f.surfaces || '').includes(c.dataset.surf); });
@@ -7596,7 +7603,7 @@ function openCriteria() {
     $('#rfDeal', v).onclick = () => { if (rfProblems(f).length) return; S.rfs[id] = rfCopy(f); close(); if (S.mat && S.mat.id === id) deal('search'); };
     $('#rfSave', v).onclick = () => { if (!rfProblems(f).length) confirmFinderSave(h, saved, rfCopy(f), close); };
     paint();
-  }, { wide: true });
+  }, { wide: true, move: 'crit', stay: () => !!S.mat && S.mat.id === id });
 }
 function confirmFinderSave(h, saved, f, closeEditor) {
   const diff = rfDiff(saved, f), name = h.name;
@@ -7629,7 +7636,8 @@ function spreadList() {
   const all = ((m.spread && m.spread.races) || []).map((r, i) => { const fit = fitFor(r, f); return { r, i, fit, score: fit.filter(x => x[0] === 'y').length - fit.filter(x => x[0] === 'n').length }; });
   const aim = typeof aimOf === 'function' ? aimOf(m.id) : '', onAim = x => aim && String(x.r.date || '').slice(0, 10) === aim ? 1 : 0;   // a horse aimed at a day on the Week sees that day's races first
   const en = entryOf(m.id); all.forEach(x => { x.ent = !!(en && String(x.r.raceid) === String(en.raceid)); });   // the race he is entered in comes first, marked, as the site lists it
-  all.sort((a, b) => (b.ent ? 1 : 0) - (a.ent ? 1 : 0) || onAim(b) - onAim(a) || b.score - a.score || (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : 0) || a.i - b.i);
+  const atRace = x => 0;
+  all.sort((a, b) => (b.ent ? 1 : 0) - (a.ent ? 1 : 0) || atRace(b) - atRace(a) || onAim(b) - onAim(a) || b.score - a.score || (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : 0) || a.i - b.i);
   return all;
 }
 function rcCost(r) {                                       // EPnt always (it is what a race is picked on), then travel points and off-track share when there are any
@@ -8110,7 +8118,8 @@ const rackMatch = (h, grp, val, f) => { if (grp === 'cond') return condOf(h).k =
 // Lists: lit list chips keep a horse on any of them; "none" keeps horses on no list
 const rackListKeep = (h, sel) => !sel.length || sel.some(l => l === 'none' ? !listsOf(h.id).length : onList(h.id, l));
 const rackKeep = h => { const f = face(h), R = S.rackF; return ['age', 'sex', 'cond', 'coat', 'surf', 'kind'].every(g => !R[g] || rackMatch(h, g, R[g], f)) && (!R.flag || isFlagged(h)) && rackListKeep(h, (R.lists || []).filter(l => l === 'none' || listById(l))); };
-const rackActive = () => !!S.rackF.flag || rackOther();
+const rackSolo = () => !!S.rackF.flag;      // a filter that brings its own buttons to the bar
+const rackActive = () => rackSolo() || rackOther();
 const rackOther = () => !!(S.rackF.age || S.rackF.sex || S.rackF.cond || S.rackF.coat || S.rackF.surf || S.rackF.kind || (S.rackF.lists || []).some(l => l === 'none' || listById(l)));
 function rackList() {
   if (!S.horses || !S.results) return [];
@@ -8280,13 +8289,30 @@ function bRow(h) {
 const bRowF = h => `<div class="fl-r">${bRow(h)}${flagSwitch(h)}</div>`;            // a row with its flag switch: tallFresh() redraws the row alone
 const bHead = D => BCOLS.map(([k, lab, s]) => s ? `<button type="button" class="b-h${YARD.bsort === s ? ' on' : ''}" data-bsort="${s}" title="Sort each group by ${lab.toLowerCase()}">${lab}${YARD.bsort === s ? (YARD.bdir > 0 ? ' &#9660;' : ' &#9650;') : ' &#9662;'}</button>` : `<span class="b-h">${D.big ? '' : ''}</span>`).join('');
 const bGroup = it => `<div class="b-g${YNEED.has(it.g) ? ' need' : ''}"><b>${it.n}</b><h4>${YG[it.g]}</h4>${YNEED.has(it.g) ? '<i class="y-tag">NEEDS YOU</i>' : ''}<span>${{ ready: 'sharp first, longest since a race first', sharpr: 'in training, but sharp enough to race', ent: 'by race day', trainup: 'by the day they come out', farm: 'by the day they are back' }[it.g] || ''}</span><button type="button" class="b-fold" data-bfold="${it.g}">${YARD.fold.has(it.g) ? 'open &#9660;' : 'fold &#9650;'}</button></div>`;
+// The board's pages. A group is kept together: one that fits on a page starts a new page sooner than be split over two. A
+// bigger one starts a new page when fewer than three of its rows would fit under its bar, and always when the rail jumped to
+// it (YARD.banchor), so the jump shows as much of the group as a page holds. start: what the page's own head takes.
+function boardPages(items, rowsH, start) {
+  const RH = 66, GH = 50, pages = [], cur = []; let used = start;
+  const turn = () => { pages.push(cur.splice(0)); used = start; };
+  items.forEach((it, i) => {
+    if (!it.h && cur.length) {
+      let n = 0; while (items[i + 1 + n] && items[i + 1 + n].h) n++;
+      const all = GH + n * RH, left = rowsH - used;
+      if (all > left && (start + all <= rowsH || left < GH + Math.min(n, 3) * RH || YARD.banchor === it.g)) turn();
+    }
+    const hh = it.h ? RH : GH;
+    if (used + hh > rowsH && cur.length) turn();
+    cur.push(it); used += hh;
+  });
+  if (cur.length) pages.push(cur.splice(0));
+  return pages;
+}
 function boardHTML(D, G) {
   if (D.tall) return boardTall(D, G);
   const inner = D.W - 2 * D.pad, railW = D.big ? 200 : 160, azW = 34, rightW = D.big ? 340 : 270, tblW = inner - railW - azW - rightW - 3 * D.gap;
   const bodyH = D.H - (14 + D.bar + 12) - (10 + D.FT + 10) - 12, rowsH = bodyH - 36 - 58;
-  const items = boardItems(G), RH = 66, GH = 50, pages = [], cur = []; let used = 0;
-  items.forEach(it => { const hh = it.h ? RH : GH; if (used + hh > rowsH && cur.length) { pages.push(cur.splice(0)); used = 0; } cur.push(it); used += hh; });
-  if (cur.length) pages.push(cur.splice(0));
+  const items = boardItems(G), pages = boardPages(items, rowsH, 0);
   const np = Math.max(1, pages.length); YARD.bpage = clamp(0, YARD.bpage || 0, np - 1);
   const page = pages[YARD.bpage] || [], horses = items.filter(x => x.h), first = horses.indexOf(page.find(x => x.h)), shown = page.filter(x => x.h).length;
   YARD.bpages = pages.map(p => p.filter(x => x.h).map(x => x.h.id)); YARD.bgpage = {}; pages.forEach((p, i) => p.forEach(x => { if (!x.h && !(x.g in YARD.bgpage)) YARD.bgpage[x.g] = i; }));
@@ -8307,7 +8333,7 @@ function wireBoard() {
   const R = () => { renderRack(); fillCards(); };
   $$('#rack [data-bsort]').forEach(b => b.onclick = () => { const k = b.dataset.bsort; if (YARD.bsort === k) YARD.bdir = -(YARD.bdir || 1); else { YARD.bsort = k; YARD.bdir = 1; } YARD.bpage = 0; R(); });
   $$('#rack [data-bpg]').forEach(b => b.onclick = () => { YARD.bpage += +b.dataset.bpg; S.lift = null; R(); });
-  $$('#rack [data-brail]').forEach(b => b.onclick = () => { const g = b.dataset.brail; if (isTall()) YARD.q = ''; YARD.fold.delete(g); renderRack(); if (g in YARD.bgpage) YARD.bpage = YARD.bgpage[g]; S.lift = null; R(); });
+  $$('#rack [data-brail]').forEach(b => b.onclick = () => { const g = b.dataset.brail; if (isTall()) YARD.q = ''; YARD.fold.delete(g); YARD.banchor = g; renderRack(); if (g in YARD.bgpage) YARD.bpage = YARD.bgpage[g]; S.lift = null; R(); });
   $$('#rack [data-bfold]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.dataset.bfold; if (YARD.fold.has(g)) YARD.fold.delete(g); else YARD.fold.add(g); R(); });
   $$('#rack [data-baz]').forEach(b => b.onclick = () => { const L = b.dataset.baz; YARD.bletter = L; renderRack();
     const i = YARD.bpages.findIndex(p => p.some(id => horseById(id).name.toUpperCase().startsWith(L))); if (i < 0) return;
@@ -8379,7 +8405,7 @@ function renderRack() {
   const lsel = (S.rackF.lists || []).filter(l => l === 'none' || listById(l));
   const filt = D.big ? fgroups.map(([g, lab]) => `<span class="y-mw">${menuBtn(g, S.rackF[g] ? esc(onLabel(g)) : lab, !!S.rackF[g])}${pop(g)}</span>`).join('')
     : `<span class="y-mw">${menuBtn('all', 'Filters' + (rackActive() ? ' &middot; on' : ''), rackActive())}${pop('all')}</span>`;
-  const fonly = !!S.rackF.flag && !rackOther();                  // the flagged horses alone: their two buttons take the filter menus' place
+  const fonly = rackSolo() && !rackOther();                  // the flagged horses alone: their two buttons take the filter menus' place
   const bar = D.tall ? tallBar({ n, kept, view, onLabel, menuBtn, pop, fgroups, lsel, FC }) : `<div class="ybar ctl" style="height:${D.bar}px"><h1>${D.big ? 'STABLE RACK' : 'RACK'}</h1><span class="y-n" id="rackCount" title="${rackActive() ? 'Horses kept by the filters, of the whole stable' : 'Horses in the stable list'}"><b>${kept}</b> of ${n}</span>
     <span class="rv-seg y-seg" role="group" aria-label="How to see the rack">${RACKVIEWS.map(v => `<button type="button" data-rview="${v[0]}" aria-pressed="${YARD.view === v[0]}">${v[1]}</button>`).join('')}</span>
     <button type="button" class="y-wk" id="rackWeek" title="The week ahead, under Races: who runs when, who comes out">&#128197; Week</button>${fonly ? '' : `${filt}
@@ -8493,7 +8519,7 @@ function wireYard() {
 }
 document.addEventListener('click', e => { if (YARD.menu && S.place === 'stable' && !e.target.closest('.y-pop, [data-ymenu]')) { YARD.menu = ''; if ($('#rack .y-pop')) renderRack(); } });
 let RACKIO = null;
-function wireRack() { $$('#rack .fl-t').forEach(b => { b.onclick = e => { e.stopPropagation(); const h = horseById(b.dataset.flag); if (h) flagPress(h); }; }); $$('#rack [data-hid]').forEach(b => { if (b.onclick) return; b.onclick = e => { e.stopPropagation(); S.lift = S.lift === b.dataset.hid ? null : b.dataset.hid; renderLift(); fillCards(); }; }); }
+function wireRack() {  $$('#rack .fl-t').forEach(b => { b.onclick = e => { e.stopPropagation(); const h = horseById(b.dataset.flag); if (h) flagPress(h); }; }); $$('#rack [data-hid]').forEach(b => { if (b.onclick) return; b.onclick = e => { e.stopPropagation(); S.lift = S.lift === b.dataset.hid ? null : b.dataset.hid; renderLift(); fillCards(); }; }); }
 // bring a horse into view in the yard: its group to the front (or its day, or its page), as a person would by pressing
 function yardReveal(hid) {
   const h = horseById(hid); if (!h || !S.horses) return false;
@@ -8566,7 +8592,7 @@ const T_NEED = ['sealed', 'ready', 'sharpr', 'leave', 'work', 'untr'], T_REST = 
 const T_ICON = { week: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   find: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e0bb62" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg>' };
 function tallBar(x) {
-  const act = rackOther(), fonly = !!S.rackF.flag && !act, many = x.fgroups.filter(f => S.rackF[f[0]]).length + (x.lsel.length ? 1 : 0) > 2, dots = LISTS && LISTS.lists.length ? `<i class="tl-ld">${LISTS.lists.slice(0, 3).map(l => `<i style="background:${LCOL[l.color] || LCOL.gray}"></i>`).join('')}</i>` : '';
+  const act = rackOther(), fonly = rackSolo() && !act, many = x.fgroups.filter(f => S.rackF[f[0]]).length + (x.lsel.length ? 1 : 0) > 2, dots = LISTS && LISTS.lists.length ? `<i class="tl-ld">${LISTS.lists.slice(0, 3).map(l => `<i style="background:${LCOL[l.color] || LCOL.gray}"></i>`).join('')}</i>` : '';
   const filt = x.fgroups.map(([g, lab]) => { const v = S.rackF[g], c = v ? S.horses.horses.filter(h => rackMatch(h, g, v, x.FC.get(h.id))).length : 0;
     return `<span class="y-mw">${x.menuBtn(g, v ? esc(x.onLabel(g)) + (many ? '' : ' <b>' + c + '</b>') : lab, !!v)}${x.pop(g)}</span>`; }).join('');
   return `<div class="ybar ctl tl-yb"><div class="r"><h1>STABLE RACK</h1><span class="y-n" id="rackCount" title="${act || fonly ? 'Horses kept by the filters, of the whole stable' : 'Horses in the stable list'}"><b>${x.kept}</b> of ${x.n}</span>
@@ -8593,10 +8619,7 @@ const tallAZ = (attr, has, on) => `<nav class="tl-az" aria-label="Jump to a lett
 const tallMarks = (h, f) => `${f.best ? ` <i class="sf sf-${f.best}" title="Best on ${f.best}">${f.best[0].toUpperCase()}</i>` : ''}${listsOf(h.id).map(x => ` <i class="tl-dot" style="background:${LCOL[x.color] || LCOL.gray}" title="${esc(x.name)}"></i>`).join('')}${skipToday(h.id) && ['ent', 'sealed'].includes(need(h).g) ? ' <em class="tl-skip">SKIPPED</em>' : ''}`;
 function boardTall(D, G) {
   // what the window leaves for the rows: the bar, tiles and letters above, the pager, shelf and foot line below
-  const rowsH = D.H - 754, items = boardItems(G), pages = [], cur = []; let used = 38;
-  const turn = () => { const last = cur.length > 1 && !cur[cur.length - 1].h ? cur.pop() : null; pages.push(cur.splice(0)); used = 38; if (last) { cur.push(last); used += 50; } };   // a group's bar never ends a page
-  items.forEach(it => { const hh = it.h ? 66 : 50; if (used + hh > rowsH && cur.length) turn(); cur.push(it); used += hh; });
-  if (cur.length) pages.push(cur.splice(0));
+  const rowsH = D.H - 754, items = boardItems(G), pages = boardPages(items, rowsH, 38);
   const np = Math.max(1, pages.length); YARD.bpage = clamp(0, YARD.bpage || 0, np - 1);
   const page = pages[YARD.bpage] || [], horses = items.filter(x => x.h), first = horses.indexOf(page.find(x => x.h)), shown = page.filter(x => x.h).length;
   YARD.bpages = pages.map(p => p.filter(x => x.h).map(x => x.h.id)); YARD.bgpage = {}; pages.forEach((p, i) => p.forEach(x => { if (!(x.g in YARD.bgpage)) YARD.bgpage[x.g] = i; }));
@@ -8772,6 +8795,34 @@ function tallFresh(h) {
 
 // ---------- plain boxes: confirm, field, login
 const MODALS = [];
+// A box he can push aside to see what is under it: by its bar, or with the arrow keys on Move. Where he leaves it is remembered,
+// and a double click on the bar puts it back in the middle. It closes by itself when what it is about has left the screen.
+function movable(v, me, opt) {
+  const box = v.firstElementChild, key = 'bc_box_' + opt.move; let x = 0, y = 0; me.key = opt.move;
+  v.classList.add('free'); box.removeAttribute('aria-modal');
+  box.insertAdjacentHTML('afterbegin', '<div class="cf-grip" title="Drag to move. Double-click to put it back in the middle"><button type="button" aria-label="Move this box with the arrow keys">Drag to move</button></div>');
+  const grip = box.firstElementChild, mv = grip.firstElementChild;
+  const put = () => {                                       // the bar can always be reached: never above the window, never all the way out
+    box.style.transform = `translate(${x}px,${y}px)`;
+    const r = box.getBoundingClientRect(), k = r.width / box.offsetWidth || 1, W = innerWidth, H = innerHeight;
+    const dx = r.right < 180 ? 180 - r.right : r.left > W - 180 ? W - 180 - r.left : 0, dy = r.top < 0 ? -r.top : r.top > H - 60 ? H - 60 - r.top : 0;
+    if (dx || dy) { x += dx / k; y += dy / k; box.style.transform = `translate(${x}px,${y}px)`; }
+  };
+  const save = () => { try { localStorage.setItem(key, JSON.stringify([Math.round(x), Math.round(y)])); } catch (e) {} };
+  try { const p = JSON.parse(localStorage.getItem(key) || '[0,0]'); if (p.every(Number.isFinite)) [x, y] = p; } catch (e) {}
+  put();
+  grip.onpointerdown = e => {
+    if (e.button) return;
+    const k = box.getBoundingClientRect().width / box.offsetWidth || 1, x0 = x - e.clientX / k, y0 = y - e.clientY / k;
+    grip.setPointerCapture(e.pointerId); grip.classList.add('on');
+    grip.onpointermove = q => { x = x0 + q.clientX / k; y = y0 + q.clientY / k; put(); };
+    grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; grip.classList.remove('on'); save(); };
+  };
+  grip.ondblclick = () => { x = y = 0; put(); save(); };
+  mv.onkeydown = e => { const d = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); x += d[0]; y += d[1]; put(); save(); };
+  addEventListener('resize', put);
+  const t = setInterval(() => { if (!v.isConnected) { clearInterval(t); removeEventListener('resize', put); } else if (!me.lock && opt.stay && !opt.stay()) me.close(); }, 200);
+}
 function modal(html, wire, opt) {
   opt = opt || {};
   const v = document.createElement('div'); v.className = 'scrim';
@@ -8789,6 +8840,7 @@ function modal(html, wire, opt) {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   document.body.append(v); MODALS.push(me);
+  if (opt.move) movable(v, me, opt);
   wire(v, me.close, me);
   const first = v.querySelector('[data-focus]') || v.querySelector('button'); if (first) first.focus();
   return me;
@@ -8860,7 +8912,7 @@ function trainBox(h, all) {
         out.innerHTML = `<div class="${got.ok ? 'ok' : 'bad'}">${esc(got.message || (got.ok ? 'Training date updated.' : 'The site did not confirm it.'))}</div>`;
         if (got.ok) {
           yes.hidden = true;
-          if (many) out.insertAdjacentHTML('beforeend', '<p class="sub">The stable list is being read again to show what the site did. Flags that are still on come off with Unflag all, beside Flagged on the Stable.</p>');   // what the site did with each of them is known from that list, not before
+          if (many) out.insertAdjacentHTML('beforeend', '<p class="sub">The stable list is being read again to show what the site did. The site takes the flags off the horses it trained.</p>');   // what the site did with each of them is known from that list, not before
           else { h.train_date = got.traindate || day; WROTE[h.id] = { train_date: h.train_date, at: Date.now() }; }
           if (S.lift === h.id) { S.lift = null; renderLift(); }
           afterWrite();

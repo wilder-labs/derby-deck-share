@@ -3096,7 +3096,7 @@ function trainSheet(h, all) {
       if (!sent) return;
       // what the site did with each of them is known from the list, not before: one read
       out.insertAdjacentHTML('beforeend', '<p class="sub" id="tSub"><span class="spin"></span> Reading the stable list again to show what the site did&hellip;</p>');
-      let said = 'The stable list now says this. Flags that are still on come off with Unflag all, beside Flagged on the Stable.';
+      let said = 'The stable list now says this. The site takes the flags off the horses it trained.';
       try { tookList(await api('/api/horses?fresh=1')); fresh = true; box.innerHTML = flagNames(ids.map(horseById).filter(Boolean)); } catch (e) { said = 'The stable list could not be read again, so the new dates are not shown yet. ' + e.message; }
       const sub = $('#tSub', v); if (sub) { sub.textContent = said; out.scrollIntoView({ block: 'nearest' }); }
       if (!v.isConnected) redraw();
